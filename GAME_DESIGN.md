@@ -191,3 +191,39 @@ Personaggi casuali e sistema fantasy generico.
 3. Scrivere i contenuti di test.
 4. Costruire l'app (chat tecnica).
 5. Prova a secco, poi playtest.
+
+## 12. Struttura della campagna e accesso (proposta, da confermare)
+
+Riferimento per la chat tecnica. Descrive cosa esiste nel gioco, non come realizzarlo.
+
+### Contenuti (scritti dall'autore, uguali per tutte le campagne)
+- 48 Remnants, landmark, bottini, tabelle, ricordi, mappa di base.
+
+### Campagna (lo stato di un gruppo)
+- **Campagna**: nome, codice di accesso.
+  - **Partecipanti** (3-6): nome; chi la crea è il facilitatore.
+    - **Personaggio attivo**: uno per partecipante. I precedenti restano in archivio (morti).
+  - **Narratore di turno**: uno dei partecipanti, scelto all'inizio di un landmark e modificabile.
+  - **Sessioni**: data, presenti.
+  - **Mappa del territorio**: punti nascosti, visibili, raggiunti, esplorati.
+  - **Landmark pescati**: quale, in quale punto, narratore, stato, escalation, risultati delle tabelle.
+  - **Bottini trovati**: quale, dove, chi lo ha.
+  - **Mappa delle scoperte**: voci e collegamenti.
+  - **Risorse**: materiale comune e raro.
+  - **Cronologia**: chi ha cambiato cosa.
+
+### Accesso
+- Si entra con il codice della campagna e si sceglie il proprio nome. Niente email o password.
+- Un partecipante esiste anche senza dispositivo: lo può aggiungere chiunque.
+- Lo schermo condiviso non è un partecipante: è una vista "tavolo" con sole informazioni pubbliche.
+- Tutti hanno gli stessi permessi di modifica. Cambia solo la vista.
+
+### Viste
+| Vista | Vede |
+|---|---|
+| Giocatore | mappa, scoperte, proprio personaggio |
+| Narratore | quanto sopra, più il landmark in corso area per area |
+| Tavolo | mappa e scoperte |
+
+### Nota per la chat tecnica
+Il repository è pubblico: i contenuti riservati al narratore non dovrebbero stare nei file del sito.
