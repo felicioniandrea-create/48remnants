@@ -1,3 +1,180 @@
 # 48 Remnants - Game design
 
-_Prova di scrittura dalla chat di Game design (26 dicembre 2026)._
+Versione di riferimento del gioco. Ultimo aggiornamento: 26 dicembre 2026.
+Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte non ancora confermati.
+**Attenzione: questo documento contiene i segreti dell'ambientazione.**
+
+## 1. Visione
+
+### Deciso
+- Gioco di ruolo basato su **esplorazione e scoperta**, in presenza o in video chat, con una web app come strumento principale.
+- Il design passa dalla UX complessiva tra giocatori, narratore, web app e mappa. Risoluzione, avanzamento, dadi e carte sono secondari.
+- Attrito zero per iniziare: lore introduttiva scarna e personaggi pregenerati.
+- Lore e contenuti stanno nella web app, non in un manuale. Si scoprono solo giocando.
+- Nessuno sa nulla in anticipo, nemmeno il narratore.
+- Ispirazione: la narrazione dei giochi FromSoftware, senza preamboli, con un mondo da svelare.
+- Il setting è pensato in funzione del gioco: è la sua prima regola.
+
+## 2. Partecipanti e ruoli
+
+### Deciso
+- Da 3 a 6 partecipanti.
+- Un facilitatore (probabilmente chi ha comprato il gioco) introduce e spiega.
+- Un narratore a turno, gli altri sono giocatori. Il party indaga insieme.
+- L'ordine dei narratori è libero: tutti, due che si alternano, anche uno solo (da disincentivare).
+- Il narratore sa solo che cosa sta per essere esplorato e teorizza come gli altri.
+- Il personaggio del narratore esiste nella fiction, ma interviene solo in emergenza, secondo regole molto stringenti.
+
+### Aperto
+- Quando cambia il narratore. Proposta: a fine landmark (viaggio di avvicinamento compreso).
+- Personaggio del narratore "fuori fuoco": con il gruppo, ma non agisce, non viene colpito, non prende bottino.
+- Regole di intervento. Proposta: lo chiamano i giocatori, in condizioni definite, una volta per landmark, con un prezzo.
+- Come disincentivare il narratore unico.
+
+## 3. Personaggi
+
+### Deciso
+- 48 personaggi pregenerati, i "Remnants". I giocatori li scelgono, non li creano.
+- Sono tutti mezzosangue.
+- I remnant non scelti esistono nella regione (vivi, ostili o morti). Chi sostituisce un morto è qualcuno di cui si è già sentito parlare.
+- Alla morte di un personaggio il giocatore ne sceglie un altro.
+
+### Aperto
+- Se la morte sia reversibile.
+- Rivelazioni personali. Proposta: legate a gruppi (stirpe o ruolo nella squadra), per contenere la scrittura.
+
+## 4. Flusso di una sessione
+
+### Deciso
+1. **Ripasso**: il narratore apre la mappa delle scoperte e la ripercorre con i giocatori.
+2. **Viaggio** verso un punto della mappa.
+3. **Lettura veloce** del landmark da parte del narratore.
+4. **Esplorazione** del landmark: sfide e bottino.
+
+## 5. Le due mappe
+
+### Mappa del territorio (deciso)
+- Point crawl.
+- I punti stanno vicino a disegni o conformazioni del territorio che suggeriscono cosa si può trovare.
+- Da lontano si conosce il tipo di landmark, non il contenuto.
+
+### Mappa delle scoperte (deciso)
+- Mappa concettuale sul modello del registro di Outer Wilds.
+- Aperta a tutti i giocatori.
+- Raccoglie rivelazioni, scoperte e luoghi esplorati.
+
+### Aperto
+- Se i collegamenti li crea l'app, i giocatori o entrambi.
+
+## 6. Landmark
+
+### Deciso
+- Tutti scritti a mano, con molto spazio per il narratore e strumenti di casualità (tabelle o altro).
+- Divisi per categoria (rovine, dungeon, caverne, santuari, ecc.).
+- L'app ne pesca uno a caso, tra quelli della categoria compatibile, solo quando il gruppo arriva.
+- Importanza e durata sono due assi separati. Durata: da 1 a 3 serate.
+
+### Aperto
+- Etichette (regione, prerequisiti) e pesca senza ripetizioni.
+- Pochi landmark fissi, fuori dalla pesca, per le rivelazioni decisive.
+- Regola proposta: il narratore aggiunge colore, mai fatti sul mondo.
+
+### Scheda landmark (bozza da discutere)
+| Campo | Contenuto |
+|---|---|
+| Identità | nome, categoria, importanza, durata, terreno compatibile |
+| Segno da lontano | una riga, per la mappa |
+| Soglia | testo breve da leggere all'arrivo |
+| Aree (3-5) | cosa si vede, cosa si scopre indagando, dove porta |
+| Tensione | pericolo o situazione, e cosa succede se ignorata |
+| Tabelle | d6: presenze, dettagli, complicazioni |
+| Bottino | tipo, testo intoccabile, collegamenti sulla mappa delle scoperte |
+| Chiusura | quando è completato, cosa cambia, cosa resta se il gruppo lo lascia |
+
+I risultati delle tabelle vengono salvati dall'app, così un luogo resta identico al ritorno.
+
+## 7. Bottino e rivelazioni
+
+### Deciso
+- Il bottino rivela verità sulla lore (non sulla trama) che spingono ad agire e a scegliere la tappa successiva.
+- Frammenti alla FromSoftware. Esempio: «Spada di ferro. Una spada comune di fattura umana diffusasi nel periodo delle "Guerre antiche".»
+- Divisione provvisoria: **comune** (si usa, dà contesto), **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione).
+
+### Aperto
+- Rivelazione a strati, con soglie, per non svelare il segreto centrale troppo presto.
+- Ogni frammento deve reggere letto in qualsiasi ordine.
+
+## 8. Hub
+
+### Deciso
+- I personaggi raggiungono un hub dove un PNG li riunisce e li avvia.
+- Nell'hub c'è un oggetto che non ha per forza le risposte, ma risveglia ricordi quando gli si porta qualcosa. È importante.
+
+### Aperto
+- Hub, PNG e oggetto da definire; costo dell'oggetto.
+- Meccanica del ricordo (accantonata). Ipotesi: i giocatori narrano il ricordo collegando le rivelazioni, con un'immagine di partenza fornita dall'app.
+
+## 9. Ambientazione
+
+### Noto ai partecipanti (deciso)
+- Dark fantasy medievale, low magic. Umani e mezzosangue (umanoidi ibridati con antiche stirpi dimenticate).
+- I remnants si risvegliano in una regione mai vista, con ricordi frammentati.
+- La regione è un altopiano antichissimo, prima inaccessibile (come il monte Olimpo o le Forbidden Lands di Shadow of the Colossus), che custodisce la storia più profonda del mondo.
+- Spinta iniziale: sopravvivere, capire chi sono e perché sono lì, tornare indietro.
+- Un elemento di lore (profezia, pietra incisa o altro) suggerisce che collaborare è fondamentale e che ce ne sono 48 sparsi nella regione.
+- Un tatuaggio sulle mani permette di carpire la storia di ciò che si tocca e li rende speciali.
+
+### Segreto
+- I 48 erano una squadra di sicari riunita da un misterioso condottiero per uccidere il re bestia che governava il ciclo attuale.
+- Probabilmente l'atto, proibito, è riuscito: ha stravolto il mondo e li ha portati lì senza memoria.
+- Il gioco lo svela ricostruendo cosmogonia, storia e lore.
+- La campagna può finire con le verità o con l'incontro con determinate entità.
+
+### Aperto
+- Nome del mondo.
+
+## 10. Web app e dispositivi
+
+### Deciso
+- L'app è necessaria, registra gli avanzamenti e raccoglie le schede dei personaggi.
+- Tutti hanno gli stessi permessi di modifica sulla partita.
+- L'app sa chi è il narratore e gli mostra una vista diversa.
+- In presenza: basta lo smartphone del narratore; consigliato un dispositivo condiviso per la mappa. I giocatori possono usare schede cartacee.
+
+### Aperto
+- Uso offline con sincronizzazione.
+- Cronologia delle modifiche e annullamento.
+
+## 11. Primo playtest
+
+### Obiettivo
+Il prima possibile, anche grezzo. Verificare:
+- il narratore riesce a condurre leggendo l'app?
+- i giocatori ritrovano e collegano le rivelazioni?
+- la mappa fa venire voglia di scegliere dove andare?
+
+Personaggi casuali e sistema fantasy generico.
+
+### Contenuti minimi
+- 1 hub, 1 mappa con 6-8 punti.
+- 5 landmark brevi (es. 3 rovine, 2 santuari).
+- 10-12 bottini, di cui 5-6 reliquie che si richiamano.
+
+### App minima
+- Creare una partita ed entrare con un codice.
+- Scegliere il narratore.
+- Mappa a punti: noti, raggiunti, esplorati.
+- Pesca del landmark all'arrivo.
+- Vista narratore, un'area alla volta, con rivelazione del bottino.
+- Mappa delle scoperte condivisa (versione semplice).
+- Oggetto nell'hub: importante, portata nel test da definire.
+
+### Svolgimento
+3-4 persone, circa 3 ore, due landmark con cambio di narratore. L'autore osserva e non gioca, perché conosce i contenuti.
+
+### Prossimi passi
+1. Confermare la scheda landmark.
+2. Approfondire l'oggetto nell'hub.
+3. Scrivere i contenuti di test.
+4. Costruire l'app (chat tecnica).
+5. Prova a secco, poi playtest.
