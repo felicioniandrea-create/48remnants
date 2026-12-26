@@ -110,14 +110,21 @@ Proposte aperte: ogni area indica "porta a"; la tensione avanza quando il gruppo
 - Le chiavi indispensabili non dipendono solo dal caso.
 - Ogni frammento deve reggere letto in qualsiasi ordine.
 
-## 8. Hub
+## 8. Hub, pietra e risorse
 
 ### Deciso
 - I personaggi raggiungono un hub dove un PNG li riunisce e li avvia.
-- Nell'hub c'è un oggetto che non ha per forza le risposte, ma risveglia ricordi quando gli si porta qualcosa. È importante.
+- Nell'hub c'è una **pietra** con incisioni magiche (riferimento: le pietre della faglia di Dragon's Dogma) e 48 stelle, una per Remnant.
+- Una stella si illumina solo quando il suo Remnant è vicino alla pietra. Per il resto è tutto anonimo e non preannuncia nulla.
+- Toccando la pietra e offrendo materiali, i Remnants recuperano ricordi. Per i ricordi servono solo i materiali.
+- Due risorse fisiche, da cercare in esplorazione: **materiale raro** per i ricordi, **materiale comune** per il resto.
 
 ### Aperto
-- Hub, PNG e oggetto da definire; costo dell'oggetto.
+- Hub e PNG da definire.
+- Se alla pietra si avanza anche nelle capacità.
+- Poche altre pietre nascoste in altri punti della mappa, come altri hub, raggiungibili con teletrasporto o viaggi nella faglia (idea).
+- PNG erranti speciali per compravendite (probabilmente senza villaggi né città).
+- Proposta: risorse del gruppo, non del singolo.
 - Meccanica del ricordo (accantonata). Ipotesi: i giocatori narrano il ricordo collegando le rivelazioni, con un'immagine di partenza fornita dall'app.
 
 ## 9. Ambientazione
@@ -173,7 +180,7 @@ Personaggi casuali e sistema fantasy generico.
 - Pesca del landmark all'arrivo.
 - Vista narratore, un'area alla volta, con rivelazione del bottino.
 - Mappa delle scoperte condivisa (versione semplice).
-- Oggetto nell'hub: importante, portata nel test da definire.
+- Pietra nell'hub: importante, portata nel test da definire.
 
 ### Svolgimento
 3-4 persone, circa 3 ore, due landmark con cambio di narratore. L'autore osserva e non gioca, perché conosce i contenuti.
