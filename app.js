@@ -7,7 +7,7 @@ const errorBox = document.getElementById('error');
 let session = load(); // { code, me }
 let campaign = null;
 let timer = null;
-let drawn = '';
+let menuOpen = false;
 
 function load() {
   try { return JSON.parse(localStorage.getItem('remnants')) || {}; } catch { return {}; }
@@ -96,34 +96,70 @@ function pickName() {
   ];
 }
 
+const COPY_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+
+function copyButton(code) {
+  const status = el('span', { className: 'status' });
+  status.setAttribute('role', 'status');
+  const btn = el('button', { type: 'button', className: 'icon-button', innerHTML: COPY_ICON });
+  btn.setAttribute('aria-label', 'Copia il codice');
+  btn.onclick = () => run(async () => {
+    try { await navigator.clipboard.writeText(code); } catch { throw new Error('Copia non riuscita: copia il codice a mano.'); }
+    status.textContent = 'Copiato';
+    setTimeout(() => { status.textContent = ''; }, 2000);
+  });
+  return [btn, status];
+}
+
+function moreMenu() {
+  const summary = el('summary', { className: 'icon-button', textContent: '\u22EF' });
+  summary.setAttribute('aria-label', 'Altre opzioni');
+  const menu = el('details', { className: 'menu', open: menuOpen }, summary,
+    el('div', {},
+      button('Cambia nome', () => { menuOpen = false; choose(null); }, 'secondary'),
+      button('Esci dalla campagna', () => { menuOpen = false; leave(); }, 'secondary')));
+  menu.ontoggle = () => { if (menu.isConnected) menuOpen = menu.open; };
+  return menu;
+}
+
 function lobby() {
-  const me = campaign.participants.find((p) => p.id === session.me);
   const isTable = session.me === TABLE;
-  const narrator = campaign.participants.find((p) => p.id === campaign.narrator_id);
-  const role = isTable ? 'Schermo condiviso' : `${me.name}: ${me.id === campaign.narrator_id ? 'narratore' : 'giocatore'}`;
   const count = campaign.participants.length;
 
   return [
     el('section', {},
-      el('h2', { textContent: campaign.name }),
+      el('div', { className: 'title-row' },
+        el('h2', { textContent: campaign.name }),
+        isTable && moreMenu()),
+      isTable && el('p', { textContent: 'Schermo condiviso' }),
       el('p', { textContent: 'Codice da condividere' }),
-      el('p', { className: 'code', textContent: campaign.code }),
-      el('p', { textContent: role })),
+      el('div', { className: 'code-row' },
+        el('p', { className: 'code', textContent: campaign.code }),
+        ...copyButton(campaign.code))),
     el('section', {},
       el('h2', { textContent: `Partecipanti (${count})` }),
-      el('p', { textContent: narrator ? `Narratore: ${narrator.name}` : 'Narratore non ancora scelto' }),
       el('ul', {}, ...campaign.participants.map((p) => el('li', {},
-        el('span', { textContent: p.name + (p.is_facilitator ? ' (facilitatore)' : '') }),
+        el('div', { className: 'who' },
+          el('span', { textContent: p.id === session.me ? `${p.name} (tu)` : p.name }),
+          p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' })),
         !isTable && p.id !== campaign.narrator_id && button('Rendi narratore', () => run(async () => {
           campaign = await rpc('set_narrator', { p_code: campaign.code, p_participant: p.id });
           show();
-        }), 'secondary')))),
+        }), 'secondary'),
+        p.id === session.me && moreMenu()))),
       count < 3 && el('p', { textContent: 'Per giocare servono almeno 3 partecipanti.' })),
     el('section', { className: 'stack' },
-      button('Cambia nome', () => choose(null), 'secondary'),
-      button('Esci dalla campagna', leave, 'secondary')),
+      el('button', { type: 'button', textContent: 'Esplora il mondo', disabled: true })),
   ];
 }
+
+// Chiude il menu toccando fuori o con Esc.
+function closeMenu() {
+  menuOpen = false;
+  document.querySelectorAll('details.menu[open]').forEach((m) => { m.open = false; });
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('details.menu')) closeMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
 function show() {
   clearInterval(timer);
@@ -133,7 +169,6 @@ function show() {
     screen = known ? lobby : pickName;
     timer = setInterval(refresh, 4000);
   }
-  drawn = screen.name + session.me + JSON.stringify(campaign);
   view.replaceChildren(...screen().filter(Boolean));
 }
 

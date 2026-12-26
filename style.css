@@ -24,6 +24,16 @@ button.secondary { background: transparent; color: var(--text); }
 button:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 ul { list-style: none; }
-li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--surface); }
+li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid var(--surface); }
 .code { font: 800 2rem var(--font-title); letter-spacing: .2em; color: var(--accent); }
 #error { color: var(--error); margin-bottom: 1rem; }
+.who { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.tag { color: var(--accent); font-size: .95rem; }
+.code-row, .title-row { display: flex; align-items: center; gap: .75rem; }
+.title-row { justify-content: space-between; }
+.icon-button { display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; background: transparent; color: var(--accent); border: 1px solid transparent; border-radius: .375rem; cursor: pointer; }
+.menu { position: relative; }
+.menu summary { list-style: none; font-size: 1.75rem; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu > div { position: absolute; right: 0; z-index: 1; display: grid; gap: .25rem; width: max-content; padding: .5rem; background: var(--surface); border: 1px solid #8a83a8; border-radius: .5rem; }
+.menu > div button { border-color: transparent; text-align: left; }
