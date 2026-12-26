@@ -6,65 +6,29 @@
   <title>48 Remnants</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital@1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #171523;
+      --text: #f3e6c4;
+      --accent: #e0b25c;
+      --font-title: Cinzel, Georgia, serif;
+      --font-body: "EB Garamond", Georgia, serif;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh; min-height: 100svh; overflow: hidden; position: relative;
-      display: grid; place-items: center; text-align: center; color: #f3e6c4;
-      background: linear-gradient(#090b1a 0%, #1b1b3a 45%, #4a2b45 75%, #8a4a3c 100%);
+      min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+      padding: 1.5rem; text-align: center; background: var(--bg); color: var(--text);
+      font: 1.125rem/1.5 var(--font-body);
     }
-    .moon {
-      position: absolute; top: 9%; right: 14%; width: clamp(60px, 10vw, 120px); aspect-ratio: 1;
-      border-radius: 50%; background: #f6e7bd; box-shadow: 0 0 40px 12px rgba(246, 231, 189, .35);
-    }
-    .land { position: absolute; bottom: 0; left: 0; width: 100%; height: 38%; }
-    main { position: relative; z-index: 2; padding: 1.5rem; margin-bottom: 14vh; }
-    h1 {
-      font: 800 clamp(2.6rem, 10vw, 6.5rem)/1.05 Cinzel, Georgia, serif; letter-spacing: .06em;
-      text-shadow: 0 0 24px rgba(231, 170, 80, .55), 0 4px 0 #2a1620;
-    }
-    .rule { display: flex; align-items: center; justify-content: center; gap: .75rem; margin: 1.25rem 0; color: #e0b25c; }
-    .rule::before, .rule::after { content: ""; width: min(22vw, 150px); height: 1px; background: currentColor; }
-    p { font: italic 400 clamp(1.1rem, 3vw, 1.5rem)/1.4 "EB Garamond", Georgia, serif; }
-    .ember {
-      position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%;
-      background: #ffb45a; box-shadow: 0 0 8px 2px #ff8a3c; opacity: 0;
-      animation: rise linear infinite; z-index: 1;
-    }
-    @keyframes rise {
-      15% { opacity: .9; }
-      100% { transform: translate(30px, -75vh); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) { .ember { display: none; } }
+    h1 { font: 800 clamp(2.4rem, 9vw, 5rem)/1.1 var(--font-title); }
+    .icon { display: block; margin-bottom: .5rem; color: var(--accent); font-size: 2rem; }
   </style>
 </head>
 <body>
-  <div class="moon" aria-hidden="true"></div>
-
   <main>
+    <span class="icon" aria-hidden="true">✦</span>
     <h1>48 Remnants</h1>
-    <div class="rule" aria-hidden="true">✦</div>
-    <p>Ciò che resta attende di essere trovato.</p>
   </main>
-
-  <svg class="land" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path fill="#2b1c34" d="M0 190 L150 80 L260 170 L400 50 L560 190 L700 110 L830 180 L990 60 L1200 180 V300 H0Z"/>
-    <path fill="#171021" d="M0 230 Q180 160 360 225 T620 215 L660 205 V120 L672 120 V132 L684 132 V120 L698 120 V132 L710 132 V118 L722 126 V205 Q880 170 1200 215 V300 H0Z"/>
-    <path fill="#ffb45a" d="M686 158 q5 -9 10 0 v14 h-10z"/>
-    <path fill="#0a0710" d="M0 265 Q250 225 520 262 T1200 250 V300 H0Z"/>
-  </svg>
-
-  <script>
-    for (let i = 0; i < 28; i++) {
-      const e = document.createElement('span');
-      e.className = 'ember';
-      e.setAttribute('aria-hidden', 'true');
-      e.style.left = Math.random() * 100 + '%';
-      e.style.animationDuration = 6 + Math.random() * 8 + 's';
-      e.style.animationDelay = -Math.random() * 14 + 's';
-      document.body.appendChild(e);
-    }
-  </script>
 </body>
 </html>
