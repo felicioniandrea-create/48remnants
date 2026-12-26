@@ -71,27 +71,27 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 ### Deciso
 - Tutti scritti a mano, con molto spazio per il narratore e strumenti di casualità (tabelle o altro).
 - Divisi per categoria (rovine, dungeon, caverne, santuari, ecc.).
-- L'app ne pesca uno a caso, tra quelli della categoria compatibile, solo quando il gruppo arriva.
-- Importanza e durata sono due assi separati. Durata: da 1 a 3 serate.
+- L'app ne pesca uno a caso, tra quelli della categoria compatibile, **quando il punto diventa visibile** e mostra solo il segno da lontano. Il contenuto resta nascosto fino all'arrivo, anche al narratore.
+- La profondità (1-3) indica quanto è grande il luogo e quante serate occupa (da 1 a 3). Il peso delle rivelazioni non dipende dalla profondità ma dal rango del bottino.
 
 ### Aperto
 - Etichette (regione, prerequisiti) e pesca senza ripetizioni.
 - Pochi landmark fissi, fuori dalla pesca, per le rivelazioni decisive.
 - Regola proposta: il narratore aggiunge colore, mai fatti sul mondo.
 
-### Scheda landmark (bozza da discutere)
+### Scheda landmark (in definizione)
 | Campo | Contenuto |
 |---|---|
-| Identità | nome, categoria, importanza, durata, terreno compatibile |
-| Segno da lontano | una riga, per la mappa |
-| Soglia | testo breve da leggere all'arrivo |
-| Aree (3-5) | cosa si vede, cosa si scopre indagando, dove porta |
-| Tensione | pericolo o situazione, e cosa succede se ignorata |
-| Tabelle | d6: presenze, dettagli, complicazioni |
-| Bottino | tipo, testo intoccabile, collegamenti sulla mappa delle scoperte |
-| Chiusura | quando è completato, cosa cambia, cosa resta se il gruppo lo lascia |
+| Identità | nome, categoria, profondità, terreno compatibile, radice |
+| Radice | lega il luogo a culture o rivelazioni e determina il tipo di bottino |
+| Segno da lontano | una riga, da leggere prima del viaggio |
+| Descrizione | testo breve da leggere all'arrivo |
+| Aree (3-5) | nel teatro della mente, senza mappe da preparare |
+| Tensione | sfida e pericolo principale, con 3 step minimi di escalation se ignorata |
+| Tabelle "blind" | complicazioni, pericoli, incontri, oggetti comuni senza lore: il narratore tira con un tocco |
+| Bottino | dove si trova; fisso o pescato a caso |
 
-I risultati delle tabelle vengono salvati dall'app, così un luogo resta identico al ritorno.
+Proposte aperte: ogni area indica "porta a"; la tensione avanza quando il gruppo si ferma, fa rumore o fallisce in modo grave; i risultati delle tabelle vengono salvati.
 
 ## 7. Bottino e rivelazioni
 
@@ -100,8 +100,14 @@ I risultati delle tabelle vengono salvati dall'app, così un luogo resta identic
 - Frammenti alla FromSoftware. Esempio: «Spada di ferro. Una spada comune di fattura umana diffusasi nel periodo delle "Guerre antiche".»
 - Divisione provvisoria: **comune** (si usa, dà contesto), **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione).
 
+- I bottini più importanti, o quelli alla fine del landmark, sono **fissi** nella sua scheda. I secondari sono pescati a caso in base a radice e categoria.
+- Ogni bottino ha un **rango** nascosto: serve all'autore e all'app. Né il narratore né i giocatori lo vedono.
+
 ### Aperto
 - Rivelazione a strati, con soglie, per non svelare il segreto centrale troppo presto.
+- Un landmark con un bottino fisso di rango alto viene pescato solo dopo la soglia corrispondente.
+- Pesca senza ripetizioni; i bottini fissi restano fuori dalla riserva casuale.
+- Le chiavi indispensabili non dipendono solo dal caso.
 - Ogni frammento deve reggere letto in qualsiasi ordine.
 
 ## 8. Hub
@@ -173,7 +179,7 @@ Personaggi casuali e sistema fantasy generico.
 3-4 persone, circa 3 ore, due landmark con cambio di narratore. L'autore osserva e non gioca, perché conosce i contenuti.
 
 ### Prossimi passi
-1. Confermare la scheda landmark.
+1. Completare la scheda landmark.
 2. Approfondire l'oggetto nell'hub.
 3. Scrivere i contenuti di test.
 4. Costruire l'app (chat tecnica).
