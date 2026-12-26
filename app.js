@@ -56,7 +56,10 @@ function form(title, fields, submit, onSubmit) {
 
 async function open(code) {
   const data = await rpc('get_campaign', { p_code: code });
-  if (!data) throw new Error('Campagna non trovata');
+  if (!data) {
+    if (session.code === code) leave(); // campagna salvata ma non più esistente
+    throw new Error('Campagna non trovata');
+  }
   campaign = data;
   session = { code: data.code, me: session.code === data.code ? session.me : null };
   save();
@@ -111,13 +114,24 @@ function copyButton(code) {
   return [btn, status];
 }
 
+function remove() {
+  closeMenu();
+  if (!confirm(`Eliminare la campagna "${campaign.name}" (${campaign.code}) per tutti? Non si può annullare.`)) return;
+  run(async () => {
+    await rpc('delete_campaign', { p_code: campaign.code, p_participant: session.me });
+    leave();
+  });
+}
+
 function moreMenu() {
   const summary = el('summary', { className: 'icon-button', textContent: '\u22EF' });
   summary.setAttribute('aria-label', 'Altre opzioni');
   const menu = el('details', { className: 'menu', open: menuOpen }, summary,
     el('div', {},
       button('Cambia nome', () => { menuOpen = false; choose(null); }, 'secondary'),
-      button('Esci dalla campagna', () => { menuOpen = false; leave(); }, 'secondary')));
+      button('Esci dalla campagna', () => { menuOpen = false; leave(); }, 'secondary'),
+      campaign.participants.some((p) => p.id === session.me && p.is_facilitator) &&
+        button('Elimina campagna', remove, 'secondary danger')));
   menu.ontoggle = () => { if (menu.isConnected) menuOpen = menu.open; };
   return menu;
 }
@@ -176,8 +190,15 @@ function show() {
 async function refresh() {
   if (document.hidden || document.activeElement?.tagName === 'INPUT') return;
   const code = session.code;
-  const data = await rpc('get_campaign', { p_code: code }).catch(() => null);
-  if (!data || session.code !== code) return;
+  // undefined: errore di rete; null: la campagna non esiste più.
+  const data = await rpc('get_campaign', { p_code: code }).catch(() => undefined);
+  if (data === undefined || session.code !== code) return;
+  if (data === null) {
+    leave();
+    errorBox.textContent = 'La campagna è stata eliminata.';
+    errorBox.hidden = false;
+    return;
+  }
   const changed = JSON.stringify(data) !== JSON.stringify(campaign);
   campaign = data;
   if (changed) show();
