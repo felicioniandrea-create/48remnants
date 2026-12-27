@@ -72,6 +72,22 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 ### Aperto
 - Se i collegamenti li crea l'app, i giocatori o entrambi.
 
+### Viaggio (deciso)
+Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
+- Si parte dall'hub o da un landmark. All'arrivo compaiono i landmark circostanti in vista.
+- I giocatori impostano la meta sull'app, si risolve il viaggio, si raggiunge il landmark.
+- I punti sono collegati da **percorsi** (strade, sentieri, fiumi, passaggi). Alcuni luoghi non hanno percorsi (più turni e rischi) o richiedono informazioni ottenute in gioco.
+- Il tempo si misura in **turni di viaggio**: 3 al giorno da circa 8 ore (mattina, pomeriggio, notte). Terreno difficile e mancanza di sentieri aumentano i turni.
+- Meteo a inizio giornata. In ogni turno si sceglie un'azione (viaggiare, esplorare i dintorni, foraggiare, accamparsi) e si ha **un evento**.
+- Gli eventi (incontri, tracce, cambi ambientali, presagi) sono legati alla **regione** o bioma: una riserva per ogni area.
+- La durata non ha un costo proprio: più turni significano più tiri e complicazioni.
+
+### Viaggio (aperto)
+- Conseguenze: legate a tiri falliti, mancanza di provviste, eventi e meteo avverso; anche viaggio notturno e mancato riposo. Da definire.
+- Consumo delle provviste e beneficio dell'accamparsi.
+- Numero di eventi per turno, da rivedere dopo il playtest.
+- Come appaiono sulla mappa punti, percorsi e regioni.
+
 ## 6. Landmark
 
 ### Deciso
@@ -177,7 +193,7 @@ Personaggi casuali e sistema fantasy generico.
 
 ### Contenuti minimi
 - 1 hub, 1 mappa con 6-8 punti.
-- 5 landmark brevi (es. 3 rovine, 2 santuari).
+- Landmark brevi: almeno quanti i punti della mappa, più qualcuno per variare la pesca (ogni punto in vista ne occupa uno).
 - 10-12 bottini, di cui 5-6 reliquie che si richiamano.
 
 ### App minima
