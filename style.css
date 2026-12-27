@@ -46,3 +46,9 @@ li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-b
 button.link { background: transparent; color: var(--accent); border-color: transparent; text-decoration: underline; }
 .saved { margin: -1.25rem 0 1.5rem; color: var(--accent); }
 .saved:empty { margin: 0; }
+.below { display: block; margin: .25rem auto 0; }
+dialog { margin: auto; width: min(22rem, calc(100% - 2rem)); padding: 1.25rem; background: var(--surface); color: var(--text); border: 1px solid #8a83a8; border-radius: .5rem; }
+dialog::backdrop { background: rgb(0 0 0 / .65); }
+dialog input { background: var(--bg); }
+.dialog-error { color: var(--error); }
+.dialog-error:empty { display: none; }

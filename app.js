@@ -206,7 +206,7 @@ function go(next) {
 }
 
 async function goHome() {
-  session = {}; campaign = null; save(); setIntent(null); go('home');
+  session = {}; campaign = null; myCampaigns = null; save(); setIntent(null); go('home');
 }
 
 async function goProfile() {
@@ -256,7 +256,7 @@ function remove(code, name) {
   if (!confirm(`Eliminare la campagna "${name}" (${code}) per tutti? Non si può annullare.`)) return;
   run(async () => {
     await rpc('delete_campaign', { p_code: code });
-    await (page === 'profile' && !campaign ? goProfile() : goHome());
+    await goHome();
   });
 }
 
@@ -289,12 +289,73 @@ function corner() {
   return b;
 }
 
+// Elenco in home: si aggiorna da solo senza ridisegnare i campi già compilati.
+function fillCampaigns(section, failed = false) {
+  let content;
+  if (failed) {
+    content = button('Ricarica l\'elenco', () => loadCampaigns(section), 'secondary');
+  } else if (!myCampaigns) {
+    content = el('p', { textContent: 'Caricamento…' });
+  } else if (!myCampaigns.length) {
+    content = el('p', { textContent: 'Non hai ancora nessuna campagna.' });
+  } else {
+    content = el('ul', {}, ...myCampaigns.map((c) => el('li', {},
+      el('button', { type: 'button', className: 'row-button', onclick: () => run(() => join(c.code)) },
+        el('span', { textContent: c.name }),
+        el('span', { className: 'tag', textContent: c.code })),
+      c.mine && moreMenu(c.code, [menuItem('Elimina campagna', () => remove(c.code, c.name), 'danger')]))));
+  }
+  section.replaceChildren(el('h2', { textContent: 'Le tue campagne' }), content);
+}
+
+function loadCampaigns(section) {
+  fillCampaigns(section);
+  return run(async () => {
+    try { await loadMine(); } catch (e) { fillCampaigns(section, true); throw e; }
+    fillCampaigns(section);
+  });
+}
+
+function campaignsSection() {
+  const section = el('section');
+  if (myCampaigns) fillCampaigns(section);
+  else loadCampaigns(section);
+  return section;
+}
+
+// Lo schermo condiviso non richiede accesso: il dispositivo ricorda solo il codice.
+function openTableDialog() {
+  const error = el('p', { className: 'dialog-error', role: 'alert' });
+  const input = el('input', { name: 'code', required: true, maxLength: 6, autocomplete: 'off' });
+  const dialog = el('dialog');
+  const f = el('form', {},
+    el('h2', { textContent: 'Schermo condiviso' }),
+    el('label', {}, 'Codice della campagna', input),
+    error,
+    el('button', { textContent: 'Apri' }),
+    button('Annulla', () => dialog.close(), 'secondary'));
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await openTable(input.value.trim());
+      dialog.close();
+    } catch (err) {
+      error.textContent = err instanceof TypeError ? 'Connessione assente. Riprova.' : err.message;
+    }
+  };
+  dialog.append(f);
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 function home() {
+  const joinSection = form('Entra in una campagna', [field('Codice', 'code', { maxLength: 6 })], 'Entra', (v) => join(v.code));
+  joinSection.append(button('Vuoi inserire un device condiviso?', openTableDialog, 'link below'));
   return [
-    form('Entra in una campagna', [field('Codice', 'code', { maxLength: 6 })], 'Entra', (v) => join(v.code)),
+    joinSection,
     form('Nuova campagna', [field('Nome della campagna', 'name', { maxLength: 60 })], 'Crea', (v) => create(v.name)),
-    el('section', { className: 'stack' },
-      button('Usa come schermo condiviso', () => go('table'), 'secondary')),
+    auth && campaignsSection(),
   ];
 }
 
@@ -344,26 +405,9 @@ function profilePage() {
       view.querySelector('.saved').textContent = 'Nickname salvato';
     }),
     el('p', { className: 'saved', role: 'status' }),
-    el('section', {},
-      el('h2', { textContent: 'Le tue campagne' }),
-      !myCampaigns && button('Carica l\'elenco', () => run(async () => { await loadMine(); show(); }), 'secondary'),
-      myCampaigns?.length === 0 && el('p', { textContent: 'Non hai ancora nessuna campagna.' }),
-      el('ul', {}, ...(myCampaigns ?? []).map((c) => el('li', {},
-        el('button', { type: 'button', className: 'row-button', onclick: () => run(() => join(c.code)) },
-          el('span', { textContent: c.name }),
-          el('span', { className: 'tag', textContent: c.code })),
-        c.mine && moreMenu(c.code, [menuItem('Elimina campagna', () => remove(c.code, c.name), 'danger')]))))),
     el('section', { className: 'stack' },
       el('p', { textContent: auth.email }),
       button('Esci dall\'account', logout, 'secondary')),
-  ];
-}
-
-function tablePage() {
-  return [
-    backButton(),
-    form('Schermo condiviso', [field('Codice', 'code', { maxLength: 6 })], 'Apri',
-      (v) => openTable(v.code), 'Mostra la campagna su un dispositivo del tavolo.'),
   ];
 }
 
@@ -418,7 +462,7 @@ function lobby() {
 
 function show() {
   clearInterval(timer);
-  let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, table: tablePage }[page];
+  let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage }[page];
   if (campaign) {
     screen = lobby;
     timer = setInterval(refresh, 4000);
