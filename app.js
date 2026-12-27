@@ -1,6 +1,5 @@
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
-const TABLE = 'table'; // lo schermo condiviso non è un partecipante
 const LOGIN_DAYS = 30; // lo stesso limite è controllato anche dal database
 
 const view = document.getElementById('view');
@@ -16,11 +15,15 @@ function write(key, value) {
   } catch { /* memoria non disponibile */ }
 }
 
-let session = read('remnants') || {};   // { code, me }: campagna aperta
-let auth = read('remnants-auth');       // accesso di chi crea le campagne
+let session = read('remnants') || {};   // { code, table }: campagna aperta
+let auth = read('remnants-auth');       // accesso del giocatore
 let campaign = null;
 let myCampaigns = null;
-let pendingEmail = '';                  // email in attesa del codice
+// L'email in attesa del codice resta salvata: sul telefono si cambia app per leggerla.
+let pendingEmail = read('remnants-pending') || '';
+let nickname = null;
+let afterNickname = null;              // azione da riprendere dopo la scelta del nickname
+let page = pendingEmail && !auth ? 'code' : 'home';
 let openMenu = null;
 let timer = null;
 
@@ -53,7 +56,10 @@ function setAuth(data, loginAt = Date.now()) {
   saveAuth();
 }
 function clearAuth() {
-  auth = null; myCampaigns = null; saveAuth();
+  auth = null; myCampaigns = null; nickname = null; saveAuth();
+}
+function setPending(email) {
+  pendingEmail = email; write('remnants-pending', email);
 }
 
 let refreshing = null;
@@ -106,7 +112,7 @@ async function readLink() {
     expires_in: Number(params.get('expires_in')),
     user: await res.json(),
   });
-  session = {}; save();
+  session = {}; save(); setPending(''); page = 'home';
 }
 
 // ---------- Interfaccia ----------
@@ -184,34 +190,49 @@ function copyButton(code) {
 
 // ---------- Azioni ----------
 
-async function open(code, asOwner = false) {
-  const data = await rpc('get_campaign', { p_code: code });
-  if (!data) {
-    if (session.code === code) await leave(); // campagna salvata ma non più esistente
-    throw new Error('Campagna non trovata');
-  }
-  campaign = data;
-  let me = session.code === data.code ? session.me : null;
-  if (asOwner && !me) me = data.participants.find((p) => p.is_facilitator)?.id ?? null;
-  session = { code: data.code, me };
-  save();
-  show();
-}
-
 async function loadMine() {
   myCampaigns = null;
   if (!(await token())) return;
+  nickname = (await rpc('get_profile')).nickname;
   myCampaigns = await rpc('list_my_campaigns');
 }
 
-async function goHome() {
-  session = {}; campaign = null; save(); show();
-  await run(async () => { await loadMine(); if (!campaign) show(); });
+function go(next) {
+  page = next; errorBox.hidden = true; show();
 }
-const leave = goHome;
 
-function choose(me) {
-  session.me = me; save(); show();
+async function goHome() {
+  session = {}; campaign = null; afterNickname = null; save(); go('home');
+  await run(async () => { await loadMine(); if (!campaign && page === 'home') show(); });
+}
+
+// Il nickname si sceglie alla prima campagna creata o raggiunta.
+async function withNickname(action) {
+  nickname ??= (await rpc('get_profile')).nickname;
+  if (nickname) return action();
+  afterNickname = action;
+  go('nickname');
+}
+
+function enter(data, table = false) {
+  campaign = data; page = 'home';
+  session = { code: data.code, table }; save(); show();
+}
+
+const join = (code) => withNickname(async () => enter(await rpc('join_campaign', { p_code: code })));
+const create = (name) => withNickname(async () => enter(await rpc('create_campaign', { p_name: name })));
+
+async function openTable(code) {
+  const data = await rpc('get_campaign', { p_code: code });
+  if (!data) throw new Error('Campagna non trovata');
+  enter(data, true);
+}
+
+// Riapre la campagna salvata su questo dispositivo.
+async function resume() {
+  const data = await rpc('get_campaign', { p_code: session.code });
+  if (data && (session.table || data.me)) enter(data, session.table);
+  else await goHome();
 }
 
 function remove(code, name) {
@@ -224,89 +245,99 @@ function remove(code, name) {
 
 async function logout() {
   const access = auth?.access;
-  clearAuth(); pendingEmail = ''; show();
+  clearAuth(); setPending(''); session = {}; campaign = null; save(); go('home');
   if (access) await request('/auth/v1/logout?scope=local', {}, access).catch(() => {});
 }
 
 // ---------- Schermate ----------
 
-function loginSection() {
-  if (!pendingEmail) {
-    return [form('Crea o gestisci campagne', [field('La tua email', 'email', { type: 'email', autocomplete: 'email' })],
-      'Inviami il codice', async (v) => {
-        await sendCode(v.email);
-        pendingEmail = v.email;
-        show();
-      }, 'Serve solo a chi crea la campagna.')];
-  }
-  return [
-    form('Controlla la posta', [field('Codice ricevuto', 'token', { inputMode: 'numeric', maxLength: 10, autocomplete: 'one-time-code' })],
-      'Accedi', async (v) => {
-        await verifyCode(pendingEmail, v.token);
-        pendingEmail = '';
-        await goHome();
-      }, `Email inviata a ${pendingEmail}. Se contiene un link invece di un codice, aprilo su questo dispositivo.`),
-    el('section', { className: 'stack' }, button('Cambia email', () => { pendingEmail = ''; show(); }, 'secondary')),
-  ];
+function backButton() {
+  const b = button('\u2190', goHome, 'back');
+  b.setAttribute('aria-label', 'Torna alla home');
+  return b;
 }
 
-function ownerSections() {
-  if (!auth) return loginSection();
+function home() {
+  const tableLink = el('section', { className: 'stack' },
+    button('Usa come schermo condiviso', () => go('table'), 'secondary'));
+  if (!auth) {
+    return [
+      form('Accedi', [field('La tua email', 'email', { type: 'email', autocomplete: 'email' })],
+        'Inviami il codice', async (v) => {
+          await sendCode(v.email);
+          setPending(v.email);
+          go('code');
+        }),
+      tableLink,
+    ];
+  }
   return [
+    form('Entra in una campagna', [field('Codice', 'code', { maxLength: 6 })], 'Entra', (v) => join(v.code)),
     el('section', {},
       el('h2', { textContent: 'Le tue campagne' }),
       !myCampaigns && button('Carica l\'elenco', () => run(async () => { await loadMine(); show(); }), 'secondary'),
-      myCampaigns?.length === 0 && el('p', { textContent: 'Non hai ancora creato campagne.' }),
+      myCampaigns?.length === 0 && el('p', { textContent: 'Non hai ancora nessuna campagna.' }),
       el('ul', {}, ...(myCampaigns ?? []).map((c) => el('li', {},
-        el('button', { type: 'button', className: 'row-button', onclick: () => run(() => open(c.code, true)) },
+        el('button', { type: 'button', className: 'row-button', onclick: () => run(() => join(c.code)) },
           el('span', { textContent: c.name }),
           el('span', { className: 'tag', textContent: c.code })),
-        moreMenu(c.code, [menuItem('Elimina campagna', () => remove(c.code, c.name), 'danger')]))))),
-    form('Nuova campagna', [
-      field('Nome della campagna', 'name', { maxLength: 60 }),
-      field('Il tuo nome', 'who', { maxLength: 30 }),
-    ], 'Crea', async (v) => {
-      campaign = await rpc('create_campaign', { p_name: v.name, p_facilitator: v.who });
-      session = { code: campaign.code, me: campaign.participants[0].id };
-      save(); show();
-    }),
+        c.mine && moreMenu(c.code, [menuItem('Elimina campagna', () => remove(c.code, c.name), 'danger')]))))),
+    form('Nuova campagna', [field('Nome della campagna', 'name', { maxLength: 60 })], 'Crea', (v) => create(v.name)),
+    tableLink,
     el('section', { className: 'stack' },
-      el('p', { textContent: auth.email }),
+      el('p', { textContent: nickname ? `${nickname} (${auth.email})` : auth.email }),
       button('Esci dall\'account', logout, 'secondary')),
   ];
 }
 
-function home() {
+function codePage() {
   return [
-    form('Entra in una campagna', [field('Codice', 'code', { maxLength: 6 })], 'Entra', (v) => open(v.code)),
-    ...ownerSections(),
+    backButton(),
+    form('Controlla la posta', [field('Codice ricevuto', 'token', { inputMode: 'numeric', maxLength: 10, autocomplete: 'one-time-code' })],
+      'Accedi', async (v) => {
+        await verifyCode(pendingEmail, v.token);
+        setPending('');
+        await goHome();
+      }, `Abbiamo inviato un codice a ${pendingEmail}.`),
   ];
 }
 
-function pickName() {
+function nicknamePage() {
   return [
-    el('section', { className: 'stack' },
-      el('h2', { textContent: 'Chi sei?' }),
-      ...campaign.participants.map((p) => button(p.name, () => choose(p.id), 'secondary')),
-      button('Schermo condiviso', () => choose(TABLE), 'secondary')),
-    campaign.participants.length < 6 && form('Aggiungi partecipante', [field('Nome', 'who', { maxLength: 30 })], 'Aggiungi', async (v) => {
-      campaign = await rpc('add_participant', { p_code: campaign.code, p_name: v.who });
-      choose(campaign.participants.find((p) => p.name === v.who).id);
-    }),
-    el('section', { className: 'stack' }, button('Esci dalla campagna', leave, 'secondary')),
+    backButton(),
+    form('Scegli il tuo nickname', [field('Nickname', 'nick', { minLength: 2, maxLength: 20 })],
+      'Conferma', async (v) => {
+        nickname = (await rpc('set_nickname', { p_nickname: v.nick })).nickname;
+        const action = afterNickname;
+        afterNickname = null;
+        if (action) await action(); else await goHome();
+      }, 'Lo scegli una volta sola e vale per tutte le campagne.'),
   ];
+}
+
+function tablePage() {
+  return [
+    backButton(),
+    form('Schermo condiviso', [field('Codice', 'code', { maxLength: 6 })], 'Apri',
+      (v) => openTable(v.code), 'Mostra la campagna su un dispositivo del tavolo.'),
+  ];
+}
+
+// Lascia a "Esplora il mondo" l'unico stile principale.
+function asSecondary(section) {
+  section.classList.add('guest-form');
+  return section;
 }
 
 function lobbyMenu() {
   return moreMenu('lobby', [
-    menuItem('Cambia partecipante', () => choose(null)),
-    menuItem('Esci dalla campagna', leave),
-    campaign.mine && menuItem('Elimina campagna', () => remove(campaign.code, campaign.name), 'danger'),
+    menuItem('Torna alla home', goHome),
+    campaign.mine && !session.table && menuItem('Elimina campagna', () => remove(campaign.code, campaign.name), 'danger'),
   ]);
 }
 
 function lobby() {
-  const isTable = session.me === TABLE;
+  const isTable = session.table;
   const count = campaign.participants.length;
 
   return [
@@ -323,14 +354,19 @@ function lobby() {
       el('h2', { textContent: `Partecipanti (${count})` }),
       el('ul', {}, ...campaign.participants.map((p) => el('li', {},
         el('div', { className: 'who' },
-          el('span', { textContent: p.id === session.me ? `${p.name} (tu)` : p.name }),
+          el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
+          p.guest && el('span', { className: 'hint', textContent: 'Senza dispositivo' }),
           p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' })),
         !isTable && p.id !== campaign.narrator_id && button('Rendi narratore', () => run(async () => {
           campaign = await rpc('set_narrator', { p_code: campaign.code, p_participant: p.id });
           show();
         }), 'secondary'),
-        p.id === session.me && lobbyMenu()))),
+        p.id === campaign.me && !isTable && lobbyMenu()))),
       count < 3 && el('p', { textContent: 'Per giocare servono almeno 3 partecipanti.' })),
+    !isTable && count < 6 && asSecondary(form('Giocatore senza dispositivo', [field('Nome', 'who', { maxLength: 20 })], 'Aggiungi', async (v) => {
+      campaign = await rpc('add_participant', { p_code: campaign.code, p_name: v.who });
+      show();
+    })),
     el('section', { className: 'stack' },
       el('button', { type: 'button', textContent: 'Esplora il mondo', disabled: true })),
   ];
@@ -338,10 +374,9 @@ function lobby() {
 
 function show() {
   clearInterval(timer);
-  let screen = home;
+  let screen = { home, code: codePage, nickname: nicknamePage, table: tablePage }[page];
   if (campaign) {
-    const known = session.me === TABLE || campaign.participants.some((p) => p.id === session.me);
-    screen = known ? lobby : pickName;
+    screen = lobby;
     timer = setInterval(refresh, 4000);
   }
   view.replaceChildren(...screen().filter(Boolean));
@@ -355,7 +390,7 @@ async function refresh() {
   const data = await rpc('get_campaign', { p_code: code }).catch(() => undefined);
   if (data === undefined || session.code !== code) return;
   if (data === null) {
-    await leave();
+    await goHome();
     showError('La campagna è stata eliminata.');
     return;
   }
@@ -367,6 +402,6 @@ async function refresh() {
 show();
 run(async () => {
   await readLink();
-  if (session.code) await open(session.code);
+  if (session.code) await resume();
   else { await loadMine(); show(); }
 });
