@@ -278,8 +278,9 @@ const PROFILE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none
 
 // In alto a destra: "Accedi" prima dell'accesso, icona profilo dopo.
 function corner() {
+  // Durante accesso e nickname niente scorciatoie: si completa il percorso o si torna indietro.
+  if (['login', 'code', 'nickname'].includes(page)) return null;
   if (!auth) {
-    if (page === 'login' || page === 'code') return null;
     return button('Accedi', () => { setIntent(null); session = {}; campaign = null; save(); go('login'); }, 'corner link');
   }
   if (page === 'profile' && !campaign) return null;
