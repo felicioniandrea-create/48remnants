@@ -210,13 +210,14 @@ async function goHome() {
 }
 
 async function goProfile() {
-  session = {}; campaign = null; save(); setIntent(null); go('profile');
+  if (campaign) { page = 'profile'; show(); } else { session = {}; save(); setIntent(null); go('profile'); }
   await run(async () => { await loadMine(); if (page === 'profile') show(); });
 }
 
 function enter(data, table = false) {
   campaign = data; page = 'home';
-  session = { code: data.code, table }; save(); setIntent(null); show();
+  const tab = session.code === data.code ? session.tab : undefined;
+  session = { code: data.code, table, tab }; save(); setIntent(null); show();
 }
 
 // Entrare o creare richiede, nell'ordine, accesso e nickname; poi riprende da qui.
@@ -297,9 +298,9 @@ async function logout() {
 
 // ---------- Schermate ----------
 
-function backButton() {
-  const b = button('\u2190', goHome, 'back');
-  b.setAttribute('aria-label', 'Torna alla home');
+function backButton(action = goHome, label = 'Torna alla home') {
+  const b = button('\u2190', action, 'back');
+  b.setAttribute('aria-label', label);
   return b;
 }
 
@@ -312,7 +313,7 @@ function corner() {
   if (!auth) {
     return button('Accedi', () => { setIntent(null); session = {}; campaign = null; save(); go('login'); }, 'corner link');
   }
-  if (page === 'profile' && !campaign) return null;
+  if (page === 'profile') return null;
   const b = el('button', { type: 'button', className: 'icon-button corner', innerHTML: PROFILE_ICON, onclick: goProfile });
   b.setAttribute('aria-label', 'Profilo');
   return b;
@@ -427,7 +428,7 @@ function nicknamePage() {
 function profilePage() {
   if (!auth) return home();
   return [
-    backButton(),
+    campaign ? backButton(() => { page = 'home'; show(); refresh(); }, 'Torna alla campagna') : backButton(),
     nicknameForm('Profilo', 'Salva nickname', async () => {
       show();
       view.querySelector('.saved').textContent = 'Nickname salvato';
@@ -449,8 +450,7 @@ function lobbyMenu() {
   return moreMenu('lobby', [
     session.table
       ? menuItem('Scollega il device', () => run(leaveTable))
-      : menuItem('Torna alla home', goHome),
-    campaign.mine && !session.table && menuItem('Elimina campagna', () => remove(campaign.code, campaign.name), 'danger'),
+      : menuItem('Elimina campagna', () => remove(campaign.code, campaign.name), 'danger'),
   ]);
 }
 
@@ -493,7 +493,7 @@ function lobby() {
           campaign = await rpc('set_narrator', { p_code: campaign.code, p_participant: p.id });
           show();
         }), 'secondary'),
-        p.id === campaign.me && !isTable && lobbyMenu())),
+        p.id === campaign.me && !isTable && campaign.mine && lobbyMenu())),
         campaign.table && tableRow()),
       count < 3 && el('p', { textContent: 'Per giocare servono almeno 3 partecipanti.' })),
     !isTable && count < 6 && asSecondary(form('Giocatore senza dispositivo', [field('Nome', 'who', { maxLength: 20 })], 'Aggiungi', async (v) => {
@@ -505,11 +505,42 @@ function lobby() {
   ];
 }
 
+// Sezioni della campagna, dalla barra in basso. Per ora solo la prima ha contenuti.
+const icon = (paths) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const TABS = [
+  { id: 'players', label: 'Partecipanti', icon: icon('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6"/>'), content: lobby },
+  { id: 'map', label: 'Mappa', icon: icon('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>') },
+  { id: 'finds', label: 'Scoperte', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>') },
+  { id: 'more', label: 'Altro', icon: icon('<path d="M4 7h16M4 12h16M4 17h16"/>') },
+];
+const currentTab = () => TABS.find((t) => t.id === session.tab) ?? TABS[0];
+
+function tabBar() {
+  return el('nav', { className: 'tabbar', ariaLabel: 'Sezioni della campagna' }, ...TABS.map((t) => {
+    const b = el('button', { type: 'button', innerHTML: t.icon, onclick: () => {
+      session.tab = t.id; openMenu = null; save(); showError(''); show(); scrollTo(0, 0);
+    } });
+    b.append(el('span', { textContent: t.label }));
+    if (t === currentTab()) b.setAttribute('aria-current', 'page');
+    return b;
+  }));
+}
+
+function campaignPage() {
+  return [
+    !session.table && backButton(goHome, 'Torna all\'inizio'),
+    ...(currentTab().content?.() ?? []),
+    tabBar(),
+  ];
+}
+
 function show() {
   clearInterval(timer);
   let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage }[page];
-  if (campaign) {
-    screen = lobby;
+  const inCampaign = Boolean(campaign) && page !== 'profile';
+  document.body.classList.toggle('in-campaign', inCampaign);
+  if (inCampaign) {
+    screen = campaignPage;
     timer = setInterval(refresh, 4000);
   }
   view.replaceChildren(...[corner(), ...screen()].filter(Boolean));
