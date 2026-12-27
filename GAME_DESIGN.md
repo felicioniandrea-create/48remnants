@@ -19,7 +19,7 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 
 ### Deciso
 - Da 3 a 6 partecipanti.
-- Un facilitatore (probabilmente chi ha comprato il gioco) introduce e spiega.
+- Un facilitatore (probabilmente chi ha comprato il gioco) introduce e spiega. È un ruolo al tavolo: l'app non lo indica.
 - Un narratore a turno, gli altri sono giocatori. Il party indaga insieme.
 - L'ordine dei narratori è libero: tutti, due che si alternano, anche uno solo (da disincentivare).
 - Il narratore sa solo che cosa sta per essere esplorato e teorizza come gli altri.
@@ -30,6 +30,7 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 - Personaggio del narratore "fuori fuoco": con il gruppo, ma non agisce, non viene colpito, non prende bottino.
 - Regole di intervento. Proposta: lo chiamano i giocatori, in condizioni definite, una volta per landmark, con un prezzo.
 - Come disincentivare il narratore unico.
+- Partecipante senza dispositivo come narratore. Proposta: non può esserlo, perché il narratore legge i contenuti riservati dal proprio dispositivo. Oggi l'app lo consente.
 
 ## 3. Personaggi
 
