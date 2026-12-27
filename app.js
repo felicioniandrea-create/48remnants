@@ -305,6 +305,8 @@ async function logout() {
 
 function backButton(action = goHome, label = 'Torna alla home') {
   const b = button('\u2190', action, 'back');
+  // Da loggati, il ritorno alla home è una casina.
+  if (auth && action === goHome) b.innerHTML = icon('<path d="M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5"/>');
   b.setAttribute('aria-label', label);
   return b;
 }
@@ -542,16 +544,18 @@ function morePage() {
 
 // Il device condiviso non è un partecipante: compare in fondo all'elenco.
 function tableRow() {
-  const canDisconnect = !session.table && (campaign.me || campaign.mine);
+  const action = session.table
+    ? menuItem('Scollega il device', () => run(leaveTable))
+    : (campaign.me || campaign.mine) && menuItem('Scollega', () => run(async () => {
+      campaign = await rpc('disconnect_table', { p_code: campaign.code });
+      openMenu = null;
+      show();
+    }));
   return el('li', {},
     el('div', { className: 'who' },
       el('span', { textContent: 'Device condiviso' }),
       el('span', { className: 'hint', textContent: 'Solo visualizzazione' })),
-    canDisconnect && moreMenu('table', [menuItem('Scollega', () => run(async () => {
-      campaign = await rpc('disconnect_table', { p_code: campaign.code });
-      openMenu = null;
-      show();
-    }))]));
+    action && moreMenu('table', [action]));
 }
 
 function participantRow(li) {
@@ -573,10 +577,6 @@ function lobby() {
 
   return [
     el('section', {},
-      el('div', { className: 'title-row' },
-        el('h2', { textContent: campaign.name }),
-        isTable && moreMenu('lobby', [menuItem('Scollega il device', () => run(leaveTable))])),
-      isTable && el('p', { textContent: 'Device condiviso' }),
       el('p', { textContent: 'Codice da condividere' }),
       el('div', { className: 'code-row' },
         el('p', { className: 'code', textContent: campaign.code }),
@@ -633,6 +633,9 @@ function show() {
   let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage }[page];
   const inCampaign = Boolean(campaign) && page !== 'profile';
   document.body.classList.toggle('in-campaign', inCampaign);
+  const title = document.getElementById('campaign-title');
+  title.textContent = inCampaign ? campaign.name : '';
+  title.hidden = !inCampaign;
   if (inCampaign) {
     screen = campaignPage;
     timer = setInterval(refresh, 4000);

@@ -30,8 +30,7 @@ li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-b
 #error { color: var(--error); margin-bottom: 1rem; }
 .who { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
 .tag { color: var(--accent); font-size: .95rem; }
-.code-row, .title-row { display: flex; align-items: center; gap: .75rem; }
-.title-row { justify-content: space-between; }
+.code-row { display: flex; align-items: center; gap: .75rem; }
 .icon-button { display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; background: rgb(0 0 0 / .4); color: var(--accent); border: 1px solid transparent; border-radius: .75rem; cursor: pointer; }
 .menu { position: relative; }
 .menu summary { list-style: none; font-size: 1.75rem; }
@@ -57,7 +56,9 @@ dialog input { background: var(--bg); }
 .dialog-error:empty { display: none; }
 .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .in-campaign main { padding-top: 1rem; padding-bottom: 7rem; }
-.in-campaign header { display: grid; place-items: center; height: 2.75rem; margin-bottom: 1.5rem; }
+.in-campaign header { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-bottom: 1.5rem; }
+.in-campaign header .icon { height: 2.75rem; display: grid; place-items: center; }
+.in-campaign header h2 { text-align: center; overflow-wrap: anywhere; margin: .25rem 0 0; }
 .in-campaign h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .tabbar { position: fixed; z-index: 2; left: 50%; bottom: calc(.75rem + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(26rem, calc(100% - 1.5rem)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: .25rem; background: var(--surface); border: 1px solid #46405f; border-radius: 999px; }
 .tabbar button { display: grid; justify-items: center; gap: .125rem; min-width: 0; min-height: 3.25rem; padding: .375rem 0; background: transparent; color: var(--text); border-color: transparent; border-radius: 999px; font-size: .8rem; line-height: 1.2; }
@@ -66,3 +67,4 @@ button.add-guest { display: flex; align-items: center; gap: .5rem; padding-inlin
 .add-guest svg { flex: none; }
 .add-guest span { text-decoration: underline; }
 button.secondary.danger { color: var(--error); border-color: var(--error); }
+button.back svg { display: block; margin: auto; }
