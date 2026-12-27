@@ -36,7 +36,7 @@ li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-b
 .menu { position: relative; }
 .menu summary { list-style: none; font-size: 1.75rem; }
 .menu summary::-webkit-details-marker { display: none; }
-.menu > div { position: absolute; right: 0; z-index: 1; display: grid; gap: .25rem; width: max-content; padding: .5rem; background: var(--surface); border: 1px solid #8a83a8; border-radius: .5rem; }
+.menu > div { position: absolute; right: 0; z-index: 3; display: grid; gap: .25rem; width: max-content; padding: .5rem; background: var(--surface); border: 1px solid #8a83a8; border-radius: .5rem; }
 .menu > div button { border-color: transparent; text-align: left; }
 .menu > div button.danger { color: var(--error); }
 .row-button { flex: 1; min-width: 0; display: grid; text-align: left; overflow-wrap: anywhere; background: transparent; color: var(--text); border-color: transparent; padding-inline: 0; }
@@ -62,3 +62,4 @@ dialog input { background: var(--bg); }
 button.add-guest { display: flex; align-items: center; gap: .5rem; padding-inline: 0; text-align: left; text-decoration: none; }
 .add-guest svg { flex: none; }
 .add-guest span { text-decoration: underline; }
+button.secondary.danger { color: var(--error); border-color: var(--error); }

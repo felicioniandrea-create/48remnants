@@ -457,12 +457,22 @@ function profilePage() {
   ];
 }
 
-function lobbyMenu() {
-  return moreMenu('lobby', [
-    session.table
-      ? menuItem('Scollega il device', () => run(leaveTable))
-      : menuItem('Elimina campagna', () => remove(campaign.code, campaign.name), 'danger'),
-  ]);
+// Stesso ⋯ su ogni riga, così l'elenco resta allineato.
+function participantMenu(p) {
+  const isNarrator = p.id === campaign.narrator_id;
+  const item = menuItem(isNarrator ? 'È il narratore' : 'Rendi narratore', () => run(async () => {
+    campaign = await rpc('set_narrator', { p_code: campaign.code, p_participant: p.id });
+    openMenu = null;
+    show();
+  }));
+  item.disabled = isNarrator;
+  return moreMenu(`p-${p.id}`, [item]);
+}
+
+function morePage() {
+  if (session.table || !campaign.mine) return [];
+  return [el('section', { className: 'stack' },
+    button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
 }
 
 // Il device condiviso non è un partecipante: compare in fondo all'elenco.
@@ -487,7 +497,7 @@ function lobby() {
     el('section', {},
       el('div', { className: 'title-row' },
         el('h2', { textContent: campaign.name }),
-        isTable && lobbyMenu()),
+        isTable && moreMenu('lobby', [menuItem('Scollega il device', () => run(leaveTable))])),
       isTable && el('p', { textContent: 'Device condiviso' }),
       el('p', { textContent: 'Codice da condividere' }),
       el('div', { className: 'code-row' },
@@ -500,11 +510,7 @@ function lobby() {
           el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
           p.guest && el('span', { className: 'hint', textContent: 'Senza dispositivo' }),
           p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' })),
-        !isTable && p.id !== campaign.narrator_id && button('Rendi narratore', () => run(async () => {
-          campaign = await rpc('set_narrator', { p_code: campaign.code, p_participant: p.id });
-          show();
-        }), 'secondary'),
-        p.id === campaign.me && !isTable && campaign.mine && lobbyMenu())),
+        !isTable && participantMenu(p))),
         campaign.table && tableRow()),
       !isTable && count < 6 && guestLink(),
       count < 3 && el('p', { textContent: 'Per giocare servono almeno 3 partecipanti.' })),
@@ -517,7 +523,7 @@ const TABS = [
   { id: 'players', label: 'Partecipanti', icon: icon('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6"/>'), content: lobby },
   { id: 'map', label: 'Mappa', icon: icon('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>') },
   { id: 'finds', label: 'Scoperte', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>') },
-  { id: 'more', label: 'Altro', icon: icon('<path d="M4 7h16M4 12h16M4 17h16"/>') },
+  { id: 'more', label: 'Altro', icon: icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), content: morePage },
 ];
 const currentTab = () => TABS.find((t) => t.id === session.tab) ?? TABS[0];
 
