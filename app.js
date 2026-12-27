@@ -199,7 +199,9 @@ function copyButton(code) {
 
 // ---------- Azioni ----------
 
+let touching = null; // registrazione dell'ultimo accesso in corso
 async function loadMine() {
+  await touching;
   myCampaigns = null;
   if (!(await token())) return;
   nickname = (await rpc('get_profile')).nickname;
@@ -223,6 +225,7 @@ function enter(data, table = false) {
   campaign = data; page = 'home';
   const tab = session.code === data.code ? session.tab : undefined;
   session = { code: data.code, table, tab }; save(); setIntent(null); show();
+  if (auth && !table) touching = rpc('touch_campaign', { p_code: data.code }).catch(() => {});
 }
 
 // Entrare o creare richiede, nell'ordine, accesso e nickname; poi riprende da qui.
@@ -339,6 +342,7 @@ function campaignRow(c) {
 }
 
 // Elenco in home: si aggiorna da solo senza ridisegnare i campi già compilati.
+const HOME_CAMPAIGNS = 3;
 function fillCampaigns(section, failed = false) {
   let content;
   if (failed) {
@@ -348,9 +352,12 @@ function fillCampaigns(section, failed = false) {
   } else if (!myCampaigns.length) {
     content = el('p', { textContent: 'Non hai ancora nessuna campagna.' });
   } else {
-    content = el('ul', {}, ...myCampaigns.map(campaignRow));
+    const list = section.dataset.all ? myCampaigns : myCampaigns.slice(0, HOME_CAMPAIGNS);
+    content = el('ul', {}, ...list.map(campaignRow));
   }
-  section.replaceChildren(el('h2', { textContent: 'Le mie campagne' }), content);
+  const more = !section.dataset.all && myCampaigns?.length > HOME_CAMPAIGNS
+    && button('Vedi tutte', () => go('campaigns'), 'link below');
+  section.replaceChildren(...[el('h2', { textContent: 'Le mie campagne' }), content, more].filter(Boolean));
 }
 
 function loadCampaigns(section) {
@@ -361,8 +368,9 @@ function loadCampaigns(section) {
   });
 }
 
-function campaignsSection() {
+function campaignsSection(all = false) {
   const section = el('section');
+  if (all) section.dataset.all = 'true';
   if (myCampaigns) fillCampaigns(section);
   else loadCampaigns(section);
   return section;
@@ -418,6 +426,10 @@ function home() {
     joinSection,
     form('Crea campagna', [field('Nome della campagna', 'name', { maxLength: 60 })], 'Crea', (v) => create(v.name)),
   ];
+}
+
+function campaignsPage() {
+  return auth ? [backButton(), campaignsSection(true)] : home();
 }
 
 function loginPage() {
@@ -630,7 +642,7 @@ function campaignPage() {
 
 function show() {
   clearInterval(timer);
-  let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage }[page];
+  let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, campaigns: campaignsPage }[page];
   const inCampaign = Boolean(campaign) && page !== 'profile';
   document.body.classList.toggle('in-campaign', inCampaign);
   const title = document.getElementById('campaign-title');

@@ -55,8 +55,9 @@ dialog input { background: var(--bg); }
 .dialog-error { color: var(--error); }
 .dialog-error:empty { display: none; }
 .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-.in-campaign main { padding-top: 1rem; padding-bottom: 7rem; }
-.in-campaign header { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-bottom: 1.5rem; }
+.in-campaign main { padding-top: 0; padding-bottom: 7rem; }
+.in-campaign header { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin: 0 calc(50% - 50vw) 1.5rem; padding: 1rem 1.25rem .75rem; background: var(--bg); border-bottom: 1px solid #46405f; }
+.in-campaign .back, .in-campaign .corner { position: fixed; z-index: 5; }
 .in-campaign header .icon { height: 2.75rem; display: grid; place-items: center; }
 .in-campaign header h2 { text-align: center; overflow-wrap: anywhere; margin: .25rem 0 0; }
 .in-campaign h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -68,3 +69,4 @@ button.add-guest { display: flex; align-items: center; gap: .5rem; padding-inlin
 .add-guest span { text-decoration: underline; }
 button.secondary.danger { color: var(--error); border-color: var(--error); }
 button.back svg { display: block; margin: auto; }
+html, body { overflow-x: clip; }
