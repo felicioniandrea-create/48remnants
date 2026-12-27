@@ -324,6 +324,18 @@ function corner() {
   return b;
 }
 
+const SCROLL_PATHS = '<path d="M15 12h-5M15 8h-5M19 17V5a2 2 0 00-2-2H4M8 21h12a2 2 0 002-2v-1a1 1 0 00-1-1H11a1 1 0 00-1 1v1a2 2 0 11-4 0V5a2 2 0 10-4 0v2a1 1 0 001 1h3"/>';
+
+function campaignRow(c) {
+  const row = el('button', { type: 'button', className: 'row-button', onclick: () => run(() => join(c.code)) });
+  row.innerHTML = icon(SCROLL_PATHS);
+  const chevron = el('span', { className: 'chevron', innerHTML: icon('<path d="M9 6l6 6-6 6"/>') });
+  row.append(
+    el('span', { className: 'who' }, el('span', { textContent: c.name }), el('span', { className: 'tag', textContent: c.code })),
+    chevron);
+  return el('li', {}, row);
+}
+
 // Elenco in home: si aggiorna da solo senza ridisegnare i campi già compilati.
 function fillCampaigns(section, failed = false) {
   let content;
@@ -334,11 +346,7 @@ function fillCampaigns(section, failed = false) {
   } else if (!myCampaigns.length) {
     content = el('p', { textContent: 'Non hai ancora nessuna campagna.' });
   } else {
-    content = el('ul', {}, ...myCampaigns.map((c) => el('li', {},
-      el('button', { type: 'button', className: 'row-button', onclick: () => run(() => join(c.code)) },
-        el('span', { textContent: c.name }),
-        el('span', { className: 'tag', textContent: c.code })),
-      c.mine && moreMenu(c.code, [menuItem('Elimina campagna', () => remove(c.code, c.name), 'danger')]))));
+    content = el('ul', {}, ...myCampaigns.map(campaignRow));
   }
   section.replaceChildren(el('h2', { textContent: 'Le mie campagne' }), content);
 }
@@ -470,12 +478,15 @@ function participantMenu(p) {
     role = menuItem(isNarrator ? 'È il narratore' : 'Rendi narratore', () => makeNarrator(p));
     role.disabled = isNarrator;
   }
-  const remove = campaign.mine && !p.creator && menuItem('Rimuovi', () => removeParticipant(p), 'danger');
-  if (!role && !remove) {
+  const isMe = p.id === campaign.me;
+  const exit = isMe
+    ? menuItem('Esci dalla campagna', leaveCampaign, 'danger')
+    : campaign.mine && !p.creator && menuItem('Rimuovi dalla campagna', () => removeParticipant(p), 'danger');
+  if (!role && !exit) {
     role = menuItem('Un Guest non può narrare', () => {});
     role.disabled = true;
   }
-  return moreMenu(`p-${p.id}`, [role, remove]);
+  return moreMenu(`p-${p.id}`, [role, exit]);
 }
 
 async function changeParticipant(fn, id) {
@@ -493,7 +504,7 @@ async function makeNarrator(p) {
 }
 
 async function removeParticipant(p) {
-  if (await confirmDialog('Rimuovere il giocatore?', `${p.name} non farà più parte della campagna.${p.id === campaign.narrator_id ? ' Il ruolo di Narratore torna a te.' : ''}`, 'Rimuovi')) {
+  if (await confirmDialog('Rimuovere dalla campagna?', `${p.name} non farà più parte della campagna.${p.id === campaign.narrator_id ? ' Il ruolo di Narratore torna a te.' : ''}`, 'Rimuovi')) {
     await changeParticipant('remove_participant', p.id);
   }
 }
@@ -524,10 +535,9 @@ async function leaveCampaign() {
 }
 
 function morePage() {
-  if (session.table) return [];
+  if (session.table || !campaign.mine) return [];
   return [el('section', { className: 'stack' },
-    campaign.me && button('Esci dalla campagna', leaveCampaign, 'secondary'),
-    campaign.mine && button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
+    button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
 }
 
 // Il device condiviso non è un partecipante: compare in fondo all'elenco.
@@ -542,6 +552,19 @@ function tableRow() {
       openMenu = null;
       show();
     }))]));
+}
+
+function participantRow(li) {
+  li.className = 'tappable';
+  li.onclick = (e) => {
+    if (e.target.closest('details')) return;
+    e.stopPropagation();
+    const menu = li.querySelector('details');
+    const open = !menu.open;
+    closeMenu();
+    menu.open = open;
+  };
+  return li;
 }
 
 function lobby() {
@@ -560,13 +583,16 @@ function lobby() {
         ...copyButton(campaign.code))),
     el('section', {},
       el('h2', { textContent: `Partecipanti (${count})` }),
-      el('ul', {}, ...campaign.participants.map((p) => el('li', {},
-        el('div', { className: 'who' },
-          el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
-          p.creator && el('span', { className: 'hint', textContent: 'Creatore della campagna' }),
-          p.guest && el('span', { className: 'hint', textContent: 'Guest' }),
-          p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' })),
-        !isTable && participantMenu(p))),
+      el('ul', {}, ...campaign.participants.map((p) => {
+        const li = el('li', {},
+          el('div', { className: 'who' },
+            el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
+            p.creator && el('span', { className: 'hint', textContent: 'Creatore della campagna' }),
+            p.guest && el('span', { className: 'hint', textContent: 'Guest' }),
+            p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' })),
+          !isTable && participantMenu(p));
+        return isTable ? li : participantRow(li);
+      }),
         campaign.table && tableRow()),
       !isTable && count < 6 && guestLink(),
       count < 3 && el('p', { textContent: 'Per giocare servono almeno 3 partecipanti.' })),

@@ -39,7 +39,10 @@ li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-b
 .menu > div { position: absolute; right: 0; z-index: 3; display: grid; gap: .25rem; width: max-content; padding: .5rem; background: var(--surface); border: 1px solid #8a83a8; border-radius: .5rem; }
 .menu > div button { border-color: transparent; text-align: left; }
 .menu > div button.danger { color: var(--error); }
-.row-button { flex: 1; min-width: 0; display: grid; text-align: left; overflow-wrap: anywhere; background: transparent; color: var(--text); border-color: transparent; padding-inline: 0; }
+.row-button { flex: 1; min-width: 0; display: flex; align-items: center; gap: .75rem; text-align: left; overflow-wrap: anywhere; background: transparent; color: var(--text); border-color: transparent; padding-inline: 0; }
+.row-button svg { flex: none; color: var(--accent); }
+.chevron { display: flex; }
+li.tappable { cursor: pointer; }
 .back { position: absolute; top: 1rem; left: .75rem; width: 2.75rem; height: 2.75rem; padding: 0; background: rgb(0 0 0 / .4); color: var(--accent); border-color: transparent; border-radius: .75rem; font-size: 1.5rem; }
 .hint { font-size: .95rem; opacity: .8; }
 .corner { position: absolute; top: 1rem; right: .75rem; }
