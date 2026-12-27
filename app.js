@@ -15,7 +15,7 @@ function write(key, value) {
   } catch { /* memoria non disponibile */ }
 }
 
-let session = read('remnants') || {};   // { code, table }: campagna aperta
+let session = read('remnants') || {};   // { code, table }: campagna aperta; table = token del device condiviso
 let auth = read('remnants-auth');       // accesso del giocatore
 let campaign = null;
 let myCampaigns = null;
@@ -240,15 +240,24 @@ const join = (code) => proceed({ type: 'join', value: code });
 const create = (name) => proceed({ type: 'create', value: name });
 
 async function openTable(code) {
-  const data = await rpc('get_campaign', { p_code: code });
-  if (!data) throw new Error('Campagna non trovata');
-  enter(data, true);
+  const token = await rpc('connect_table', { p_code: code });
+  enter(await rpc('get_campaign', { p_code: code }), token);
+}
+
+// false anche per le sessioni salvate prima che esistesse il token.
+const tableConnected = async () => typeof session.table === 'string'
+  && rpc('table_connected', { p_code: session.code, p_token: session.table });
+
+async function leaveTable() {
+  await rpc('disconnect_table', { p_code: campaign.code, p_token: session.table });
+  await goHome();
 }
 
 // Riapre la campagna salvata su questo dispositivo.
 async function resume() {
   const data = await rpc('get_campaign', { p_code: session.code });
-  if (data && (session.table || data.me)) enter(data, session.table);
+  const allowed = data && (session.table ? await tableConnected() : data.me);
+  if (allowed) enter(data, session.table);
   else await goHome();
 }
 
@@ -279,7 +288,7 @@ const PROFILE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none
 // In alto a destra: "Accedi" prima dell'accesso, icona profilo dopo.
 function corner() {
   // Durante accesso e nickname niente scorciatoie: si completa il percorso o si torna indietro.
-  if (['login', 'code', 'nickname'].includes(page)) return null;
+  if (['login', 'code', 'nickname'].includes(page) || (campaign && session.table)) return null;
   if (!auth) {
     return button('Accedi', () => { setIntent(null); session = {}; campaign = null; save(); go('login'); }, 'corner link');
   }
@@ -329,7 +338,7 @@ function openTableDialog() {
   const input = el('input', { name: 'code', required: true, maxLength: 6, autocomplete: 'off' });
   const dialog = el('dialog');
   const f = el('form', {},
-    el('h2', { textContent: 'Schermo condiviso' }),
+    el('h2', { textContent: 'Device condiviso' }),
     el('label', {}, 'Codice della campagna', input),
     error,
     el('button', { textContent: 'Apri' }),
@@ -419,9 +428,25 @@ function asSecondary(section) {
 
 function lobbyMenu() {
   return moreMenu('lobby', [
-    menuItem('Torna alla home', goHome),
+    session.table
+      ? menuItem('Scollega il device', () => run(leaveTable))
+      : menuItem('Torna alla home', goHome),
     campaign.mine && !session.table && menuItem('Elimina campagna', () => remove(campaign.code, campaign.name), 'danger'),
   ]);
+}
+
+// Il device condiviso non è un partecipante: compare in fondo all'elenco.
+function tableRow() {
+  const canDisconnect = !session.table && (campaign.me || campaign.mine);
+  return el('li', {},
+    el('div', { className: 'who' },
+      el('span', { textContent: 'Device condiviso' }),
+      el('span', { className: 'hint', textContent: 'Solo visualizzazione' })),
+    canDisconnect && moreMenu('table', [menuItem('Scollega', () => run(async () => {
+      campaign = await rpc('disconnect_table', { p_code: campaign.code });
+      openMenu = null;
+      show();
+    }))]));
 }
 
 function lobby() {
@@ -433,7 +458,7 @@ function lobby() {
       el('div', { className: 'title-row' },
         el('h2', { textContent: campaign.name }),
         isTable && lobbyMenu()),
-      isTable && el('p', { textContent: 'Schermo condiviso' }),
+      isTable && el('p', { textContent: 'Device condiviso' }),
       el('p', { textContent: 'Codice da condividere' }),
       el('div', { className: 'code-row' },
         el('p', { className: 'code', textContent: campaign.code }),
@@ -449,13 +474,14 @@ function lobby() {
           campaign = await rpc('set_narrator', { p_code: campaign.code, p_participant: p.id });
           show();
         }), 'secondary'),
-        p.id === campaign.me && !isTable && lobbyMenu()))),
+        p.id === campaign.me && !isTable && lobbyMenu())),
+        campaign.table && tableRow()),
       count < 3 && el('p', { textContent: 'Per giocare servono almeno 3 partecipanti.' })),
     !isTable && count < 6 && asSecondary(form('Giocatore senza dispositivo', [field('Nome', 'who', { maxLength: 20 })], 'Aggiungi', async (v) => {
       campaign = await rpc('add_participant', { p_code: campaign.code, p_name: v.who });
       show();
     })),
-    el('section', { className: 'stack' },
+    !isTable && el('section', { className: 'stack' },
       el('button', { type: 'button', textContent: 'Esplora il mondo', disabled: true })),
   ];
 }
@@ -481,6 +507,15 @@ async function refresh() {
     await goHome();
     showError('La campagna è stata eliminata.');
     return;
+  }
+  if (session.table) {
+    const connected = await tableConnected().catch(() => undefined);
+    if (connected === undefined || session.code !== code) return;
+    if (!connected) {
+      await goHome();
+      showError('Il device condiviso è stato scollegato.');
+      return;
+    }
   }
   const changed = JSON.stringify(data) !== JSON.stringify(campaign);
   campaign = data;

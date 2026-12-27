@@ -32,7 +32,7 @@ li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-b
 .tag { color: var(--accent); font-size: .95rem; }
 .code-row, .title-row { display: flex; align-items: center; gap: .75rem; }
 .title-row { justify-content: space-between; }
-.icon-button { display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; background: transparent; color: var(--accent); border: 1px solid transparent; border-radius: .375rem; cursor: pointer; }
+.icon-button { display: inline-grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; background: rgb(0 0 0 / .4); color: var(--accent); border: 1px solid transparent; border-radius: .75rem; cursor: pointer; }
 .menu { position: relative; }
 .menu summary { list-style: none; font-size: 1.75rem; }
 .menu summary::-webkit-details-marker { display: none; }
@@ -40,7 +40,7 @@ li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-b
 .menu > div button { border-color: transparent; text-align: left; }
 .menu > div button.danger { color: var(--error); }
 .row-button { flex: 1; min-width: 0; display: grid; text-align: left; overflow-wrap: anywhere; background: transparent; color: var(--text); border-color: transparent; padding-inline: 0; }
-.back { position: absolute; top: 1rem; left: .75rem; min-width: 2.75rem; background: transparent; color: var(--accent); border-color: transparent; font-size: 1.5rem; }
+.back { position: absolute; top: 1rem; left: .75rem; width: 2.75rem; height: 2.75rem; padding: 0; background: rgb(0 0 0 / .4); color: var(--accent); border-color: transparent; border-radius: .75rem; font-size: 1.5rem; }
 .hint { font-size: .95rem; opacity: .8; }
 .guest-form button { background: transparent; color: var(--text); }
 .corner { position: absolute; top: 1rem; right: .75rem; }
