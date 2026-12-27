@@ -22,6 +22,7 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 - **Creatore della campagna**: è il solo che può eliminare la campagna e rimuovere altri giocatori.
 - **Guest**: giocatore senza dispositivo. Non può diventare narratore.
 - Ogni cambio di narratore va confermato.
+- Una campagna ha sempre un narratore: all'inizio è il Creatore; se il narratore viene rimosso, il ruolo torna a lui.
 - Un facilitatore (probabilmente chi ha comprato il gioco) introduce e spiega. È un ruolo al tavolo: l'app non lo indica.
 - Un narratore a turno, gli altri sono giocatori. Il party indaga insieme.
 - L'ordine dei narratori è libero: tutti, due che si alternano, anche uno solo (da disincentivare).
@@ -208,7 +209,7 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 - **Campagna**: nome, codice di accesso.
   - **Partecipanti** (3-6): nickname, oppure nome per i Guest. Il Creatore della campagna è l'unico che può eliminarla e rimuovere giocatori.
     - **Personaggio attivo**: uno per partecipante. I precedenti restano in archivio (morti).
-  - **Narratore di turno**: uno dei partecipanti, modificabile in qualsiasi momento.
+  - **Narratore di turno**: uno dei partecipanti, sempre presente (all'inizio il Creatore), modificabile in qualsiasi momento.
   - **Sessioni**: data, presenti.
   - **Mappa del territorio**: punti nascosti, visibili, raggiunti, esplorati.
   - **Landmark pescati**: quale, in quale punto, narratore, stato, escalation, risultati delle tabelle.

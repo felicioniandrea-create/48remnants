@@ -493,7 +493,7 @@ async function makeNarrator(p) {
 }
 
 async function removeParticipant(p) {
-  if (await confirmDialog('Rimuovere il giocatore?', `${p.name} non farà più parte della campagna.`, 'Rimuovi')) {
+  if (await confirmDialog('Rimuovere il giocatore?', `${p.name} non farà più parte della campagna.${p.id === campaign.narrator_id ? ' Il ruolo di Narratore torna a te.' : ''}`, 'Rimuovi')) {
     await changeParticipant('remove_participant', p.id);
   }
 }
