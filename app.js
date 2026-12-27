@@ -261,8 +261,28 @@ async function resume() {
   else await goHome();
 }
 
-function remove(code, name) {
-  if (!confirm(`Eliminare la campagna "${name}" (${code}) per tutti? Non si può annullare.`)) return;
+// Regola fissa per le modali: annulla a sinistra, conferma a destra.
+const dialogActions = (dialog, confirmButton) => el('div', { className: 'dialog-actions' },
+  button('Annulla', () => dialog.close(), 'secondary'), confirmButton);
+
+function confirmDialog(title, text, label) {
+  return new Promise((resolve) => {
+    const dialog = el('dialog');
+    const ok = button(label, () => dialog.close('ok'));
+    dialog.append(el('div', { className: 'stack' },
+      el('h2', { textContent: title }),
+      el('p', { textContent: text }),
+      dialogActions(dialog, ok)));
+    dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue === 'ok'); };
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+async function remove(code, name) {
+  const confirmed = await confirmDialog('Eliminare la campagna?',
+    `"${name}" (${code}) sarà eliminata per tutti. Non si può annullare.`, 'Elimina');
+  if (!confirmed) return;
   run(async () => {
     await rpc('delete_campaign', { p_code: code });
     await goHome();
@@ -341,8 +361,7 @@ function openTableDialog() {
     el('h2', { textContent: 'Device condiviso' }),
     el('label', {}, 'Codice della campagna', input),
     error,
-    el('button', { textContent: 'Apri' }),
-    button('Annulla', () => dialog.close(), 'secondary'));
+    dialogActions(dialog, el('button', { textContent: 'Apri' })));
   f.onsubmit = async (e) => {
     e.preventDefault();
     try {
