@@ -12,7 +12,8 @@ body { min-height: 100vh; background: var(--bg); color: var(--text); font: 1.125
 main { position: relative; max-width: 28rem; margin: 0 auto; padding: 2rem 1.25rem; }
 header { text-align: center; margin-bottom: 2rem; }
 h1 { font: 800 2.25rem/1.1 var(--font-title); }
-h2 { font: 600 1.25rem/1.3 var(--font-title); margin-bottom: .75rem; }
+h2 { font: 600 1.25rem/1.3 var(--font-title); margin-bottom: .5rem; }
+form h2 { margin-bottom: 0; }
 .icon { display: block; color: var(--accent); font-size: 1.75rem; }
 section { margin-bottom: 2rem; }
 form, .stack { display: grid; gap: .75rem; }

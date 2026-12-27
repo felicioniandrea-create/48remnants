@@ -305,7 +305,7 @@ function fillCampaigns(section, failed = false) {
         el('span', { className: 'tag', textContent: c.code })),
       c.mine && moreMenu(c.code, [menuItem('Elimina campagna', () => remove(c.code, c.name), 'danger')]))));
   }
-  section.replaceChildren(el('h2', { textContent: 'Le tue campagne' }), content);
+  section.replaceChildren(el('h2', { textContent: 'Le mie campagne' }), content);
 }
 
 function loadCampaigns(section) {
@@ -353,9 +353,9 @@ function home() {
   const joinSection = form('Entra in una campagna', [field('Codice', 'code', { maxLength: 6 })], 'Entra', (v) => join(v.code));
   joinSection.append(button('Vuoi inserire un device condiviso?', openTableDialog, 'link below'));
   return [
-    joinSection,
-    form('Nuova campagna', [field('Nome della campagna', 'name', { maxLength: 60 })], 'Crea', (v) => create(v.name)),
     auth && campaignsSection(),
+    joinSection,
+    form('Crea campagna', [field('Nome della campagna', 'name', { maxLength: 60 })], 'Crea', (v) => create(v.name)),
   ];
 }
 
