@@ -42,3 +42,7 @@ li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-b
 .back { position: absolute; top: 1rem; left: .75rem; min-width: 2.75rem; background: transparent; color: var(--accent); border-color: transparent; font-size: 1.5rem; }
 .hint { font-size: .95rem; opacity: .8; }
 .guest-form button { background: transparent; color: var(--text); }
+.corner { position: absolute; top: 1rem; right: .75rem; }
+button.link { background: transparent; color: var(--accent); border-color: transparent; text-decoration: underline; }
+.saved { margin: -1.25rem 0 1.5rem; color: var(--accent); }
+.saved:empty { margin: 0; }

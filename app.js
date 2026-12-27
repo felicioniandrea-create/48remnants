@@ -22,7 +22,8 @@ let myCampaigns = null;
 // L'email in attesa del codice resta salvata: sul telefono si cambia app per leggerla.
 let pendingEmail = read('remnants-pending') || '';
 let nickname = null;
-let afterNickname = null;              // azione da riprendere dopo la scelta del nickname
+// Cosa si stava facendo prima di accesso o nickname: { type: 'join' | 'create', value }.
+let intent = read('remnants-intent');
 let page = pendingEmail && !auth ? 'code' : 'home';
 let openMenu = null;
 let timer = null;
@@ -57,6 +58,9 @@ function setAuth(data, loginAt = Date.now()) {
 }
 function clearAuth() {
   auth = null; myCampaigns = null; nickname = null; saveAuth();
+}
+function setIntent(next) {
+  intent = next; write('remnants-intent', next);
 }
 function setPending(email) {
   pendingEmail = email; write('remnants-pending', email);
@@ -202,25 +206,38 @@ function go(next) {
 }
 
 async function goHome() {
-  session = {}; campaign = null; afterNickname = null; save(); go('home');
-  await run(async () => { await loadMine(); if (!campaign && page === 'home') show(); });
+  session = {}; campaign = null; save(); setIntent(null); go('home');
 }
 
-// Il nickname si sceglie alla prima campagna creata o raggiunta.
-async function withNickname(action) {
-  nickname ??= (await rpc('get_profile')).nickname;
-  if (nickname) return action();
-  afterNickname = action;
-  go('nickname');
+async function goProfile() {
+  session = {}; campaign = null; save(); setIntent(null); go('profile');
+  await run(async () => { await loadMine(); if (page === 'profile') show(); });
 }
 
 function enter(data, table = false) {
   campaign = data; page = 'home';
-  session = { code: data.code, table }; save(); show();
+  session = { code: data.code, table }; save(); setIntent(null); show();
 }
 
-const join = (code) => withNickname(async () => enter(await rpc('join_campaign', { p_code: code })));
-const create = (name) => withNickname(async () => enter(await rpc('create_campaign', { p_name: name })));
+// Entrare o creare richiede, nell'ordine, accesso e nickname; poi riprende da qui.
+async function proceed(next = intent) {
+  setIntent(next);
+  if (!(await token())) return go('login');
+  if (!next) return goHome();
+  nickname ??= (await rpc('get_profile')).nickname;
+  if (!nickname) return go('nickname');
+  enter(next.type === 'create'
+    ? await rpc('create_campaign', { p_name: next.value })
+    : await rpc('join_campaign', { p_code: next.value }));
+}
+
+// Se l'azione ripresa fallisce (es. codice errato) si torna alla home con il messaggio.
+async function resumeIntent() {
+  try { await proceed(); } catch (e) { await goHome(); throw e; }
+}
+
+const join = (code) => proceed({ type: 'join', value: code });
+const create = (name) => proceed({ type: 'create', value: name });
 
 async function openTable(code) {
   const data = await rpc('get_campaign', { p_code: code });
@@ -239,13 +256,13 @@ function remove(code, name) {
   if (!confirm(`Eliminare la campagna "${name}" (${code}) per tutti? Non si può annullare.`)) return;
   run(async () => {
     await rpc('delete_campaign', { p_code: code });
-    await goHome();
+    await (page === 'profile' && !campaign ? goProfile() : goHome());
   });
 }
 
 async function logout() {
   const access = auth?.access;
-  clearAuth(); setPending(''); session = {}; campaign = null; save(); go('home');
+  clearAuth(); setPending(''); setIntent(null); session = {}; campaign = null; save(); go('home');
   if (access) await request('/auth/v1/logout?scope=local', {}, access).catch(() => {});
 }
 
@@ -257,36 +274,38 @@ function backButton() {
   return b;
 }
 
-function home() {
-  const tableLink = el('section', { className: 'stack' },
-    button('Usa come schermo condiviso', () => go('table'), 'secondary'));
+const PROFILE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+
+// In alto a destra: "Accedi" prima dell'accesso, icona profilo dopo.
+function corner() {
   if (!auth) {
-    return [
-      form('Accedi', [field('La tua email', 'email', { type: 'email', autocomplete: 'email' })],
-        'Inviami il codice', async (v) => {
-          await sendCode(v.email);
-          setPending(v.email);
-          go('code');
-        }),
-      tableLink,
-    ];
+    if (page === 'login' || page === 'code') return null;
+    return button('Accedi', () => { setIntent(null); session = {}; campaign = null; save(); go('login'); }, 'corner link');
   }
+  if (page === 'profile' && !campaign) return null;
+  const b = el('button', { type: 'button', className: 'icon-button corner', innerHTML: PROFILE_ICON, onclick: goProfile });
+  b.setAttribute('aria-label', 'Profilo');
+  return b;
+}
+
+function home() {
   return [
     form('Entra in una campagna', [field('Codice', 'code', { maxLength: 6 })], 'Entra', (v) => join(v.code)),
-    el('section', {},
-      el('h2', { textContent: 'Le tue campagne' }),
-      !myCampaigns && button('Carica l\'elenco', () => run(async () => { await loadMine(); show(); }), 'secondary'),
-      myCampaigns?.length === 0 && el('p', { textContent: 'Non hai ancora nessuna campagna.' }),
-      el('ul', {}, ...(myCampaigns ?? []).map((c) => el('li', {},
-        el('button', { type: 'button', className: 'row-button', onclick: () => run(() => join(c.code)) },
-          el('span', { textContent: c.name }),
-          el('span', { className: 'tag', textContent: c.code })),
-        c.mine && moreMenu(c.code, [menuItem('Elimina campagna', () => remove(c.code, c.name), 'danger')]))))),
     form('Nuova campagna', [field('Nome della campagna', 'name', { maxLength: 60 })], 'Crea', (v) => create(v.name)),
-    tableLink,
     el('section', { className: 'stack' },
-      el('p', { textContent: nickname ? `${nickname} (${auth.email})` : auth.email }),
-      button('Esci dall\'account', logout, 'secondary')),
+      button('Usa come schermo condiviso', () => go('table'), 'secondary')),
+  ];
+}
+
+function loginPage() {
+  return [
+    backButton(),
+    form('Accedi', [field('La tua email', 'email', { type: 'email', autocomplete: 'email' })],
+      'Inviami il codice', async (v) => {
+        await sendCode(v.email);
+        setPending(v.email);
+        go('code');
+      }, 'Ti inviamo un codice: non serve una password.'),
   ];
 }
 
@@ -297,21 +316,45 @@ function codePage() {
       'Accedi', async (v) => {
         await verifyCode(pendingEmail, v.token);
         setPending('');
-        await goHome();
+        await resumeIntent();
       }, `Abbiamo inviato un codice a ${pendingEmail}.`),
   ];
 }
 
+function nicknameForm(title, submit, onSaved) {
+  const section = form(title, [field('Nickname', 'nick', { minLength: 2, maxLength: 20, value: nickname ?? '' })],
+    submit, async (v) => {
+      nickname = (await rpc('set_nickname', { p_nickname: v.nick })).nickname;
+      await onSaved();
+    }, 'Vale per tutte le campagne.');
+  return section;
+}
+
 function nicknamePage() {
+  return [backButton(), nicknameForm('Scegli il tuo nickname', 'Conferma', resumeIntent)];
+}
+
+function profilePage() {
+  if (!auth) return home();
   return [
     backButton(),
-    form('Scegli il tuo nickname', [field('Nickname', 'nick', { minLength: 2, maxLength: 20 })],
-      'Conferma', async (v) => {
-        nickname = (await rpc('set_nickname', { p_nickname: v.nick })).nickname;
-        const action = afterNickname;
-        afterNickname = null;
-        if (action) await action(); else await goHome();
-      }, 'Lo scegli una volta sola e vale per tutte le campagne.'),
+    nicknameForm('Profilo', 'Salva nickname', async () => {
+      show();
+      view.querySelector('.saved').textContent = 'Nickname salvato';
+    }),
+    el('p', { className: 'saved', role: 'status' }),
+    el('section', {},
+      el('h2', { textContent: 'Le tue campagne' }),
+      !myCampaigns && button('Carica l\'elenco', () => run(async () => { await loadMine(); show(); }), 'secondary'),
+      myCampaigns?.length === 0 && el('p', { textContent: 'Non hai ancora nessuna campagna.' }),
+      el('ul', {}, ...(myCampaigns ?? []).map((c) => el('li', {},
+        el('button', { type: 'button', className: 'row-button', onclick: () => run(() => join(c.code)) },
+          el('span', { textContent: c.name }),
+          el('span', { className: 'tag', textContent: c.code })),
+        c.mine && moreMenu(c.code, [menuItem('Elimina campagna', () => remove(c.code, c.name), 'danger')]))))),
+    el('section', { className: 'stack' },
+      el('p', { textContent: auth.email }),
+      button('Esci dall\'account', logout, 'secondary')),
   ];
 }
 
@@ -374,12 +417,12 @@ function lobby() {
 
 function show() {
   clearInterval(timer);
-  let screen = { home, code: codePage, nickname: nicknamePage, table: tablePage }[page];
+  let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, table: tablePage }[page];
   if (campaign) {
     screen = lobby;
     timer = setInterval(refresh, 4000);
   }
-  view.replaceChildren(...screen().filter(Boolean));
+  view.replaceChildren(...[corner(), ...screen()].filter(Boolean));
 }
 
 // Aggiorna solo se qualcosa è cambiato, senza cancellare un campo in compilazione.
@@ -403,5 +446,6 @@ show();
 run(async () => {
   await readLink();
   if (session.code) await resume();
-  else { await loadMine(); show(); }
+  else if (auth && intent) await resumeIntent(); // es. accesso dal link via email
+  else show();
 });
