@@ -387,7 +387,7 @@ function inputDialog(title, label, attrs, submit, onSubmit) {
 const openTableDialog = () => inputDialog('Device condiviso', 'Codice della campagna',
   { name: 'code', maxLength: 6 }, 'Apri', openTable);
 
-const openGuestDialog = () => inputDialog('Giocatore senza dispositivo', 'Nome',
+const openGuestDialog = () => inputDialog('Aggiungi Guest', 'Nome',
   { name: 'who', maxLength: 20 }, 'Aggiungi', async (name) => {
     campaign = await rpc('add_participant', { p_code: campaign.code, p_name: name });
     show();
@@ -396,7 +396,7 @@ const openGuestDialog = () => inputDialog('Giocatore senza dispositivo', 'Nome',
 function guestLink() {
   const b = button('', openGuestDialog, 'link add-guest');
   b.innerHTML = icon('<path d="M12 5v14M5 12h14"/>');
-  b.append(el('span', { textContent: 'Aggiungi giocatore senza dispositivo' }));
+  b.append(el('span', { textContent: 'Aggiungi giocatore Guest' }));
   return b;
 }
 
@@ -465,13 +465,37 @@ function profilePage() {
 // Stesso ⋯ su ogni riga, così l'elenco resta allineato.
 function participantMenu(p) {
   const isNarrator = p.id === campaign.narrator_id;
-  const item = menuItem(isNarrator ? 'È il narratore' : 'Rendi narratore', () => run(async () => {
-    campaign = await rpc('set_narrator', { p_code: campaign.code, p_participant: p.id });
+  let role = null;
+  if (!p.guest) {
+    role = menuItem(isNarrator ? 'È il narratore' : 'Rendi narratore', () => makeNarrator(p));
+    role.disabled = isNarrator;
+  }
+  const remove = campaign.mine && !p.creator && menuItem('Rimuovi', () => removeParticipant(p), 'danger');
+  if (!role && !remove) {
+    role = menuItem('Un Guest non può narrare', () => {});
+    role.disabled = true;
+  }
+  return moreMenu(`p-${p.id}`, [role, remove]);
+}
+
+async function changeParticipant(fn, id) {
+  await run(async () => {
+    campaign = await rpc(fn, { p_code: campaign.code, p_participant: id });
     openMenu = null;
     show();
-  }));
-  item.disabled = isNarrator;
-  return moreMenu(`p-${p.id}`, [item]);
+  });
+}
+
+async function makeNarrator(p) {
+  if (await confirmDialog('Cambiare narratore?', `${p.name} diventerà il Narratore.`, 'Conferma')) {
+    await changeParticipant('set_narrator', p.id);
+  }
+}
+
+async function removeParticipant(p) {
+  if (await confirmDialog('Rimuovere il giocatore?', `${p.name} non farà più parte della campagna.`, 'Rimuovi')) {
+    await changeParticipant('remove_participant', p.id);
+  }
 }
 
 function morePage() {
@@ -513,7 +537,8 @@ function lobby() {
       el('ul', {}, ...campaign.participants.map((p) => el('li', {},
         el('div', { className: 'who' },
           el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
-          p.guest && el('span', { className: 'hint', textContent: 'Senza dispositivo' }),
+          p.creator && el('span', { className: 'hint', textContent: 'Creatore della campagna' }),
+          p.guest && el('span', { className: 'hint', textContent: 'Guest' }),
           p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' })),
         !isTable && participantMenu(p))),
         campaign.table && tableRow()),
@@ -583,6 +608,12 @@ async function refresh() {
       showError('Il device condiviso è stato scollegato.');
       return;
     }
+  }
+  if (!session.table && !data.me && !data.mine) {
+    const message = auth ? 'Non fai più parte di questa campagna.' : 'Accesso scaduto: accedi di nuovo.';
+    await goHome();
+    showError(message);
+    return;
   }
   const changed = JSON.stringify(data) !== JSON.stringify(campaign);
   campaign = data;

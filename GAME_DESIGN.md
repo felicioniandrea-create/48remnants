@@ -19,6 +19,9 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 
 ### Deciso
 - Da 3 a 6 partecipanti.
+- **Creatore della campagna**: è il solo che può eliminare la campagna e rimuovere altri giocatori.
+- **Guest**: giocatore senza dispositivo. Non può diventare narratore.
+- Ogni cambio di narratore va confermato.
 - Un facilitatore (probabilmente chi ha comprato il gioco) introduce e spiega. È un ruolo al tavolo: l'app non lo indica.
 - Un narratore a turno, gli altri sono giocatori. Il party indaga insieme.
 - L'ordine dei narratori è libero: tutti, due che si alternano, anche uno solo (da disincentivare).
@@ -30,7 +33,6 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 - Personaggio del narratore "fuori fuoco": con il gruppo, ma non agisce, non viene colpito, non prende bottino.
 - Regole di intervento. Proposta: lo chiamano i giocatori, in condizioni definite, una volta per landmark, con un prezzo.
 - Come disincentivare il narratore unico.
-- Partecipante senza dispositivo come narratore. Proposta: non può esserlo, perché il narratore legge i contenuti riservati dal proprio dispositivo. Oggi l'app lo consente.
 
 ## 3. Personaggi
 
@@ -204,7 +206,7 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 
 ### Campagna (lo stato di un gruppo)
 - **Campagna**: nome, codice di accesso.
-  - **Partecipanti** (3-6): nickname, oppure nome per chi non ha un dispositivo. Chi crea la campagna è l'unico che può eliminarla.
+  - **Partecipanti** (3-6): nickname, oppure nome per i Guest. Il Creatore della campagna è l'unico che può eliminarla e rimuovere giocatori.
     - **Personaggio attivo**: uno per partecipante. I precedenti restano in archivio (morti).
   - **Narratore di turno**: uno dei partecipanti, modificabile in qualsiasi momento.
   - **Sessioni**: data, presenti.
@@ -219,7 +221,7 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 - Ogni giocatore accede con la propria email e un codice ricevuto per posta, senza password. L'accesso dura 30 giorni.
 - Il **nickname** è unico in tutta l'app, si sceglie alla prima campagna, vale per tutte e si può cambiare dal Profilo.
 - Si entra in una campagna con il suo codice. In home ci sono le campagne create o a cui si partecipa.
-- Un partecipante esiste anche senza dispositivo: lo aggiunge un membro della campagna.
+- Un **Guest** è un partecipante senza dispositivo: lo aggiunge un membro della campagna.
 - Il **device condiviso** si collega con il solo codice, senza email né nickname. È un giocatore neutro: non conta nei partecipanti, non può essere narratore e per ora mostra soltanto. Uno per campagna; i membri possono scollegarlo.
 
 ### Sezioni della campagna
