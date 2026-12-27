@@ -70,3 +70,6 @@ button.add-guest { display: flex; align-items: center; gap: .5rem; padding-inlin
 button.secondary.danger { color: var(--error); border-color: var(--error); }
 button.back svg { display: block; margin: auto; }
 html, body { overflow-x: clip; }
+.dot { flex: none; width: .8rem; height: .8rem; border: 2px solid #c8912e; border-radius: 50%; }
+.dot.online { background: #5fbf6a; border-color: #5fbf6a; }
+.dot.none { visibility: hidden; }

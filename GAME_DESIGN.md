@@ -228,7 +228,7 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 - Il **device condiviso** si collega con il solo codice, senza email né nickname. È un giocatore neutro: non conta nei partecipanti, non può essere narratore e per ora mostra soltanto. Uno per campagna; i membri possono scollegarlo.
 
 ### Sezioni della campagna
-- **Partecipanti**: codice, elenco, narratore di turno.
+- **Partecipanti**: codice, elenco, narratore di turno, chi è online in quel momento.
 - **Mappa** e **Scoperte**: ancora vuote.
 - **Altro**: eliminazione della campagna.
 

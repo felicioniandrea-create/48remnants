@@ -300,6 +300,8 @@ async function remove(code, name) {
 
 async function logout() {
   const access = auth?.access;
+  if (presence && !presence.token) await rpc('leave_presence', presenceArgs(presence)).catch(() => {});
+  presence = null;
   clearAuth(); setPending(''); setIntent(null); session = {}; campaign = null; save(); go('home');
   if (access) await request('/auth/v1/logout?scope=local', {}, access).catch(() => {});
 }
@@ -564,6 +566,7 @@ function tableRow() {
       show();
     }));
   return el('li', {},
+    presenceDot(campaign.table_online),
     el('div', { className: 'who' },
       el('span', { textContent: 'Device condiviso' }),
       el('span', { className: 'hint', textContent: 'Solo visualizzazione' })),
@@ -597,6 +600,7 @@ function lobby() {
       el('h2', { textContent: `Partecipanti (${count})` }),
       el('ul', {}, ...campaign.participants.map((p) => {
         const li = el('li', {},
+          presenceDot(p.online, p.guest),
           el('div', { className: 'who' },
             el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
             p.creator && el('span', { className: 'hint', textContent: 'Creatore della campagna' }),
@@ -640,7 +644,35 @@ function campaignPage() {
   ];
 }
 
+// Presenza: il dispositivo segnala "sono qui" finché ha la campagna aperta sullo schermo.
+let presence = null; // { code, token }: campagna in cui questo dispositivo risulta presente
+const presenceArgs = (p) => ({ p_code: p.code, p_token: p.token });
+async function ping() {
+  if (!presence || document.visibilityState !== 'visible') return;
+  await rpc('ping_campaign', presenceArgs(presence)).catch(() => {});
+}
+const pingAndRefresh = () => ping().then(() => { if (presence && page !== 'profile') return refresh(); });
+
+function syncPresence() {
+  const next = campaign ? { code: campaign.code, token: session.table || null } : null;
+  if (next?.code === presence?.code && next?.token === presence?.token) return;
+  if (presence) rpc('leave_presence', presenceArgs(presence)).catch(() => {});
+  presence = next;
+  if (presence) pingAndRefresh();
+}
+setInterval(ping, 10000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pingAndRefresh(); });
+
+function presenceDot(online, hidden = false) {
+  if (hidden) return el('span', { className: 'dot none', ariaHidden: 'true' }); // i Guest non hanno un dispositivo
+  const label = online ? 'Online' : 'Non online';
+  const dot = el('span', { className: online ? 'dot online' : 'dot', title: label, ariaLabel: label });
+  dot.setAttribute('role', 'img');
+  return dot;
+}
+
 function show() {
+  syncPresence();
   clearInterval(timer);
   let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, campaigns: campaignsPage }[page];
   const inCampaign = Boolean(campaign) && page !== 'profile';
