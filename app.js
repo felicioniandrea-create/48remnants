@@ -68,12 +68,17 @@ function setPending(email) {
 
 let refreshing = null;
 async function token() {
+  // Un'altra scheda può aver già rinnovato l'accesso: vale sempre quello salvato.
+  auth = read('remnants-auth') ?? auth;
   if (!auth) return null;
   if (Date.now() - auth.loginAt > LOGIN_DAYS * 864e5) { clearAuth(); return null; }
   if (auth.expires - Date.now() < 60000) {
     refreshing ??= request('/auth/v1/token?grant_type=refresh_token', { refresh_token: auth.refresh })
       .then((data) => setAuth(data, auth.loginAt))
-      .catch((e) => { if (e.status >= 400 && e.status < 500) clearAuth(); else throw e; })
+      .catch((e) => {
+        // Si esce solo se il server rifiuta davvero l'accesso, non per troppe richieste o guasti.
+        if ([400, 401, 403].includes(e.status)) clearAuth(); else throw e;
+      })
       .finally(() => { refreshing = null; });
     await refreshing;
   }
