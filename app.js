@@ -353,20 +353,20 @@ function campaignsSection() {
   return section;
 }
 
-// Lo schermo condiviso non richiede accesso: il dispositivo ricorda solo il codice.
-function openTableDialog() {
+// Popup con un solo campo: l'errore resta dentro, il popup si chiude solo se va a buon fine.
+function inputDialog(title, label, attrs, submit, onSubmit) {
   const error = el('p', { className: 'dialog-error', role: 'alert' });
-  const input = el('input', { name: 'code', required: true, maxLength: 6, autocomplete: 'off' });
+  const input = el('input', { required: true, autocomplete: 'off', ...attrs });
   const dialog = el('dialog');
   const f = el('form', {},
-    el('h2', { textContent: 'Device condiviso' }),
-    el('label', {}, 'Codice della campagna', input),
+    el('h2', { textContent: title }),
+    el('label', {}, label, input),
     error,
-    dialogActions(dialog, el('button', { textContent: 'Apri' })));
+    dialogActions(dialog, el('button', { textContent: submit })));
   f.onsubmit = async (e) => {
     e.preventDefault();
     try {
-      await openTable(input.value.trim());
+      await onSubmit(input.value.trim());
       dialog.close();
     } catch (err) {
       error.textContent = err instanceof TypeError ? 'Connessione assente. Riprova.' : err.message;
@@ -376,6 +376,23 @@ function openTableDialog() {
   dialog.onclose = () => dialog.remove();
   document.body.append(dialog);
   dialog.showModal();
+}
+
+// Il device condiviso non richiede accesso: il dispositivo ricorda solo il codice.
+const openTableDialog = () => inputDialog('Device condiviso', 'Codice della campagna',
+  { name: 'code', maxLength: 6 }, 'Apri', openTable);
+
+const openGuestDialog = () => inputDialog('Giocatore senza dispositivo', 'Nome',
+  { name: 'who', maxLength: 20 }, 'Aggiungi', async (name) => {
+    campaign = await rpc('add_participant', { p_code: campaign.code, p_name: name });
+    show();
+  });
+
+function guestLink() {
+  const b = button('', openGuestDialog, 'link add-guest');
+  b.innerHTML = icon('<path d="M12 5v14M5 12h14"/>');
+  b.append(el('span', { textContent: 'Aggiungi giocatore senza dispositivo' }));
+  return b;
 }
 
 function home() {
@@ -440,12 +457,6 @@ function profilePage() {
   ];
 }
 
-// Lascia a "Esplora il mondo" l'unico stile principale.
-function asSecondary(section) {
-  section.classList.add('guest-form');
-  return section;
-}
-
 function lobbyMenu() {
   return moreMenu('lobby', [
     session.table
@@ -495,13 +506,8 @@ function lobby() {
         }), 'secondary'),
         p.id === campaign.me && !isTable && campaign.mine && lobbyMenu())),
         campaign.table && tableRow()),
+      !isTable && count < 6 && guestLink(),
       count < 3 && el('p', { textContent: 'Per giocare servono almeno 3 partecipanti.' })),
-    !isTable && count < 6 && asSecondary(form('Giocatore senza dispositivo', [field('Nome', 'who', { maxLength: 20 })], 'Aggiungi', async (v) => {
-      campaign = await rpc('add_participant', { p_code: campaign.code, p_name: v.who });
-      show();
-    })),
-    !isTable && el('section', { className: 'stack' },
-      el('button', { type: 'button', textContent: 'Esplora il mondo', disabled: true })),
   ];
 }
 
