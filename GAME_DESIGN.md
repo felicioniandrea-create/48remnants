@@ -1,6 +1,6 @@
 # 48 Remnants - Game design
 
-Versione di riferimento del gioco. Ultimo aggiornamento: 26 dicembre 2026.
+Versione di riferimento del gioco. Ultimo aggiornamento: 27 dicembre 2026.
 Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte non ancora confermati.
 **Attenzione: questo documento contiene i segreti dell'ambientazione.**
 
@@ -150,11 +150,12 @@ Proposte aperte: ogni area indica "porta a"; la tensione avanza quando il gruppo
 
 ### Deciso
 - L'app è necessaria, registra gli avanzamenti e raccoglie le schede dei personaggi.
-- Tutti hanno gli stessi permessi di modifica sulla partita.
+- Le azioni importanti le potrà fare solo il narratore.
 - L'app sa chi è il narratore e gli mostra una vista diversa.
 - In presenza: basta lo smartphone del narratore; consigliato un dispositivo condiviso per la mappa. I giocatori possono usare schede cartacee.
 
 ### Aperto
+- Chi può fare cosa: da definire con la parte di gioco (supera l'idea di permessi uguali per tutti).
 - Uso offline con sincronizzazione.
 - Cronologia delle modifiche e annullamento.
 
@@ -174,10 +175,10 @@ Personaggi casuali e sistema fantasy generico.
 - 10-12 bottini, di cui 5-6 reliquie che si richiamano.
 
 ### App minima
-- Creare una partita ed entrare con un codice.
+- Accedere via email, creare una campagna ed entrare con un codice.
 - Scegliere il narratore.
 - Mappa a punti: noti, raggiunti, esplorati.
-- Pesca del landmark all'arrivo.
+- Pesca del landmark quando il punto diventa visibile.
 - Vista narratore, un'area alla volta, con rivelazione del bottino.
 - Mappa delle scoperte condivisa (versione semplice).
 - Pietra nell'hub: importante, portata nel test da definire.
@@ -192,18 +193,19 @@ Personaggi casuali e sistema fantasy generico.
 4. Costruire l'app (chat tecnica).
 5. Prova a secco, poi playtest.
 
-## 12. Struttura della campagna e accesso (proposta, da confermare)
+## 12. Struttura della campagna e accesso (confermata, aggiornata il 27 dicembre)
 
 Riferimento per la chat tecnica. Descrive cosa esiste nel gioco, non come realizzarlo.
+Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia non sono ancora nell'app.
 
 ### Contenuti (scritti dall'autore, uguali per tutte le campagne)
 - 48 Remnants, landmark, bottini, tabelle, ricordi, mappa di base.
 
 ### Campagna (lo stato di un gruppo)
 - **Campagna**: nome, codice di accesso.
-  - **Partecipanti** (3-6): nome; chi la crea è il facilitatore.
+  - **Partecipanti** (3-6): nickname, oppure nome per chi non ha un dispositivo. Chi crea la campagna è l'unico che può eliminarla.
     - **Personaggio attivo**: uno per partecipante. I precedenti restano in archivio (morti).
-  - **Narratore di turno**: uno dei partecipanti, scelto all'inizio di un landmark e modificabile.
+  - **Narratore di turno**: uno dei partecipanti, modificabile in qualsiasi momento.
   - **Sessioni**: data, presenti.
   - **Mappa del territorio**: punti nascosti, visibili, raggiunti, esplorati.
   - **Landmark pescati**: quale, in quale punto, narratore, stato, escalation, risultati delle tabelle.
@@ -213,17 +215,23 @@ Riferimento per la chat tecnica. Descrive cosa esiste nel gioco, non come realiz
   - **Cronologia**: chi ha cambiato cosa.
 
 ### Accesso
-- Si entra con il codice della campagna e si sceglie il proprio nome. Niente email o password.
-- Un partecipante esiste anche senza dispositivo: lo può aggiungere chiunque.
-- Lo schermo condiviso non è un partecipante: è una vista "tavolo" con sole informazioni pubbliche.
-- Tutti hanno gli stessi permessi di modifica. Cambia solo la vista.
+- Ogni giocatore accede con la propria email e un codice ricevuto per posta, senza password. L'accesso dura 30 giorni.
+- Il **nickname** è unico in tutta l'app, si sceglie alla prima campagna, vale per tutte e si può cambiare dal Profilo.
+- Si entra in una campagna con il suo codice. In home ci sono le campagne create o a cui si partecipa.
+- Un partecipante esiste anche senza dispositivo: lo aggiunge un membro della campagna.
+- Il **device condiviso** si collega con il solo codice, senza email né nickname. È un giocatore neutro: non conta nei partecipanti, non può essere narratore e per ora mostra soltanto. Uno per campagna; i membri possono scollegarlo.
+
+### Sezioni della campagna
+- **Partecipanti**: codice, elenco, narratore di turno.
+- **Mappa** e **Scoperte**: ancora vuote.
+- **Altro**: eliminazione della campagna.
 
 ### Viste
 | Vista | Vede |
 |---|---|
 | Giocatore | mappa, scoperte, proprio personaggio |
 | Narratore | quanto sopra, più il landmark in corso area per area |
-| Tavolo | mappa e scoperte |
+| Device condiviso | mappa e scoperte |
 
 ### Nota per la chat tecnica
 Il repository è pubblico: i contenuti riservati al narratore non dovrebbero stare nei file del sito.
