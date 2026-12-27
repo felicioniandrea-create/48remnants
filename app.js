@@ -498,10 +498,36 @@ async function removeParticipant(p) {
   }
 }
 
+// Senza altri giocatori con un dispositivo, uscire elimina la campagna.
+let leaving = false; // evita che l'aggiornamento automatico segnali l'uscita come una rimozione
+async function leaveCampaign() {
+  const code = campaign.code;
+  await run(async () => {
+    const data = await rpc('get_campaign', { p_code: code });
+    if (!data?.me) return goHome();
+    const me = data.participants.find((p) => p.id === data.me);
+    const last = !data.participants.some((p) => p.id !== data.me && !p.guest);
+    const notes = last
+      ? ['Sei l\'unico giocatore con un dispositivo: uscendo, la campagna sarà eliminata e tutti i suoi dati andranno persi.']
+      : [`Lascerai "${data.name}".`,
+        data.narrator_id === data.me && 'Il ruolo di Narratore passerà a un altro giocatore a caso.',
+        me.creator && 'Il ruolo di Creatore passerà a un altro giocatore.'];
+    const confirmed = await confirmDialog(last ? 'Uscire ed eliminare la campagna?' : 'Uscire dalla campagna?',
+      notes.filter(Boolean).join(' '), last ? 'Elimina' : 'Esci');
+    if (!confirmed) return;
+    leaving = true;
+    try {
+      await rpc('leave_campaign', { p_code: code, p_delete: last });
+      await goHome();
+    } finally { leaving = false; }
+  });
+}
+
 function morePage() {
-  if (session.table || !campaign.mine) return [];
+  if (session.table) return [];
   return [el('section', { className: 'stack' },
-    button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
+    campaign.me && button('Esci dalla campagna', leaveCampaign, 'secondary'),
+    campaign.mine && button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
 }
 
 // Il device condiviso non è un partecipante: compare in fondo all'elenco.
@@ -594,7 +620,7 @@ async function refresh() {
   const code = session.code;
   // undefined: errore di rete; null: la campagna non esiste più.
   const data = await rpc('get_campaign', { p_code: code }).catch(() => undefined);
-  if (data === undefined || session.code !== code) return;
+  if (data === undefined || session.code !== code || leaving) return;
   if (data === null) {
     await goHome();
     showError('La campagna è stata eliminata.');

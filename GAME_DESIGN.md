@@ -23,6 +23,8 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 - **Guest**: giocatore senza dispositivo. Non può diventare narratore.
 - Ogni cambio di narratore va confermato.
 - Una campagna ha sempre un narratore: all'inizio è il Creatore; se il narratore viene rimosso, il ruolo torna a lui.
+- Ogni giocatore può **uscire dalla campagna**, con conferma. Se esce il narratore, il ruolo passa a un altro giocatore a caso; se esce il Creatore, il suo ruolo passa al narratore.
+- Se restano solo Guest, o nessuno, la campagna viene eliminata con tutti i suoi dati.
 - Un facilitatore (probabilmente chi ha comprato il gioco) introduce e spiega. È un ruolo al tavolo: l'app non lo indica.
 - Un narratore a turno, gli altri sono giocatori. Il party indaga insieme.
 - L'ordine dei narratori è libero: tutti, due che si alternano, anche uno solo (da disincentivare).
