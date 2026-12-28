@@ -51,6 +51,13 @@ const REGIONS = [
     edge: [[21.0, 65.3], [33.0, 63.5], [36.8, 58.0], [37.5, 47.1], [44.9, 49.4], [54.7, 48.5], [61.7, 43.5], [63.1, 27.2], [75.7, 27.2], [75.7, 80.7], [21.0, 80.7]] },
 ];
 
+// Abstract mostrati toccando un luogo (per id di POINTS). Vanno presi da GAME_DESIGN.md: non ci sono ancora.
+const ABSTRACTS = {};
+const NO_ABSTRACT = 'Abstract non ancora scritto.';
+const PLACES = ['risveglio', 'hub', 'rovina', 'santuario', 'caverna']; // toccabili: crocevia e riva no
+// Cosa si vede all'apertura: la zona giocabile, un livello di zoom (2x) oltre la mappa intera.
+const START = [47.2, 55.3];
+
 const RED = '#a81f33';
 const DASH = { sentiero: null, difficile: [9, 6], senza: [0.1, 8] };
 const SHAPES = {
@@ -82,8 +89,22 @@ let map = null;
 let inset = { top: 0, bottom: 0 };
 const lines = [];
 
-const fitOptions = () => ({ paddingTopLeft: [4, inset.top], paddingBottomRight: [4, inset.bottom] });
-const showAll = () => map.fitBounds(bounds, fitOptions());
+function startView() {
+  const zoom = map.getMinZoom() + 1;
+  // Centra nello spazio libero fra header e barra, non nello schermo intero.
+  const center = map.project(latLng(START), zoom).subtract([0, (inset.top - inset.bottom) / 2]);
+  map.setView(map.unproject(center, zoom), zoom);
+}
+
+function popupContent(id, p) {
+  const box = L.DomUtil.create('div', `place ${p.type}`);
+  const title = id.startsWith('L') ? `${p.name} ${id.slice(1)}` : p.name;
+  box.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${SHAPES[p.type]}</svg><h3></h3><button type="button" aria-label="Chiudi">×</button><p></p>`;
+  box.querySelector('h3').textContent = title;
+  box.querySelector('p').textContent = ABSTRACTS[id] || NO_ABSTRACT;
+  box.querySelector('button').onclick = () => map.closePopup();
+  return box;
+}
 
 // Simboli e linee crescono con lo zoom, entro un minimo e un massimo leggibili.
 function resize() {
@@ -121,23 +142,36 @@ function build(container) {
     marker(middle(r.points), `<span>${r.turns}</span>`, 'turns', { title: `${r.turns} turni` }).addTo(map);
   });
 
+  const places = {};
+  const popup = { closeButton: false, maxWidth: 240, minWidth: 200, autoPanPadding: [8, 8] };
   for (const [id, p] of Object.entries(POINTS)) {
     const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
-    marker(p.at, `<svg viewBox="0 0 32 32" role="img" aria-label="${p.name}">${SHAPES[p.type]}${number}</svg>`,
-      `point ${p.type}`, { zIndexOffset: 100 }).addTo(map);
+    const place = PLACES.includes(p.type);
+    const m = marker(p.at, `${place ? '<i class="hit"></i>' : ''}<svg viewBox="0 0 32 32" role="img" aria-label="${p.name}">${SHAPES[p.type]}${number}</svg>`,
+      `point ${p.type}`, { zIndexOffset: 100, interactive: place, keyboard: place }).addTo(map);
+    if (!place) continue;
+    places[id] = m.bindPopup(popupContent(id, p), popup);
+    // Il pop-up non deve finire sotto l'header o la barra.
+    m.on('preclick click keypress', () => Object.assign(m.getPopup().options, {
+      autoPanPaddingTopLeft: L.point(8, inset.top + 8), autoPanPaddingBottomRight: L.point(8, inset.bottom + 8),
+    }));
   }
 
-  marker(POINTS[GROUP_AT].at, `<div class="pin" role="img" aria-label="Il gruppo è qui: ${POINTS[GROUP_AT].name}">
+  const pin = marker(POINTS[GROUP_AT].at, `<div class="pin" role="img" aria-label="Il gruppo è qui: ${POINTS[GROUP_AT].name}">
     <svg viewBox="0 0 40 48"><path d="M20 47C9 33 3 26 3 18a17 17 0 1134 0c0 8-6 15-17 29z"/><g><circle cx="15" cy="15" r="4"/><circle cx="26" cy="15" r="4"/><path d="M8 27c0-9 14-9 14 0zM21 27c0-4-1-6-2-7 5-3 13 0 13 7z"/></g></svg>
-  </div>`, 'group', { zIndexOffset: 1000 }).addTo(map);
+  </div>`, 'group', { zIndexOffset: 1000, interactive: true, keyboard: false }).addTo(map);
+  // Toccare il gruppo equivale a toccare il luogo in cui si trova.
+  pin.on('click', () => places[GROUP_AT].openPopup());
 
+  // Il pop-up si chiude toccando altrove: sulla mappa ci pensa Leaflet (non quando si trascina), fuori lo facciamo qui.
+  document.addEventListener('click', (e) => {
+    if (!container.contains(e.target) || e.target.closest('.map-controls')) map.closePopup();
+  }, true);
   const controls = L.control({ position: 'bottomright' });
   controls.onAdd = () => {
     const box = L.DomUtil.create('div', 'map-controls');
-    for (const [label, text, action] of [['Ingrandisci', '+', () => map.zoomIn()], ['Riduci', '−', () => map.zoomOut()], ['Mostra tutta la mappa', '⤢', showAll]]) {
-      const b = L.DomUtil.create('button', 'icon-button', box);
-      Object.assign(b, { type: 'button', textContent: text, title: label, ariaLabel: label, onclick: action });
-    }
+    const b = L.DomUtil.create('button', 'icon-button', box);
+    Object.assign(b, { type: 'button', textContent: '⤢', title: 'Reimposta la vista', ariaLabel: 'Reimposta la vista', onclick: startView });
     L.DomEvent.disableClickPropagation(box);
     return box;
   };
@@ -163,8 +197,9 @@ export function showMap(container, key, space) {
   container.style.setProperty('--bottom', `${space.bottom}px`);
   if (shownFor === key) return;
   shownFor = key;
+  map.closePopup();
   limits();
-  showAll();
+  startView();
   resize();
 }
 
