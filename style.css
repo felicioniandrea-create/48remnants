@@ -73,3 +73,28 @@ html, body { overflow-x: clip; }
 .dot { flex: none; width: .8rem; height: .8rem; border: 2px solid #c8912e; border-radius: 50%; }
 .dot.online { background: #5fbf6a; border-color: #5fbf6a; }
 .dot.none { visibility: hidden; }
+
+/* Mappa: a tutto schermo, sotto header e barra */
+#map { position: fixed; inset: 0; z-index: 0; background: #fff; font-family: var(--font-body); --k: 1; }
+#map[hidden] { display: none; }
+.on-map { overflow: hidden; }
+.on-map main { pointer-events: none; }
+.on-map header, .on-map .back, .on-map .corner, .on-map .tabbar { pointer-events: auto; }
+.on-map #error { position: relative; z-index: 4; pointer-events: auto; background: var(--bg); padding: .5rem; }
+.leaflet-marker-icon.point svg { position: absolute; width: calc(30px * var(--k)); height: calc(30px * var(--k)); transform: translate(-50%, -50%); fill: #a81f33; stroke: #fff; stroke-width: 2.5; }
+.leaflet-marker-icon.hub svg { width: calc(42px * var(--k)); height: calc(42px * var(--k)); }
+.leaflet-marker-icon.crocevia svg { fill: #fff; stroke: #111; }
+.leaflet-marker-icon.riva svg { fill: #fff; stroke: #111; stroke-width: 3; }
+.point text { fill: #fff; stroke: none; font: 700 13px var(--font-body); text-anchor: middle; }
+.turns span, .region-name span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; color: #111; }
+.turns span { display: grid; place-items: center; width: calc(18px * var(--k)); height: calc(18px * var(--k)); background: #fff; border: 1px solid #111; border-radius: 50%; font: 700 calc(12px * var(--k))/1 var(--font-body); }
+.region-name span { font: 700 calc(14px * var(--k))/1.2 var(--font-body); text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
+.overview .turns, .overview .region-name, .overview .point text { display: none; }
+.pin { position: absolute; width: calc(34px * var(--k)); height: calc(41px * var(--k)); transform: translate(-50%, calc(-100% - 12px * var(--k))); }
+.pin svg { display: block; width: 100%; height: 100%; fill: var(--accent); stroke: #171523; stroke-width: 2; animation: hover 1.6s ease-in-out infinite; }
+.pin g { fill: #171523; stroke: none; }
+@keyframes hover { 50% { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { .pin svg { animation: none; } }
+.map-controls { display: grid; gap: .375rem; }
+#map .leaflet-bottom .leaflet-control { margin-bottom: calc(var(--bottom, 6rem) + .5rem); }
+#map .map-controls .icon-button { background: var(--surface); font-size: 1.4rem; line-height: 1; }

@@ -1,0 +1,173 @@
+// Mappa di prova (GAME_DESIGN.md, sezione 13): tutto visibile, senza viaggio.
+// Coordinate in percentuale dell'immagine intera, origine in alto a sinistra.
+const L = window.L;
+const W = 1426, H = 1103;
+const GROUP_AT = 'R'; // dove si trova il gruppo: per ora fisso al Risveglio
+
+const POINTS = {
+  R: { type: 'risveglio', name: 'Risveglio', at: [37.5, 60.6] },
+  HUB: { type: 'hub', name: 'Hub', at: [41.4, 60.3] },
+  L1: { type: 'rovina', name: 'Rovina', at: [38.9, 41.9] },
+  L2: { type: 'caverna', name: 'Caverna', at: [54.9, 35.5] },
+  L3: { type: 'santuario', name: 'Santuario', at: [51.5, 53.5] },
+  L4: { type: 'caverna', name: 'Caverna', at: [33.0, 52.1] },
+  L5: { type: 'rovina', name: 'Rovina', at: [28.4, 36.3] },
+  L6: { type: 'santuario', name: 'Santuario', at: [36.1, 70.3] },
+  L7: { type: 'caverna', name: 'Caverna', at: [50.5, 75.1] },
+  L8: { type: 'rovina', name: 'Rovina', at: [65.9, 65.3] },
+  C1: { type: 'crocevia', name: 'Crocevia', at: [39.3, 52.1] },
+  C2: { type: 'crocevia', name: 'Crocevia', at: [45.6, 42.2] },
+  C3: { type: 'crocevia', name: 'Crocevia', at: [43.1, 69.1] },
+  RIVA: { type: 'riva', name: 'Riva', at: [54.5, 55.6] },
+};
+
+// [da, a, tipo, turni, punti intermedi]
+const PATHS = [
+  ['HUB', 'C1', 'sentiero', 1, [[40.5, 56.2]]],
+  ['C1', 'L1', 'sentiero', 1, [[38.2, 47.1]]],
+  ['C1', 'L4', 'difficile', 1, [[36.5, 53.7]]],
+  ['L1', 'C2', 'sentiero', 1, [[42.1, 43.5]]],
+  ['C2', 'L2', 'difficile', 1, [[48.4, 39.2], [52.0, 38.1]]],
+  ['C2', 'L3', 'difficile', 1, [[48.0, 44.9], [50.6, 49.0]]],
+  ['L1', 'L5', 'difficile', 2, [[35.1, 39.7], [31.6, 39.2]]],
+  ['L4', 'L5', 'difficile', 3, [[31.9, 46.7], [29.3, 42.6]]],
+  ['HUB', 'C3', 'sentiero', 1, [[42.9, 64.8]]],
+  ['C3', 'L6', 'sentiero', 1, [[39.6, 68.6]]],
+  ['C3', 'L7', 'sentiero', 1, [[45.9, 73.0]]],
+  ['L7', 'L8', 'difficile', 2, [[56.1, 72.1], [60.3, 68.4]]],
+  ['HUB', 'L3', 'senza', 2, [[45.2, 59.4], [48.7, 55.8]]],
+  ['L3', 'RIVA', 'senza', 1, []],
+  ['RIVA', 'L8', 'sentiero', 1, [[56.1, 56.7], [61.0, 60.6]]],
+  ['R', 'HUB', 'sentiero', 1, []],
+];
+
+// Nomi e confini provvisori.
+const REGIONS = [
+  { name: 'A · Selve d\'occidente', color: '#2f8a55', label: [27.0, 60.3],
+    edge: [[21.0, 27.2], [36.5, 27.2], [37.5, 47.1], [36.8, 58.0], [33.0, 63.5], [21.0, 65.3]] },
+  { name: 'B · Alte valli', color: '#3d62c4', label: [48.4, 28.9],
+    edge: [[36.5, 27.2], [63.1, 27.2], [61.7, 43.5], [54.7, 48.5], [44.9, 49.4], [37.5, 47.1]] },
+  { name: 'C · Piana e laghi', color: '#d9981e', label: [59.6, 78.0],
+    edge: [[21.0, 65.3], [33.0, 63.5], [36.8, 58.0], [37.5, 47.1], [44.9, 49.4], [54.7, 48.5], [61.7, 43.5], [63.1, 27.2], [75.7, 27.2], [75.7, 80.7], [21.0, 80.7]] },
+];
+
+const RED = '#a81f33';
+const DASH = { sentiero: null, difficile: [9, 6], senza: [0.1, 8] };
+const SHAPES = {
+  hub: '<path d="M16 2l4 9.5 10 .8-7.6 6.6 2.4 10L16 23.4 7.2 28.9l2.4-10L2 12.3l10-.8z"/>',
+  rovina: '<rect x="4" y="4" width="24" height="24"/>',
+  santuario: '<path d="M16 3l14 26H2z"/>',
+  caverna: '<circle cx="16" cy="16" r="13"/>',
+  risveglio: '<path d="M9 4h14l7 12-7 12H9L2 16z"/>',
+  crocevia: '<path d="M16 7l9 9-9 9-9-9z"/>',
+  riva: '<circle cx="16" cy="16" r="5"/>',
+};
+
+const latLng = ([x, y]) => [-y / 100 * H, x / 100 * W];
+const bounds = [[-H, 0], [0, W]];
+const marker = (at, html, className, extra = {}) =>
+  L.marker(latLng(at), { icon: L.divIcon({ html, className, iconSize: [0, 0] }), interactive: false, keyboard: false, ...extra });
+
+// Punto a metà di una linea spezzata, dove si scrive il numero di turni.
+function middle(points) {
+  const lengths = points.slice(1).map((p, i) => Math.hypot((p[0] - points[i][0]) * W, (p[1] - points[i][1]) * H));
+  let half = lengths.reduce((a, b) => a + b, 0) / 2;
+  let i = 0;
+  while (half > lengths[i]) half -= lengths[i++];
+  const t = half / lengths[i];
+  return [0, 1].map((k) => points[i][k] + (points[i + 1][k] - points[i][k]) * t);
+}
+
+let map = null;
+let inset = { top: 0, bottom: 0 };
+const lines = [];
+
+const fitOptions = () => ({ paddingTopLeft: [4, inset.top], paddingBottomRight: [4, inset.bottom] });
+const showAll = () => map.fitBounds(bounds, fitOptions());
+
+// Simboli e linee crescono con lo zoom, entro un minimo e un massimo leggibili.
+function resize() {
+  const scale = 2 ** map.getZoom();
+  const k = Math.min(1.15, Math.max(0.5, scale * 1.1));
+  const box = map.getContainer();
+  box.style.setProperty('--k', k);
+  box.classList.toggle('overview', scale < 0.55); // da lontano niente numeri e nomi: si sovrapporrebbero
+  for (const { line, casing, type } of lines) {
+    const dashArray = DASH[type]?.map((n) => n * k).join(' ') ?? null;
+    casing.setStyle({ weight: 8 * k });
+    line.setStyle({ weight: 4 * k, dashArray });
+  }
+}
+
+function build(container) {
+  map = L.map(container, {
+    crs: L.CRS.Simple, zoomSnap: 0, zoomDelta: 0.5, wheelPxPerZoomLevel: 120,
+    maxZoom: 1.5, attributionControl: false, zoomControl: false, maxBoundsViscosity: 0.8,
+  });
+  L.imageOverlay('assets/mappa.webp', bounds, { alt: 'Mappa del territorio' }).addTo(map);
+
+  for (const r of REGIONS) {
+    L.polygon(r.edge.map(latLng), { color: r.color, weight: 1, fillOpacity: 0.2, interactive: false, className: 'region' }).addTo(map);
+    marker(r.label, `<span>${r.name}</span>`, 'region-name').addTo(map);
+  }
+
+  const options = { interactive: false, lineCap: 'round', lineJoin: 'round' };
+  const routes = PATHS.map(([from, to, type, turns, via]) => ({ type, turns, points: [POINTS[from].at, ...via, POINTS[to].at] }));
+  // Prima tutti i bordi bianchi, poi le linee: agli incroci i percorsi non si interrompono.
+  const casings = routes.map((r) => L.polyline(r.points.map(latLng), { ...options, color: '#fff' }).addTo(map));
+  routes.forEach((r, i) => {
+    const line = L.polyline(r.points.map(latLng), { ...options, color: RED, className: `path ${r.type}` }).addTo(map);
+    lines.push({ line, casing: casings[i], type: r.type });
+    marker(middle(r.points), `<span>${r.turns}</span>`, 'turns', { title: `${r.turns} turni` }).addTo(map);
+  });
+
+  for (const [id, p] of Object.entries(POINTS)) {
+    const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
+    marker(p.at, `<svg viewBox="0 0 32 32" role="img" aria-label="${p.name}">${SHAPES[p.type]}${number}</svg>`,
+      `point ${p.type}`, { zIndexOffset: 100 }).addTo(map);
+  }
+
+  marker(POINTS[GROUP_AT].at, `<div class="pin" role="img" aria-label="Il gruppo è qui: ${POINTS[GROUP_AT].name}">
+    <svg viewBox="0 0 40 48"><path d="M20 47C9 33 3 26 3 18a17 17 0 1134 0c0 8-6 15-17 29z"/><g><circle cx="15" cy="15" r="4"/><circle cx="26" cy="15" r="4"/><path d="M8 27c0-9 14-9 14 0zM21 27c0-4-1-6-2-7 5-3 13 0 13 7z"/></g></svg>
+  </div>`, 'group', { zIndexOffset: 1000 }).addTo(map);
+
+  const controls = L.control({ position: 'bottomright' });
+  controls.onAdd = () => {
+    const box = L.DomUtil.create('div', 'map-controls');
+    for (const [label, text, action] of [['Ingrandisci', '+', () => map.zoomIn()], ['Riduci', '−', () => map.zoomOut()], ['Mostra tutta la mappa', '⤢', showAll]]) {
+      const b = L.DomUtil.create('button', 'icon-button', box);
+      Object.assign(b, { type: 'button', textContent: text, title: label, ariaLabel: label, onclick: action });
+    }
+    L.DomEvent.disableClickPropagation(box);
+    return box;
+  };
+  controls.addTo(map);
+
+  map.on('zoomend', resize);
+}
+
+// Adatta i limiti allo schermo: il massimo rimpicciolimento è la mappa intera.
+function limits() {
+  map.setMinZoom(-5);
+  map.setMinZoom(map.getBoundsZoom(bounds, false, L.point(8, inset.top + inset.bottom)));
+  map.setMaxBounds(L.latLngBounds(bounds).pad(0.5));
+}
+
+let shownFor = null;
+// Mostra la mappa; posizione e zoom restano quelli lasciati finché non si cambia campagna.
+export function showMap(container, key, space) {
+  container.hidden = false;
+  inset = space;
+  if (!map) build(container);
+  map.invalidateSize();
+  container.style.setProperty('--bottom', `${space.bottom}px`);
+  if (shownFor === key) return;
+  shownFor = key;
+  limits();
+  showAll();
+  resize();
+}
+
+addEventListener('resize', () => {
+  if (map && !map.getContainer().hidden) { map.invalidateSize(); limits(); }
+});

@@ -1,9 +1,12 @@
+import { showMap } from './map.js?v=23';
+
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
 const LOGIN_DAYS = 30; // lo stesso limite è controllato anche dal database
 
 const view = document.getElementById('view');
 const errorBox = document.getElementById('error');
+const mapBox = document.getElementById('map');
 
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -132,7 +135,7 @@ async function run(action) {
 }
 function showError(message) {
   errorBox.textContent = message;
-  errorBox.hidden = false;
+  errorBox.hidden = !message;
 }
 
 function el(tag, props = {}, ...children) {
@@ -685,6 +688,17 @@ function show() {
     timer = setInterval(refresh, 4000);
   }
   view.replaceChildren(...[corner(), ...screen()].filter(Boolean));
+  // La mappa sta fuori da #view: così gli aggiornamenti automatici non ne azzerano posizione e zoom.
+  const onMap = inCampaign && currentTab().id === 'map';
+  document.body.classList.toggle('on-map', onMap);
+  if (onMap) {
+    showMap(mapBox, campaign.code, {
+      top: document.querySelector('header').offsetHeight,
+      bottom: innerHeight - view.querySelector('.tabbar').getBoundingClientRect().top,
+    });
+  } else {
+    mapBox.hidden = true;
+  }
 }
 
 // Aggiorna solo se qualcosa è cambiato, senza cancellare un campo in compilazione.
