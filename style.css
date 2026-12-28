@@ -109,6 +109,6 @@ html, body { overflow-x: clip; }
 #map .leaflet-popup-content { margin: .5rem .5rem .625rem .75rem; font: 1rem/1.35 var(--font-body); }
 .place { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: .5rem; }
 .place svg { width: 1.125rem; height: 1.125rem; fill: var(--accent); }
-.place h3 { font: 600 1rem/1.3 var(--font-title); }
+.place h3 { font: 600 .9rem/1.3 var(--font-title); }
 .place button { width: 2rem; min-height: 2rem; padding: 0; background: transparent; color: var(--accent); border-color: transparent; font-size: 1.4rem; line-height: 1; }
 #map .place p { grid-column: 1 / -1; margin: .125rem .25rem 0 0; }

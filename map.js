@@ -55,8 +55,8 @@ const REGIONS = [
 let signs = {};
 const NO_SIGN = 'Segno da lontano non ancora scritto.';
 const PLACES = ['risveglio', 'hub', 'rovina', 'santuario', 'caverna']; // toccabili: crocevia e riva no
-// Cosa si vede all'apertura: la zona giocabile, un livello di zoom (2x) oltre la mappa intera.
-const START = [47.2, 55.3];
+// Zoom all'apertura, in livelli oltre la mappa intera (1 = il doppio). La vista è centrata sul gruppo.
+const START_ZOOM = 1.2;
 
 const RED = '#a81f33';
 const DASH = { sentiero: null, difficile: [9, 6], senza: [0.1, 8] };
@@ -70,6 +70,7 @@ const SHAPES = {
   riva: '<circle cx="16" cy="16" r="5"/>',
 };
 
+const INFO_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
 const latLng = ([x, y]) => [-y / 100 * H, x / 100 * W];
 const bounds = [[-H, 0], [0, W]];
 const marker = (at, html, className, extra = {}) =>
@@ -91,15 +92,16 @@ let inset = { top: 0, bottom: 0 };
 const lines = [];
 
 function startView() {
-  const zoom = map.getMinZoom() + 1;
+  const zoom = map.getMinZoom() + START_ZOOM;
   // Centra nello spazio libero fra header e barra, non nello schermo intero.
-  const center = map.project(latLng(START), zoom).subtract([0, (inset.top - inset.bottom) / 2]);
+  const center = map.project(latLng(POINTS[GROUP_AT].at), zoom).subtract([0, (inset.top - inset.bottom) / 2]);
   map.setView(map.unproject(center, zoom), zoom);
 }
 
 function popupContent(id, p) {
   const box = L.DomUtil.create('div', `place ${p.type}`);
-  const title = id.startsWith('L') ? `${p.name} ${id.slice(1)}` : p.name;
+  // Finché il gruppo non ci arriva, di un luogo si conosce solo la categoria.
+  const title = id === GROUP_AT ? p.name : `${p.name} in lontananza…`;
   box.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${SHAPES[p.type]}</svg><h3></h3><button type="button" aria-label="Chiudi">×</button><p></p>`;
   box.querySelector('h3').textContent = title;
   box.querySelector('p').textContent = signs[id] || NO_SIGN;
@@ -143,7 +145,7 @@ function build(container) {
     marker(middle(r.points), `<span>${r.turns}</span>`, 'turns', { title: `${r.turns} turni` }).addTo(map);
   });
 
-  const popup = { closeButton: false, maxWidth: 240, minWidth: 200, autoPanPadding: [8, 8] };
+  const popup = { closeButton: false, maxWidth: 290, minWidth: 250, autoPanPadding: [8, 8] };
   for (const [id, p] of Object.entries(POINTS)) {
     const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
     const place = PLACES.includes(p.type);
@@ -170,8 +172,10 @@ function build(container) {
   const controls = L.control({ position: 'bottomright' });
   controls.onAdd = () => {
     const box = L.DomUtil.create('div', 'map-controls');
-    const b = L.DomUtil.create('button', 'icon-button', box);
-    Object.assign(b, { type: 'button', textContent: '⤢', title: 'Reimposta la vista', ariaLabel: 'Reimposta la vista', onclick: startView });
+    const button = (label, html, onclick) => Object.assign(L.DomUtil.create('button', 'icon-button', box),
+      { type: 'button', innerHTML: html, title: label, ariaLabel: label, onclick });
+    button('Informazioni', INFO_ICON, null); // la funzione arriverà
+    button('Reimposta la vista', '⤢', startView);
     L.DomEvent.disableClickPropagation(box);
     return box;
   };
@@ -193,14 +197,15 @@ export function setSigns(data) {
 }
 
 let shownFor = null;
-// Mostra la mappa; posizione e zoom restano quelli lasciati finché non si cambia campagna.
+// Mostra la mappa. A ogni apertura della sezione la vista riparte centrata sul gruppo.
 export function showMap(container, key, space) {
+  const opening = container.hidden;
   container.hidden = false;
   inset = space;
   if (!map) build(container);
   map.invalidateSize();
   container.style.setProperty('--bottom', `${space.bottom}px`);
-  if (shownFor === key) return;
+  if (shownFor === key && !opening) return;
   shownFor = key;
   map.closePopup();
   limits();
