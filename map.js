@@ -51,8 +51,8 @@ const REGIONS = [
     edge: [[21.0, 65.3], [33.0, 63.5], [36.8, 58.0], [37.5, 47.1], [44.9, 49.4], [54.7, 48.5], [61.7, 43.5], [63.1, 27.2], [75.7, 27.2], [75.7, 80.7], [21.0, 80.7]] },
 ];
 
-// "Segno da lontano" (GAME_DESIGN.md, sezione 6) di ogni luogo, per id di POINTS. I testi non sono ancora scritti.
-const SIGNS = {};
+// "Segno da lontano" (GAME_DESIGN.md, sezione 6) di ogni luogo, per id di POINTS. Arriva dal database.
+let signs = {};
 const NO_SIGN = 'Segno da lontano non ancora scritto.';
 const PLACES = ['risveglio', 'hub', 'rovina', 'santuario', 'caverna']; // toccabili: crocevia e riva no
 // Cosa si vede all'apertura: la zona giocabile, un livello di zoom (2x) oltre la mappa intera.
@@ -86,6 +86,7 @@ function middle(points) {
 }
 
 let map = null;
+const places = {}; // marker toccabili, per id
 let inset = { top: 0, bottom: 0 };
 const lines = [];
 
@@ -101,7 +102,7 @@ function popupContent(id, p) {
   const title = id.startsWith('L') ? `${p.name} ${id.slice(1)}` : p.name;
   box.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${SHAPES[p.type]}</svg><h3></h3><button type="button" aria-label="Chiudi">×</button><p></p>`;
   box.querySelector('h3').textContent = title;
-  box.querySelector('p').textContent = SIGNS[id] || NO_SIGN;
+  box.querySelector('p').textContent = signs[id] || NO_SIGN;
   box.querySelector('button').onclick = () => map.closePopup();
   return box;
 }
@@ -142,7 +143,6 @@ function build(container) {
     marker(middle(r.points), `<span>${r.turns}</span>`, 'turns', { title: `${r.turns} turni` }).addTo(map);
   });
 
-  const places = {};
   const popup = { closeButton: false, maxWidth: 240, minWidth: 200, autoPanPadding: [8, 8] };
   for (const [id, p] of Object.entries(POINTS)) {
     const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
@@ -185,6 +185,11 @@ function limits() {
   map.setMinZoom(-5);
   map.setMinZoom(map.getBoundsZoom(bounds, false, L.point(8, inset.top + inset.bottom)));
   map.setMaxBounds(L.latLngBounds(bounds).pad(0.5));
+}
+
+export function setSigns(data) {
+  signs = data;
+  for (const [id, m] of Object.entries(places)) m.setPopupContent(popupContent(id, POINTS[id]));
 }
 
 let shownFor = null;

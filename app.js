@@ -1,4 +1,4 @@
-import { showMap } from './map.js?v=25';
+import { showMap, setSigns } from './map.js?v=26';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -7,6 +7,7 @@ const LOGIN_DAYS = 30; // lo stesso limite è controllato anche dal database
 const view = document.getElementById('view');
 const errorBox = document.getElementById('error');
 const mapBox = document.getElementById('map');
+let signsFor = null; // campagna di cui abbiamo già i segni da lontano
 
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
@@ -696,6 +697,10 @@ function show() {
       top: document.querySelector('header').offsetHeight,
       bottom: innerHeight - view.querySelector('.tabbar').getBoundingClientRect().top,
     });
+    if (signsFor !== campaign.code) {
+      signsFor = campaign.code;
+      rpc('get_map_signs', { p_code: signsFor }).then(setSigns).catch(() => { signsFor = null; });
+    }
   } else {
     mapBox.hidden = true;
   }
