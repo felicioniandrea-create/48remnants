@@ -94,6 +94,7 @@ function openLegend() {
   const group = (title, rows) => `<h3>${title}</h3><ul>${rows.map(([icon, text]) => `<li>${icon}<span>${text}</span></li>`).join('')}</ul>`;
   const dialog = L.DomUtil.create('dialog', 'legend', document.body);
   dialog.setAttribute('aria-labelledby', 'legend-title');
+  dialog.tabIndex = -1;
   dialog.innerHTML = `<div class="legend-head"><h2 id="legend-title">Legenda</h2><button type="button" class="icon-button" aria-label="Chiudi">×</button></div>
     ${group('Luoghi', ['hub', 'risveglio', 'rovina', 'santuario', 'caverna'].map((t) => [symbol(t), t[0].toUpperCase() + t.slice(1)]))}
     ${group('Percorsi', [[line('sentiero'), 'Sentiero'], [line('difficile'), 'Difficile'], [line('senza'), 'Senza percorso'], [symbol('crocevia'), 'Crocevia'], ['<span class="key turn">1</span>', 'Turni del singolo tratto']])}`;
@@ -101,6 +102,7 @@ function openLegend() {
   dialog.onclick = (e) => { if (e.target === dialog) dialog.close(); }; // tocco fuori dal riquadro
   dialog.onclose = () => dialog.remove();
   dialog.showModal();
+  dialog.focus(); // non sulla ×, che altrimenti si aprirebbe con l'anello di focus intorno
 }
 
 let map = null;
