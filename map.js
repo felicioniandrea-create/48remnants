@@ -95,7 +95,7 @@ function openLegend() {
   const dialog = L.DomUtil.create('dialog', 'legend', document.body);
   dialog.setAttribute('aria-labelledby', 'legend-title');
   dialog.tabIndex = -1;
-  dialog.innerHTML = `<div class="legend-head"><h2 id="legend-title">Legenda</h2><button type="button" class="icon-button" aria-label="Chiudi">×</button></div>
+  dialog.innerHTML = `<div class="legend-head"><h2 id="legend-title">Legenda</h2><button type="button" class="icon-button small" aria-label="Chiudi">×</button></div>
     ${group('Luoghi', ['hub', 'risveglio', 'rovina', 'santuario', 'caverna'].map((t) => [symbol(t), t[0].toUpperCase() + t.slice(1)]))}
     ${group('Percorsi', [[line('sentiero'), 'Sentiero'], [line('difficile'), 'Difficile'], [line('senza'), 'Senza percorso'], [symbol('crocevia'), 'Crocevia'], ['<span class="key turn">1</span>', 'Turni del singolo tratto']])}`;
   dialog.querySelector('button').onclick = () => dialog.close();
@@ -121,7 +121,7 @@ function popupContent(id, p) {
   const box = L.DomUtil.create('div', `place ${p.type}`);
   // Finché il gruppo non ci arriva, di un luogo si conosce solo la categoria.
   const title = id === GROUP_AT ? p.name : `${p.name} in lontananza…`;
-  box.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${SHAPES[p.type]}</svg><h3></h3><button type="button" aria-label="Chiudi">×</button><p></p>`;
+  box.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${SHAPES[p.type]}</svg><h3></h3><button type="button" class="icon-button small" aria-label="Chiudi">×</button><p></p>`;
   box.querySelector('h3').textContent = title;
   box.querySelector('p').textContent = signs[id] || NO_SIGN;
   box.querySelector('button').onclick = () => map.closePopup();
