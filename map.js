@@ -86,6 +86,23 @@ function middle(points) {
   return [0, 1].map((k) => points[i][k] + (points[i + 1][k] - points[i][k]) * t);
 }
 
+// Legenda: stessi simboli e stesse linee della mappa.
+function openLegend() {
+  const symbol = (type) => `<svg class="key ${type}" viewBox="0 0 32 32" aria-hidden="true">${SHAPES[type]}</svg>`;
+  const line = (type) => `<svg class="key" viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke-linecap="round">
+    <path d="M3 16h42" stroke="#fff" stroke-width="8"/><path d="M3 16h42" stroke="${RED}" stroke-width="4" stroke-dasharray="${DASH[type]?.join(' ') ?? 'none'}"/></svg>`;
+  const group = (title, rows) => `<h3>${title}</h3><ul>${rows.map(([icon, text]) => `<li>${icon}<span>${text}</span></li>`).join('')}</ul>`;
+  const dialog = L.DomUtil.create('dialog', 'legend', document.body);
+  dialog.setAttribute('aria-labelledby', 'legend-title');
+  dialog.innerHTML = `<div class="legend-head"><h2 id="legend-title">Legenda</h2><button type="button" class="icon-button" aria-label="Chiudi">×</button></div>
+    ${group('Luoghi', ['hub', 'risveglio', 'rovina', 'santuario', 'caverna'].map((t) => [symbol(t), t[0].toUpperCase() + t.slice(1)]))}
+    ${group('Percorsi', [[line('sentiero'), 'Sentiero'], [line('difficile'), 'Difficile'], [line('senza'), 'Senza percorso'], [symbol('crocevia'), 'Crocevia'], ['<span class="key turn">1</span>', 'Turni del singolo tratto']])}`;
+  dialog.querySelector('button').onclick = () => dialog.close();
+  dialog.onclick = (e) => { if (e.target === dialog) dialog.close(); }; // tocco fuori dal riquadro
+  dialog.onclose = () => dialog.remove();
+  dialog.showModal();
+}
+
 let map = null;
 const places = {}; // marker toccabili, per id
 let inset = { top: 0, bottom: 0 };
@@ -174,7 +191,7 @@ function build(container) {
     const box = L.DomUtil.create('div', 'map-controls');
     const button = (label, html, onclick) => Object.assign(L.DomUtil.create('button', 'icon-button', box),
       { type: 'button', innerHTML: html, title: label, ariaLabel: label, onclick });
-    button('Informazioni', INFO_ICON, null); // la funzione arriverà
+    button('Legenda', INFO_ICON, openLegend);
     button('Reimposta la vista', '⤢', startView);
     L.DomEvent.disableClickPropagation(box);
     return box;
