@@ -86,7 +86,6 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Conseguenze: legate a tiri falliti, mancanza di provviste, eventi e meteo avverso; anche viaggio notturno e mancato riposo. Da definire.
 - Consumo delle provviste e beneficio dell'accamparsi.
 - Numero di eventi per turno, da rivedere dopo il playtest.
-- Come appaiono sulla mappa punti, percorsi e regioni.
 
 ## 6. Landmark
 
@@ -192,7 +191,7 @@ Il prima possibile, anche grezzo. Verificare:
 Personaggi casuali e sistema fantasy generico.
 
 ### Contenuti minimi
-- 1 hub, 1 mappa con 6-8 punti.
+- 1 hub, 1 mappa con 8 landmark più il punto di risveglio (sezione 13).
 - Landmark brevi: almeno quanti i punti della mappa, più qualcuno per variare la pesca (ogni punto in vista ne occupa uno).
 - 10-12 bottini, di cui 5-6 reliquie che si richiamano.
 
@@ -257,3 +256,82 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 
 ### Nota per la chat tecnica
 Il repository è pubblico: i contenuti riservati al narratore non dovrebbero stare nei file del sito.
+
+## 13. Mappa di prova
+
+Test sulla parte centrale della mappa. L'autore fornisce l'immagine intera: l'app la mostra tutta, anche se le zone remote sono vuote. Landmark e percorsi sono esattamente questi anche sulla mappa intera.
+
+Coordinate in percentuale dell'immagine intera (larghezza / altezza, origine in alto a sinistra; immagine di riferimento 1426 x 1102 px).
+
+### Regole (deciso)
+- Percorsi a linee spezzate, con **crocevia** che dividono le strade. Al crocevia il gruppo può cambiare meta. Il crocevia non è un landmark.
+- I turni si indicano sul singolo tratto.
+- Tre tipi di tratto: **sentiero** (linea continua), **difficile** (tratteggiata), **senza percorso** (puntinata: la traversata più dura e pericolosa, senza sentieri conosciuti).
+- Nella tabella eventi di ogni regione, una colonna **fuori sentiero**, più dura, per i tratti senza percorso.
+- La visibilità è decisa dall'autore punto per punto e applicata dall'app. Anche alcuni crocevia possono rivelare landmark.
+- Vedere un landmark e conoscere la strada per arrivarci sono cose distinte.
+- Il **risveglio** è un landmark speciale e fisso, dove i personaggi compaiono; un solo tratto da 1 turno lo collega all'hub. Con quel breve viaggio farà da tutorial (da progettare).
+
+### Punti
+| Punto | Tipo | Posizione | Regione |
+|---|---|---|---|
+| Risveglio | risveglio (speciale) | 37.5 / 60.6 | C |
+| Hub | hub | 41.4 / 60.3 | C |
+| L1 | rovina | 38.9 / 41.9 | B |
+| L2 | caverna | 54.9 / 35.5 | B |
+| L3 | santuario | 51.5 / 53.5 | C |
+| L4 | caverna | 33.0 / 52.1 | A |
+| L5 | rovina | 28.4 / 36.3 | A |
+| L6 | santuario | 36.1 / 70.3 | C |
+| L7 | caverna | 50.5 / 75.1 | C |
+| L8 | rovina | 65.9 / 65.3 | C |
+| Crocevia 1 | crocevia | 39.3 / 52.1 | C |
+| Crocevia 2 | crocevia | 45.6 / 42.2 | B |
+| Crocevia 3 | crocevia | 43.1 / 69.1 | C |
+| Riva | cambio di tratto sulla riva | 54.5 / 55.6 | C |
+
+### Tratti
+| Tratto | Tipo | Turni | Punti intermedi |
+|---|---|---|---|
+| Hub - Crocevia 1 | sentiero | 1 | (40.5 / 56.2) |
+| Crocevia 1 - L1 | sentiero | 1 | (38.2 / 47.1) |
+| Crocevia 1 - L4 | difficile | 1 | (36.5 / 53.7) |
+| L1 - Crocevia 2 | sentiero | 1 | (42.1 / 43.5) |
+| Crocevia 2 - L2 | difficile | 1 | (48.4 / 39.2), (52.0 / 38.1) |
+| Crocevia 2 - L3 | difficile | 1 | (48.0 / 44.9), (50.6 / 49.0) |
+| L1 - L5 | difficile | 2 | (35.1 / 39.7), (31.6 / 39.2) |
+| L4 - L5 | difficile | 3 | (31.9 / 46.7), (29.3 / 42.6) |
+| Hub - Crocevia 3 | sentiero | 1 | (42.9 / 64.8) |
+| Crocevia 3 - L6 | sentiero | 1 | (39.6 / 68.6) |
+| Crocevia 3 - L7 | sentiero | 1 | (45.9 / 73.0) |
+| L7 - L8 | difficile | 2 | (56.1 / 72.1), (60.3 / 68.4) |
+| Hub - L3 | senza percorso | 2 | (45.2 / 59.4), (48.7 / 55.8) |
+| L3 - Riva | senza percorso | 1 | - |
+| Riva - L8 | sentiero | 1 | (56.1 / 56.7), (61.0 / 60.6) |
+| Risveglio - Hub | sentiero | 1 | - |
+
+### Regioni (nomi e confini provvisori)
+| Regione | Vertici del confine |
+|---|---|
+| A · Selve d'occidente | (21.0 / 27.2), (36.5 / 27.2), (37.5 / 47.1), (36.8 / 58.0), (33.0 / 63.5), (21.0 / 65.3) |
+| B · Alte valli | (36.5 / 27.2), (63.1 / 27.2), (61.7 / 43.5), (54.7 / 48.5), (44.9 / 49.4), (37.5 / 47.1) |
+| C · Piana e laghi | (21.0 / 65.3), (33.0 / 63.5), (36.8 / 58.0), (37.5 / 47.1), (44.9 / 49.4), (54.7 / 48.5), (61.7 / 43.5), (63.1 / 27.2), (75.7 / 27.2), (75.7 / 80.7), (21.0 / 80.7) |
+
+### Visibilità (proposta, da confermare)
+| Da | Si vedono |
+|---|---|
+| Risveglio | nessun landmark, solo l'hub |
+| Hub | L1, L4, L6 |
+| L1 | L2, L4, L5 |
+| L2 | L1, L3 |
+| L3 | L2, L8 |
+| L4 | L1 |
+| L5 | L1 |
+| L6 | L7 |
+| L7 | L6, L8 |
+| L8 | L3, L7 |
+
+### Aperto
+- Quali crocevia rivelano landmark, e quali.
+- Nessun percorso segreto in questa versione: il tipo resta disponibile per il futuro.
+- Versione finale della mappa (la regione dovrebbe essere un altopiano chiuso) e licenza dell'immagine.
