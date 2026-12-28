@@ -51,9 +51,9 @@ const REGIONS = [
     edge: [[21.0, 65.3], [33.0, 63.5], [36.8, 58.0], [37.5, 47.1], [44.9, 49.4], [54.7, 48.5], [61.7, 43.5], [63.1, 27.2], [75.7, 27.2], [75.7, 80.7], [21.0, 80.7]] },
 ];
 
-// Abstract mostrati toccando un luogo (per id di POINTS). Vanno presi da GAME_DESIGN.md: non ci sono ancora.
-const ABSTRACTS = {};
-const NO_ABSTRACT = 'Abstract non ancora scritto.';
+// "Segno da lontano" (GAME_DESIGN.md, sezione 6) di ogni luogo, per id di POINTS. I testi non sono ancora scritti.
+const SIGNS = {};
+const NO_SIGN = 'Segno da lontano non ancora scritto.';
 const PLACES = ['risveglio', 'hub', 'rovina', 'santuario', 'caverna']; // toccabili: crocevia e riva no
 // Cosa si vede all'apertura: la zona giocabile, un livello di zoom (2x) oltre la mappa intera.
 const START = [47.2, 55.3];
@@ -101,7 +101,7 @@ function popupContent(id, p) {
   const title = id.startsWith('L') ? `${p.name} ${id.slice(1)}` : p.name;
   box.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${SHAPES[p.type]}</svg><h3></h3><button type="button" aria-label="Chiudi">×</button><p></p>`;
   box.querySelector('h3').textContent = title;
-  box.querySelector('p').textContent = ABSTRACTS[id] || NO_ABSTRACT;
+  box.querySelector('p').textContent = SIGNS[id] || NO_SIGN;
   box.querySelector('button').onclick = () => map.closePopup();
   return box;
 }
