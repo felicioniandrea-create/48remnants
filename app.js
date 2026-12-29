@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=45';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=46';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -730,6 +730,8 @@ const travelStep = (fn, args = {}) => run(async () => {
   show();
 });
 
+// Tre turni al giorno; il conto prosegue da un viaggio all'altro.
+const PHASES = ['Mattina', 'Pomeriggio', 'Notte'];
 const BOOTS_ICON = icon('<path d="M7 3h6v9l5 2.2c1.3.6 2 1.6 2 2.8v1H7zM7 18v3h4v-1.5h2V21h7v-3M7 7h3M7 10h3"/>');
 
 // Durante il viaggio l'app è bloccata: niente navigazione. Solo il Narratore fa avanzare i turni.
@@ -743,7 +745,7 @@ function travelPage() {
     return b;
   };
   let stop = null;
-  if (isNarrator()) {
+  if (isNarrator() || campaign.mine) {
     stop = el('button', { type: 'button', className: 'icon-button corner', textContent: '×', onclick: async () => {
       if (await confirmDialog('Interrompere il viaggio?', 'Il gruppo resta dove si trova.', 'Interrompi')) await travelStep('cancel_travel');
     } });
@@ -756,6 +758,7 @@ function travelPage() {
       el('h2', { textContent: 'Il gruppo è in viaggio' }),
       el('p', {}, 'Vi state muovendo verso ', el('strong', { textContent: placeName(t.to, campaign.visited ?? {}) })),
       el('p', { className: 'turn-count', textContent: `${t.turn} di ${turnsLabel(t.turns)}` }),
+      el('p', { className: 'phase', textContent: PHASES[((campaign.clock ?? 0) + t.turn - 1) % PHASES.length] }),
       isNarrator() && card('Meteo', t.weather),
       isNarrator() && t.event && card('Incontro', t.event),
       isNarrator() && (!t.event ? step('Tira sugli incontri', 'roll_encounter')

@@ -91,6 +91,7 @@ html, body { overflow-x: clip; }
 .travel h2, .travel p { margin: 0; }
 .travel .boots svg { width: 4rem; height: 4rem; color: var(--accent); }
 .travel .turn-count { font-weight: 700; }
+.travel .phase { margin-top: -.5rem; color: var(--accent); }
 .travel .card { justify-self: stretch; padding: .75rem 1rem; text-align: left; background: var(--surface); border: 1px solid #46405f; border-radius: .625rem; }
 .travel .card h3 { margin: 0 0 .25rem; font-size: 1rem; color: var(--accent); }
 .travel > button { justify-self: stretch; }
