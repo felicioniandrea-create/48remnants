@@ -77,7 +77,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Si parte dall'hub o da un landmark. All'arrivo compaiono i landmark circostanti in vista.
 - I punti sono collegati da **percorsi** (strade, sentieri, fiumi, passaggi). Alcuni luoghi non hanno percorsi (più turni e rischi) o richiedono informazioni ottenute in gioco.
 - **Sulla web app** la meta la sceglie il narratore, dopo averne discusso al tavolo. Il gruppo si muove di un punto alla volta (landmark o crocevia). Le regole di spostamento sono in sezione 13.
-- **Fase di Viaggio nell'app**: quando il narratore muove il gruppo, l'app di giocatori e narratore si blocca sulla schermata di viaggio (destinazione, turno in corso); il device condiviso resta sulla mappa. A ogni turno il narratore vede il meteo, tira sugli incontri e passa avanti; all'ultimo raggiunge la destinazione. Narratore e Creatore possono interrompere il viaggio: il gruppo resta dov'era e il tempo non avanza. La schermata indica se il turno è di mattina, pomeriggio o notte; il conto prosegue da un viaggio all'altro e riparte col reset. Le azioni di turno non sono ancora nell'app. Meteo e incontri li vede solo il narratore. Per ora il meteo si pesca a ogni turno, senza estremi, e i contenuti sono segnaposto.
+- **Fase di Viaggio nell'app**: quando il narratore muove il gruppo, l'app di giocatori e narratore si blocca sulla schermata di viaggio (destinazione, turno in corso); il device condiviso resta sulla mappa. A ogni turno il narratore vede il meteo, può pescare un incontro oppure passare avanti senza; all'ultimo raggiunge la destinazione. Il meteo è una frase legata alla regione di arrivo, e i giocatori la vedono quando il narratore pesca l'incontro. Narratore e Creatore possono interrompere il viaggio: il gruppo resta dov'era e il tempo non avanza. La schermata indica se il turno è di mattina, pomeriggio o notte; il conto prosegue da un viaggio all'altro e riparte col reset. Le azioni di turno non sono ancora nell'app. Gli incontri li vede solo il narratore. Per ora il meteo si pesca a ogni turno, senza estremi, e gli incontri sono segnaposto.
 - Il tempo si misura in **turni di viaggio**: 3 al giorno da circa 8 ore (mattina, pomeriggio, notte). Terreno difficile e mancanza di sentieri aumentano i turni.
 - Meteo a inizio giornata. In ogni turno si sceglie un'azione (viaggiare, esplorare i dintorni, foraggiare, accamparsi) e si ha **un evento**.
 - Gli eventi (incontri, tracce, cambi ambientali, presagi) sono legati alla **regione** o bioma: una riserva per ogni area.
@@ -359,7 +359,7 @@ Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria amm
 |---|---|
 | A · Selve d'occidente | (21.0 / 27.2), (36.5 / 27.2), (37.5 / 47.1), (36.8 / 58.0), (33.0 / 63.5), (21.0 / 65.3) |
 | B · Alte valli | (36.5 / 27.2), (63.1 / 27.2), (61.7 / 43.5), (54.7 / 48.5), (44.9 / 49.4), (37.5 / 47.1) |
-| C · Piana e laghi | (21.0 / 65.3), (33.0 / 63.5), (36.8 / 58.0), (37.5 / 47.1), (44.9 / 49.4), (54.7 / 48.5), (61.7 / 43.5), (63.1 / 27.2), (75.7 / 27.2), (75.7 / 80.7), (21.0 / 80.7) |
+| C · Piana degli Specchi | (21.0 / 65.3), (33.0 / 63.5), (36.8 / 58.0), (37.5 / 47.1), (44.9 / 49.4), (54.7 / 48.5), (61.7 / 43.5), (63.1 / 27.2), (75.7 / 27.2), (75.7 / 80.7), (21.0 / 80.7) |
 
 ### Visibilità
 Cosa si scorge da ogni punto. Applicata nell'app; i valori si possono cambiare. Ai luoghi in tabella si aggiungono sempre quelli raggiungibili.

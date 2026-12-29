@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=46';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=47';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -740,10 +740,11 @@ const travelling = () => !!campaign?.travel && !session.table;
 function travelPage() {
   const t = campaign.travel;
   const card = (title, text) => el('div', { className: 'card' }, el('h3', { textContent: title }), el('p', { textContent: text }));
-  const step = (label, fn) => {
-    const b = button(label, () => { b.disabled = true; travelStep(fn, { p_turn: t.turn }).finally(() => { b.disabled = false; }); });
+  const step = (label, fn, className) => {
+    const b = button(label, () => { b.disabled = true; travelStep(fn, { p_turn: t.turn }).finally(() => { b.disabled = false; }); }, className);
     return b;
   };
+  const advance = t.turn < t.turns ? 'Prossimo turno' : 'Raggiungi la destinazione';
   let stop = null;
   if (isNarrator() || campaign.mine) {
     stop = el('button', { type: 'button', className: 'icon-button corner', textContent: '×', onclick: async () => {
@@ -759,10 +760,10 @@ function travelPage() {
       el('p', {}, 'Vi state muovendo verso ', el('strong', { textContent: placeName(t.to, campaign.visited ?? {}) })),
       el('p', { className: 'turn-count', textContent: `${t.turn} di ${turnsLabel(t.turns)}` }),
       el('p', { className: 'phase', textContent: PHASES[((campaign.clock ?? 0) + t.turn - 1) % PHASES.length] }),
-      isNarrator() && card('Meteo', t.weather),
+      t.weather && card('Meteo', t.weather), // ai giocatori arriva quando l'incontro è stato pescato
       isNarrator() && t.event && card('Incontro', t.event),
-      isNarrator() && (!t.event ? step('Tira sugli incontri', 'roll_encounter')
-        : step(t.turn < t.turns ? 'Passa al prossimo turno di viaggio' : 'Raggiungi destinazione', 'next_turn'))),
+      isNarrator() && !t.event && step('Pesca un incontro', 'roll_encounter'),
+      isNarrator() && step(advance, 'next_turn', t.event ? '' : 'secondary')),
   ];
 }
 
