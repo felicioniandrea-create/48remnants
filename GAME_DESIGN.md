@@ -262,7 +262,7 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 
 ### Sezioni della campagna
 - **Partecipanti**: codice, elenco, narratore di turno, chi è online in quel momento.
-- **Mappa**: vista di prova della sezione 13, tutto visibile, gruppo fermo al Risveglio.
+- **Mappa**: vista di prova della sezione 13, tutto visibile, gruppo fermo all'Hub.
 - **Scoperte**: ancora vuota.
 - **Altro**: eliminazione della campagna.
 

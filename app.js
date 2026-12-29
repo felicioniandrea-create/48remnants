@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=34';
+import { showMap, setSigns } from './map.js?v=35';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
