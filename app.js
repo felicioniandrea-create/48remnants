@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=47';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=48';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -761,9 +761,11 @@ function travelPage() {
       el('p', { className: 'turn-count', textContent: `${t.turn} di ${turnsLabel(t.turns)}` }),
       el('p', { className: 'phase', textContent: PHASES[((campaign.clock ?? 0) + t.turn - 1) % PHASES.length] }),
       t.weather && card('Meteo', t.weather), // ai giocatori arriva quando l'incontro è stato pescato
-      isNarrator() && t.event && card('Incontro', t.event),
-      isNarrator() && !t.event && step('Pesca un incontro', 'roll_encounter'),
-      isNarrator() && step(advance, 'next_turn', t.event ? '' : 'secondary')),
+      isNarrator() && t.event && card('Incontro', t.event)),
+    isNarrator() && el('div', { className: 'travel-actions' },
+      el('div', { className: 'stack' },
+        !t.event && step('Pesca un incontro', 'roll_encounter'),
+        step(advance, 'next_turn', t.event ? '' : 'secondary'))),
   ];
 }
 
