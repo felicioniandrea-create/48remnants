@@ -44,9 +44,9 @@ const PATHS = [
 const REGIONS = [
   { name: 'A · Selve d\'occidente', color: '#2f8a55', label: [27.0, 60.3],
     edge: [[21.0, 27.2], [36.5, 27.2], [37.5, 47.1], [36.8, 58.0], [33.0, 63.5], [21.0, 65.3]] },
-  { name: 'B · Alte valli', color: '#3d62c4', label: [48.4, 28.9],
+  { name: 'B · Alte valli', color: '#3d62c4', fill: 0.28, label: [48.4, 28.9],
     edge: [[36.5, 27.2], [63.1, 27.2], [61.7, 43.5], [54.7, 48.5], [44.9, 49.4], [37.5, 47.1]] },
-  { name: 'C · Piana e laghi', color: '#d9981e', label: [59.6, 78.0],
+  { name: 'C · Piana e laghi', color: '#d9701a', fill: 0.3, label: [59.6, 78.0],
     edge: [[21.0, 65.3], [33.0, 63.5], [36.8, 58.0], [37.5, 47.1], [44.9, 49.4], [54.7, 48.5], [61.7, 43.5], [63.1, 27.2], [75.7, 27.2], [75.7, 80.7], [21.0, 80.7]] },
 ];
 
@@ -223,10 +223,10 @@ function build(container) {
     crs: L.CRS.Simple, zoomSnap: 0, zoomDelta: 0.5, wheelPxPerZoomLevel: 120,
     maxZoom: 1.5, attributionControl: false, zoomControl: false, maxBoundsViscosity: 0.8,
   });
-  L.imageOverlay('assets/mappa.webp', bounds, { alt: 'Mappa del territorio' }).addTo(map);
+  L.imageOverlay('assets/mappa-inchiostro.webp', bounds, { alt: 'Mappa del territorio', className: 'map-image' }).addTo(map);
 
   for (const r of REGIONS) {
-    L.polygon(r.edge.map(latLng), { color: r.color, weight: 1, fillOpacity: 0.2, interactive: false, className: 'region' }).addTo(map);
+    L.polygon(r.edge.map(latLng), { color: r.color, weight: 1, fillOpacity: r.fill ?? 0.2, interactive: false, className: 'region' }).addTo(map);
     marker(r.label, `<span>${r.name}</span>`, 'region-name').addTo(map);
   }
 

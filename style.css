@@ -84,8 +84,10 @@ html, body { overflow-x: clip; }
 .dot.none { visibility: hidden; }
 
 /* Mappa: a tutto schermo, sotto header e barra */
-#map { position: fixed; inset: 0; z-index: 0; background: #fff; font-family: var(--font-body); --k: 1; }
+#map { position: fixed; inset: 0; z-index: 0; background: #f0dfae; font-family: var(--font-body); --k: 1; }
 #map[hidden] { display: none; }
+/* Il disegno è solo inchiostro su trasparente: sotto si vede la pergamena. */
+#map .map-image { opacity: .6; }
 .on-map { overflow: hidden; }
 .on-map main { pointer-events: none; }
 .on-map header, .on-map .back, .on-map .corner, .on-map .tabbar { pointer-events: auto; }
