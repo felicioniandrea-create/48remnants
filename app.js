@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=44';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=45';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -717,19 +717,63 @@ function presenceDot(online, hidden = false) {
 
 // Solo il Narratore muove il gruppo; il device condiviso mostra soltanto.
 const isNarrator = () => !session.table && !!campaign.me && campaign.me === campaign.narrator_id;
-async function moveGroup(from, to, title) {
-  if (!(await confirmDialog('Muovere il gruppo?', `Destinazione: ${title.replace('…', '')}.`, 'Muovi'))) return;
-  await run(async () => {
-    campaign = await rpc('move_group', { p_code: campaign.code, p_from: from, p_to: to });
-    show();
-  });
+async function moveGroup(from, to) {
+  const { turns, region, offPath } = travelInfo(from, to);
+  const destination = placeName(to, campaign.visited ?? {});
+  if (!(await confirmDialog('Muovere il gruppo?', `Destinazione: ${destination}. ${turnsLabel(turns)}.`, 'Parti'))) return;
+  await travelStep('start_travel', { p_from: from, p_to: to, p_turns: turns, p_region: region, p_off_path: offPath });
 }
 
+const turnsLabel = (n) => (n === 1 ? '1 turno di viaggio' : `${n} turni di viaggio`);
+const travelStep = (fn, args = {}) => run(async () => {
+  campaign = await rpc(fn, { p_code: campaign.code, ...args });
+  show();
+});
+
+const BOOTS_ICON = icon('<path d="M7 3h6v9l5 2.2c1.3.6 2 1.6 2 2.8v1H7zM7 18v3h4v-1.5h2V21h7v-3M7 7h3M7 10h3"/>');
+
+// Durante il viaggio l'app è bloccata: niente navigazione. Solo il Narratore fa avanzare i turni.
+const travelling = () => !!campaign?.travel && !session.table;
+
+function travelPage() {
+  const t = campaign.travel;
+  const card = (title, text) => el('div', { className: 'card' }, el('h3', { textContent: title }), el('p', { textContent: text }));
+  const step = (label, fn) => {
+    const b = button(label, () => { b.disabled = true; travelStep(fn, { p_turn: t.turn }).finally(() => { b.disabled = false; }); });
+    return b;
+  };
+  let stop = null;
+  if (isNarrator()) {
+    stop = el('button', { type: 'button', className: 'icon-button corner', textContent: '×', onclick: async () => {
+      if (await confirmDialog('Interrompere il viaggio?', 'Il gruppo resta dove si trova.', 'Interrompi')) await travelStep('cancel_travel');
+    } });
+    stop.setAttribute('aria-label', 'Interrompi il viaggio');
+  }
+  return [
+    stop,
+    el('section', { className: 'stack travel' },
+      el('span', { className: 'boots', innerHTML: BOOTS_ICON }),
+      el('h2', { textContent: 'Il gruppo è in viaggio' }),
+      el('p', {}, 'Vi state muovendo verso ', el('strong', { textContent: placeName(t.to, campaign.visited ?? {}) })),
+      el('p', { className: 'turn-count', textContent: `${t.turn} di ${turnsLabel(t.turns)}` }),
+      isNarrator() && card('Meteo', t.weather),
+      isNarrator() && t.event && card('Incontro', t.event),
+      isNarrator() && (!t.event ? step('Tira sugli incontri', 'roll_encounter')
+        : step(t.turn < t.turns ? 'Passa al prossimo turno di viaggio' : 'Raggiungi destinazione', 'next_turn'))),
+  ];
+}
+
+let wasTravelling = false;
 function show() {
   syncPresence();
   clearInterval(timer);
   let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, campaigns: campaignsPage }[page];
-  const inCampaign = Boolean(campaign) && page !== 'profile';
+  const onRoad = travelling();
+  if (onRoad && !wasTravelling) { document.querySelectorAll('dialog').forEach((d) => d.close()); showError(''); scrollTo(0, 0); }
+  if (!onRoad && wasTravelling && campaign) { session.tab = 'map'; page = 'home'; save(); } // arrivo o viaggio interrotto
+  wasTravelling = onRoad;
+  const inCampaign = !onRoad && Boolean(campaign) && page !== 'profile';
+  document.body.classList.toggle('travelling', onRoad);
   document.body.classList.toggle('in-campaign', inCampaign);
   const title = document.getElementById('campaign-title');
   title.textContent = inCampaign ? campaign.name : '';
@@ -737,8 +781,11 @@ function show() {
   if (inCampaign) {
     screen = campaignPage;
     timer = setInterval(refresh, 4000);
+  } else if (onRoad) {
+    screen = travelPage;
+    timer = setInterval(refresh, 4000);
   }
-  view.replaceChildren(...[corner(), ...screen()].filter(Boolean));
+  view.replaceChildren(...[onRoad ? null : corner(), ...screen()].filter(Boolean));
   // La mappa sta fuori da #view: così gli aggiornamenti automatici non ne azzerano posizione e zoom.
   const onMap = inCampaign && currentTab().id === 'map';
   document.body.classList.toggle('on-map', onMap);

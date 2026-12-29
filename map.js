@@ -154,6 +154,21 @@ function route(start, end) {
   return [];
 }
 
+const REGION_OF = { R: 'C', HUB: 'C', L1: 'B', L2: 'B', L3: 'C', L4: 'A', L5: 'A', L6: 'C', L7: 'C', L8: 'C', C1: 'C', C2: 'B', C3: 'C' };
+
+// Quanto dura e dove si svolge il viaggio fra due punti vicini. La regione è quella d'arrivo.
+export function travelInfo(from, to) {
+  const paths = route(from, to).map((i) => PATHS[i]);
+  return {
+    turns: paths.reduce((sum, p) => sum + p[3], 0),
+    region: REGION_OF[to],
+    offPath: paths.some((p) => p[2] === 'senza'),
+  };
+}
+
+// Come si chiama una destinazione: il nome se la si conosce, altrimenti la categoria.
+export const placeName = (id, visited) => (POINTS[id].type === 'crocevia' ? 'un crocevia' : visited[id] || POINTS[id].name);
+
 // Ciò che il gruppo ha scoperto finora: da ogni punto in cui è stato, quello che si raggiunge o si scorge,
 // con la strada che ci porta. Una volta scoperto resta.
 function discovered() {

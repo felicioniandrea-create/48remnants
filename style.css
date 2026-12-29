@@ -83,6 +83,18 @@ html, body { overflow-x: clip; }
 .dot.online { background: #5fbf6a; border-color: #5fbf6a; }
 .dot.none { visibility: hidden; }
 
+/* Viaggio: niente intestazione né navigazione */
+.travelling header { display: none; }
+.travelling main { padding-top: 5rem; }
+.travelling .corner { top: .5rem; font-size: 1.75rem; line-height: 1; }
+.travel { justify-items: center; text-align: center; }
+.travel h2, .travel p { margin: 0; }
+.travel .boots svg { width: 4rem; height: 4rem; color: var(--accent); }
+.travel .turn-count { font-weight: 700; }
+.travel .card { justify-self: stretch; padding: .75rem 1rem; text-align: left; background: var(--surface); border: 1px solid #46405f; border-radius: .625rem; }
+.travel .card h3 { margin: 0 0 .25rem; font-size: 1rem; color: var(--accent); }
+.travel > button { justify-self: stretch; }
+
 /* Mappa: a tutto schermo, sotto header e barra */
 #map { position: fixed; inset: 0; z-index: 0; background: #f0dfae; font-family: var(--font-body); --k: 1; }
 #map[hidden] { display: none; }

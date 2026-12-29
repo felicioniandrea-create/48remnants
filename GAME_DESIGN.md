@@ -77,6 +77,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Si parte dall'hub o da un landmark. All'arrivo compaiono i landmark circostanti in vista.
 - I punti sono collegati da **percorsi** (strade, sentieri, fiumi, passaggi). Alcuni luoghi non hanno percorsi (più turni e rischi) o richiedono informazioni ottenute in gioco.
 - **Sulla web app** la meta la sceglie il narratore, dopo averne discusso al tavolo. Il gruppo si muove di un punto alla volta (landmark o crocevia). Le regole di spostamento sono in sezione 13.
+- **Fase di Viaggio nell'app**: quando il narratore muove il gruppo, l'app di giocatori e narratore si blocca sulla schermata di viaggio (destinazione, turno in corso); il device condiviso resta sulla mappa. A ogni turno il narratore vede il meteo, tira sugli incontri e passa avanti; all'ultimo raggiunge la destinazione. Può interrompere il viaggio, e il gruppo resta dov'era. Meteo e incontri li vede solo il narratore. Per ora il meteo si pesca a ogni turno, senza estremi, e i contenuti sono segnaposto.
 - Il tempo si misura in **turni di viaggio**: 3 al giorno da circa 8 ore (mattina, pomeriggio, notte). Terreno difficile e mancanza di sentieri aumentano i turni.
 - Meteo a inizio giornata. In ogni turno si sceglie un'azione (viaggiare, esplorare i dintorni, foraggiare, accamparsi) e si ha **un evento**.
 - Gli eventi (incontri, tracce, cambi ambientali, presagi) sono legati alla **regione** o bioma: una riserva per ogni area.
