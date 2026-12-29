@@ -116,7 +116,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Sul luogo in cui si trova, se il bottino principale non è stato preso, il narratore tocca il punto e avvia **Esplora**. L'Hub non si esplora.
 - Il narratore vede la scheda del landmark (Da lontano, All'arrivo, Tensione, aree, mosse, tabelle, bottino; al posto della profondità quante sessioni potrebbe impegnare; la radice non si vede); i giocatori una schermata bloccata che dice dove stanno esplorando; il device condiviso resta sulla mappa.
 - Narratore e Creatore possono interrompere e riprendere in seguito.
-- Prendere il bottino principale, chiude l'esplorazione. I secondari si pescano per radice, senza ripetizioni.
+- Prendere il bottino principale chiude l'esplorazione. I secondari si pescano per radice, senza ripetizioni.
 - Contenuti attuali: segnaposto. Non ci sono ancora narratore di turno per landmark né turni di esplorazione.
 
 ### Punti Sfida (PS)
