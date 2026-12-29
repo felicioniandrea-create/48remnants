@@ -54,11 +54,12 @@ const REGIONS = [
 // "Segno da lontano" (GAME_DESIGN.md, sezione 6) di ogni luogo, per id di POINTS. Arriva dal database.
 let signs = {};
 const NO_SIGN = 'Segno da lontano non ancora scritto.';
-const PLACES = ['risveglio', 'hub', 'rovina', 'santuario', 'caverna']; // toccabili: crocevia e riva no
+const PLACES = ['risveglio', 'hub', 'rovina', 'santuario', 'caverna', 'crocevia']; // toccabili: la riva no
 // Zoom all'apertura, in livelli oltre la mappa intera (1 = il doppio). La vista è centrata sul gruppo.
 const START_ZOOM = 1.2;
 
 const RED = '#a81f33';
+const BLACK = '#111'; // ciò che il gruppo non può raggiungere direttamente
 const DASH = { sentiero: null, difficile: [9, 6], senza: [0.1, 8] };
 const SHAPES = {
   hub: '<path d="M16 2l4 9.5 10 .8-7.6 6.6 2.4 10L16 23.4 7.2 28.9l2.4-10L2 12.3l10-.8z"/>',
@@ -86,18 +87,38 @@ function middle(points) {
   return [0, 1].map((k) => points[i][k] + (points[i + 1][k] - points[i][k]) * t);
 }
 
+// Raggiungibile: ci si arriva dal gruppo senza passare da un luogo o da un crocevia.
+// La riva è solo un cambio di tratto, quindi non interrompe il percorso.
+function reachableFrom(start) {
+  const nodes = new Set([start]);
+  const paths = new Set();
+  const queue = [start];
+  while (queue.length) {
+    const from = queue.shift();
+    PATHS.forEach(([a, b], i) => {
+      if (paths.has(i) || (a !== from && b !== from)) return;
+      const to = a === from ? b : a;
+      paths.add(i);
+      nodes.add(to);
+      if (POINTS[to].type === 'riva') queue.push(to);
+    });
+  }
+  return { nodes, paths };
+}
+
 // Legenda: stessi simboli e stesse linee della mappa.
 function openLegend() {
   const symbol = (type) => `<svg class="key ${type}" viewBox="0 0 32 32" aria-hidden="true">${SHAPES[type]}</svg>`;
-  const line = (type) => `<svg class="key" viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke-linecap="round">
-    <path d="M3 16h42" stroke="#fff" stroke-width="8"/><path d="M3 16h42" stroke="${RED}" stroke-width="4" stroke-dasharray="${DASH[type]?.join(' ') ?? 'none'}"/></svg>`;
+  const line = (type, color = RED) => `<svg class="key" viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke-linecap="round">
+    <path d="M3 16h42" stroke="#fff" stroke-width="8"/><path d="M3 16h42" stroke="${color}" stroke-width="4" stroke-dasharray="${DASH[type]?.join(' ') ?? 'none'}"/></svg>`;
   const group = (title, rows) => `<h3>${title}</h3><ul>${rows.map(([icon, text]) => `<li>${icon}<span>${text}</span></li>`).join('')}</ul>`;
   const dialog = L.DomUtil.create('dialog', 'legend', document.body);
   dialog.setAttribute('aria-labelledby', 'legend-title');
   dialog.tabIndex = -1;
   dialog.innerHTML = `<div class="legend-head"><h2 id="legend-title">Legenda</h2><button type="button" class="icon-button small" aria-label="Chiudi">×</button></div>
     ${group('Luoghi', ['hub', 'risveglio', 'rovina', 'santuario', 'caverna'].map((t) => [symbol(t), t[0].toUpperCase() + t.slice(1)]))}
-    ${group('Percorsi', [[line('sentiero'), 'Sentiero'], [line('difficile'), 'Difficile'], [line('senza'), 'Senza percorso'], [symbol('crocevia'), 'Crocevia'], ['<span class="key turn">1</span>', 'Turni del singolo tratto']])}`;
+    ${group('Percorsi', [[line('sentiero'), 'Sentiero'], [line('difficile'), 'Difficile'], [line('senza'), 'Senza percorso'], [symbol('crocevia'), 'Crocevia'], ['<span class="key turn">1</span>', 'Turni del singolo tratto']])}
+    ${group('Colori', [[line('sentiero'), 'Raggiungibile'], [line('sentiero', BLACK), 'Non raggiungibile']])}`;
   dialog.querySelector('button').onclick = () => dialog.close();
   dialog.onclick = (e) => { if (e.target === dialog) dialog.close(); }; // tocco fuori dal riquadro
   dialog.onclose = () => dialog.remove();
@@ -119,11 +140,13 @@ function startView() {
 
 function popupContent(id, p) {
   const box = L.DomUtil.create('div', `place ${p.type}`);
-  // Finché il gruppo non ci arriva, di un luogo si conosce solo la categoria.
-  const title = id === GROUP_AT ? p.name : `${p.name} in lontananza…`;
+  // Finché il gruppo non ci arriva, di un luogo si conosce solo la categoria. Il crocevia è solo un bivio.
+  const crossroads = p.type === 'crocevia';
+  const title = id === GROUP_AT || crossroads ? p.name : `${p.name} in lontananza…`;
   box.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${SHAPES[p.type]}</svg><h3></h3><button type="button" class="icon-button small" aria-label="Chiudi">×</button><p></p>`;
   box.querySelector('h3').textContent = title;
-  box.querySelector('p').textContent = signs[id] || NO_SIGN;
+  if (crossroads) box.querySelector('p').remove();
+  else box.querySelector('p').textContent = signs[id] || NO_SIGN;
   box.querySelector('button').onclick = () => map.closePopup();
   return box;
 }
@@ -158,18 +181,23 @@ function build(container) {
   const routes = PATHS.map(([from, to, type, turns, via]) => ({ type, turns, points: [POINTS[from].at, ...via, POINTS[to].at] }));
   // Prima tutti i bordi bianchi, poi le linee: agli incroci i percorsi non si interrompono.
   const casings = routes.map((r) => L.polyline(r.points.map(latLng), { ...options, color: '#fff' }).addTo(map));
-  routes.forEach((r, i) => {
-    const line = L.polyline(r.points.map(latLng), { ...options, color: RED, className: `path ${r.type}` }).addTo(map);
+  const reachable = reachableFrom(GROUP_AT);
+  // Le linee rosse per ultime, così dove si incrociano restano sopra quelle nere.
+  const order = routes.map((r, i) => i).sort((a, b) => reachable.paths.has(a) - reachable.paths.has(b));
+  for (const i of order) {
+    const r = routes[i];
+    const near = reachable.paths.has(i);
+    const line = L.polyline(r.points.map(latLng), { ...options, color: near ? RED : BLACK, className: `path ${r.type}${near ? ' reachable' : ''}` }).addTo(map);
     lines.push({ line, casing: casings[i], type: r.type });
     marker(middle(r.points), `<span>${r.turns}</span>`, 'turns', { title: `${r.turns} turni` }).addTo(map);
-  });
+  }
 
   const popup = { closeButton: false, maxWidth: 290, minWidth: 250, autoPanPadding: [8, 8] };
   for (const [id, p] of Object.entries(POINTS)) {
     const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
     const place = PLACES.includes(p.type);
     const m = marker(p.at, `${place ? '<i class="hit"></i>' : ''}<svg viewBox="0 0 32 32" role="img" aria-label="${p.name}">${SHAPES[p.type]}${number}</svg>`,
-      `point ${p.type}`, { zIndexOffset: 100, interactive: place, keyboard: place }).addTo(map);
+      `point ${p.type}${reachable.nodes.has(id) ? ' reachable' : ''}`, { zIndexOffset: 100, interactive: place, keyboard: place }).addTo(map);
     if (!place) continue;
     places[id] = m.bindPopup(popupContent(id, p), popup);
     // Il pop-up non deve finire sotto l'header o la barra.

@@ -37,9 +37,14 @@ li { display: flex; align-items: center; gap: .75rem; padding: .5rem 0; border-b
 .menu { position: relative; }
 .menu summary { list-style: none; font-size: 1.75rem; }
 .menu summary::-webkit-details-marker { display: none; }
-.menu > div { position: absolute; right: 0; z-index: 3; display: grid; gap: .25rem; width: max-content; padding: .5rem; background: var(--surface); border: 1px solid #8a83a8; border-radius: .5rem; }
-.menu > div button { border-color: transparent; text-align: left; }
-.menu > div button.danger { color: var(--error); }
+.menu > div { position: absolute; top: calc(100% + .25rem); right: 0; z-index: 3; min-width: 13rem; width: max-content; padding: .5rem 0; background: var(--surface); border: 1px solid rgb(255 255 255 / .15); border-radius: .375rem; box-shadow: 0 .5rem 1rem rgb(0 0 0 / .45); }
+.menu .dropdown-item { display: block; width: 100%; min-height: 2.5rem; padding: .375rem 1rem; background: transparent; color: var(--text); border: 0; border-radius: 0; font: 1rem/1.5 var(--font-body); text-align: left; white-space: nowrap; }
+.menu .dropdown-item:hover, .menu .dropdown-item:focus-visible { background: rgb(255 255 255 / .08); }
+.menu .dropdown-item:active { background: rgb(255 255 255 / .16); }
+.menu .dropdown-item.danger { color: var(--error); }
+.menu .dropdown-item + .dropdown-item { position: relative; margin-top: 1rem; }
+.menu .dropdown-item + .dropdown-item::before { content: ''; position: absolute; top: -.5rem; left: 0; right: 0; border-top: 1px solid rgb(255 255 255 / .15); }
+.icon-button:disabled { opacity: .35; cursor: default; }
 .row-button { flex: 1; min-width: 0; display: flex; align-items: center; gap: .75rem; text-align: left; overflow-wrap: anywhere; background: transparent; color: var(--text); border-color: transparent; padding-inline: 0; }
 .row-button svg { flex: none; color: var(--accent); }
 .chevron { display: flex; }
@@ -83,10 +88,11 @@ html, body { overflow-x: clip; }
 .on-map main { pointer-events: none; }
 .on-map header, .on-map .back, .on-map .corner, .on-map .tabbar { pointer-events: auto; }
 .on-map #error { position: relative; z-index: 4; pointer-events: auto; background: var(--bg); padding: .5rem; }
-.leaflet-marker-icon.point svg { position: absolute; width: calc(30px * var(--k)); height: calc(30px * var(--k)); transform: translate(-50%, -50%); fill: #a81f33; stroke: #fff; stroke-width: 2.5; }
+.leaflet-marker-icon.point svg { position: absolute; width: calc(30px * var(--k)); height: calc(30px * var(--k)); transform: translate(-50%, -50%); fill: #111; stroke: #fff; stroke-width: 2.5; }
+.leaflet-marker-icon.point.reachable svg { fill: #a81f33; }
 .leaflet-marker-icon.hub svg { width: calc(42px * var(--k)); height: calc(42px * var(--k)); }
-.leaflet-marker-icon.crocevia svg { fill: #fff; stroke: #111; }
 .leaflet-marker-icon.riva svg { fill: #fff; stroke: #111; stroke-width: 3; }
+.leaflet-marker-icon.riva.reachable svg { fill: #fff; stroke: #a81f33; }
 .point text { fill: #fff; stroke: none; font: 700 13px var(--font-body); text-anchor: middle; }
 .turns span, .region-name span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; color: #111; }
 .turns span { display: grid; place-items: center; width: calc(18px * var(--k)); height: calc(18px * var(--k)); background: #fff; border: 1px solid #111; border-radius: 50%; font: 700 calc(12px * var(--k))/1 var(--font-body); }
@@ -125,6 +131,5 @@ dialog.legend { padding: 0; max-height: calc(100% - 2rem); }
 .legend ul { padding-bottom: .5rem; }
 .legend li { padding: .25rem 0; border: 0; }
 .key { flex: none; width: 2.75rem; height: 1.75rem; }
-svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna { fill: #a81f33; stroke: #fff; stroke-width: 2.5; }
-svg.key.crocevia { fill: #fff; stroke: #111; stroke-width: 2.5; }
+svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna, svg.crocevia { fill: #a81f33; stroke: #fff; stroke-width: 2.5; }
 .key.turn { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-inline: .75rem; background: #fff; color: #111; border: 1px solid #111; border-radius: 50%; font: 700 .8rem/1 var(--font-body); }

@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=33';
+import { showMap, setSigns } from './map.js?v=34';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -161,11 +161,18 @@ function form(title, fields, submit, onSubmit, note) {
   return el('section', {}, f);
 }
 
+// Senza azioni possibili il ⋯ resta, disabilitato, così le righe restano allineate.
 function moreMenu(id, items) {
+  const actions = items.filter(Boolean);
+  if (!actions.length) {
+    const off = el('button', { type: 'button', className: 'icon-button more-off', textContent: '\u22EF', disabled: true });
+    off.setAttribute('aria-label', 'Nessuna azione disponibile');
+    return off;
+  }
   const summary = el('summary', { className: 'icon-button', textContent: '\u22EF' });
   summary.setAttribute('aria-label', 'Altre opzioni');
   const menu = el('details', { className: 'menu', open: openMenu === id }, summary,
-    el('div', {}, ...items.filter(Boolean)));
+    el('div', {}, ...actions));
   menu.ontoggle = () => {
     if (!menu.isConnected) return;
     if (menu.open) openMenu = id; else if (openMenu === id) openMenu = null;
@@ -173,7 +180,7 @@ function moreMenu(id, items) {
   return menu;
 }
 const menuItem = (text, onclick, extra = '') =>
-  button(text, () => { closeMenu(); onclick(); }, `secondary ${extra}`);
+  button(text, () => { closeMenu(); onclick(); }, `dropdown-item ${extra}`);
 
 // Chiude il menu toccando fuori o con Esc.
 function closeMenu() {
@@ -490,22 +497,12 @@ function profilePage() {
   ];
 }
 
-// Stesso ⋯ su ogni riga, così l'elenco resta allineato.
+// Stesso ⋯ su ogni riga, così l'elenco resta allineato. Nella tendina solo azioni.
 function participantMenu(p) {
-  const isNarrator = p.id === campaign.narrator_id;
-  let role = null;
-  if (!p.guest) {
-    role = menuItem(isNarrator ? 'È il narratore' : 'Rendi narratore', () => makeNarrator(p));
-    role.disabled = isNarrator;
-  }
-  const isMe = p.id === campaign.me;
-  const exit = isMe
+  const role = !p.guest && p.id !== campaign.narrator_id && menuItem('Rendi narratore', () => makeNarrator(p));
+  const exit = p.id === campaign.me
     ? menuItem('Esci dalla campagna', leaveCampaign, 'danger')
     : campaign.mine && !p.creator && menuItem('Rimuovi dalla campagna', () => removeParticipant(p), 'danger');
-  if (!role && !exit) {
-    role = menuItem('Un Guest non può narrare', () => {});
-    role.disabled = true;
-  }
   return moreMenu(`p-${p.id}`, [role, exit]);
 }
 
@@ -574,10 +571,11 @@ function tableRow() {
     el('div', { className: 'who' },
       el('span', { textContent: 'Device condiviso' }),
       el('span', { className: 'hint', textContent: 'Solo visualizzazione' })),
-    action && moreMenu('table', [action]));
+    (action || !session.table) && moreMenu('table', [action]));
 }
 
 function participantRow(li) {
+  if (!li.querySelector('details')) return li;
   li.className = 'tappable';
   li.onclick = (e) => {
     if (e.target.closest('details')) return;
