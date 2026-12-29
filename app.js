@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=37';
+import { showMap, setSigns } from './map.js?v=38';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -553,9 +553,19 @@ async function leaveCampaign() {
 }
 
 function morePage() {
-  if (session.table || !campaign.mine) return [];
+  if (session.table || !(campaign.mine || isNarrator())) return [];
   return [el('section', { className: 'stack' },
-    button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
+    button('Reset dati campagna', resetCampaign, 'secondary'),
+    campaign.mine && button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
+}
+
+async function resetCampaign() {
+  if (!(await confirmDialog('Resettare i dati della campagna?',
+    'Il gruppo torna al Risveglio e si perde tutto ciò che è stato scoperto o assegnato. Partecipanti e Narratore restano. Non si può annullare.', 'Resetta'))) return;
+  await run(async () => {
+    campaign = await rpc('reset_campaign', { p_code: campaign.code });
+    show();
+  });
 }
 
 // Il device condiviso non è un partecipante: compare in fondo all'elenco.

@@ -186,7 +186,7 @@ function draw() {
     const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
     const content = popupContent(id, p, reachable);
     const m = marker(p.at, `${content ? '<i class="hit"></i>' : ''}<svg viewBox="0 0 32 32" role="img" aria-label="${p.name}">${SHAPES[p.type]}${number}</svg>`,
-      `point ${p.type}${reachable.nodes.has(id) ? ' reachable' : ''}`, { zIndexOffset: 100, interactive: !!content, keyboard: !!content }).addTo(layer);
+      `point ${p.type}${reachable.nodes.has(id) ? ' reachable' : ''}${content && id !== state.group && reachable.nodes.has(id) ? ' target' : ''}`, { zIndexOffset: 100, interactive: !!content, keyboard: !!content }).addTo(layer);
     if (!content) continue;
     places[id] = m.bindPopup(content, popup);
     // Il pop-up non deve finire sotto l'header o la barra.

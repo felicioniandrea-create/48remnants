@@ -90,6 +90,12 @@ html, body { overflow-x: clip; }
 .on-map #error { position: relative; z-index: 4; pointer-events: auto; background: var(--bg); padding: .5rem; }
 .leaflet-marker-icon.point svg { position: absolute; width: calc(30px * var(--k)); height: calc(30px * var(--k)); transform: translate(-50%, -50%); fill: #111; stroke: #fff; stroke-width: 2.5; }
 .leaflet-marker-icon.point.reachable svg { fill: #a81f33; }
+/* Dove si può andare: simbolo più grande, che rimbalza. */
+.leaflet-marker-icon.point.target svg { width: calc(38px * var(--k)); height: calc(38px * var(--k)); animation: bounce 1.2s infinite; }
+@keyframes bounce {
+  0%, 45%, 100% { translate: 0 0; animation-timing-function: ease-out; }
+  22% { translate: 0 calc(-9px * var(--k)); animation-timing-function: ease-in; }
+}
 .leaflet-marker-icon.hub svg { width: calc(42px * var(--k)); height: calc(42px * var(--k)); }
 .leaflet-marker-icon.riva svg { fill: #fff; stroke: #111; stroke-width: 3; }
 .leaflet-marker-icon.riva.reachable svg { fill: #fff; stroke: #a81f33; }
@@ -102,7 +108,7 @@ html, body { overflow-x: clip; }
 .pin svg { display: block; width: 100%; height: 100%; fill: var(--accent); stroke: #171523; stroke-width: 2; animation: hover 1.6s ease-in-out infinite; }
 .pin g { fill: #171523; stroke: none; }
 @keyframes hover { 50% { translate: 0 -5px; } }
-@media (prefers-reduced-motion: reduce) { .pin svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pin svg, .point.target svg { animation: none !important; } }
 .map-controls { display: grid; gap: .375rem; }
 #map .leaflet-bottom .leaflet-control { margin-bottom: calc(var(--bottom, 6rem) + .5rem); }
 #map .map-controls .icon-button { background: var(--surface); font-size: 1.4rem; line-height: 1; }
