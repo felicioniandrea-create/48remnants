@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=52';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=53';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -761,7 +761,9 @@ function travelPage() {
       el('p', { className: 'turn-count', textContent: `${t.turn} di ${turnsLabel(t.turns)}` }),
       el('p', { className: 'phase', textContent: PHASES[((campaign.clock ?? 0) + t.turn - 1) % PHASES.length] }),
       t.weather && card('Meteo', t.weather), // ai giocatori arriva quando l'incontro è stato pescato
-      isNarrator() && t.event && card('Incontro', t.event)),
+      isNarrator() && t.event && el('div', { className: 'card with-reroll' },
+        el('h3', { textContent: 'Incontro' }), el('p', { textContent: t.event }),
+        rerollButton('Cambia incontro', () => run(() => withLoading(() => travelStep('reroll_encounter', { p_turn: t.turn })))))),
     isNarrator() && el('div', { className: 'travel-actions' },
       el('div', { className: 'stack' },
         !t.event && step('Pesca un incontro', 'roll_encounter'),
@@ -820,7 +822,7 @@ const sheetStep = (fn, args, button, kind) => {
 
 // Contatore dei PS: cambia subito sullo schermo e si salva da solo a ogni tocco.
 const psShown = () => Math.max(0, Math.min(sheet.data.ps_total, sheet.data.ps_left + sheet.pending));
-function paintPs(state = sheet.pending ? 'Salvataggio…' : 'Salvato') {
+function paintPs(state = sheet.pending ? 'Salvo…' : 'PS') {
   const box = view.querySelector('.ps-counter');
   if (!box) return;
   const left = psShown();
@@ -838,13 +840,45 @@ function changePs(delta) {
       target.data = await sheetCall('adjust_ps', { p_delta: delta });
     } catch (e) {
       target.pending -= delta;
-      if (sheet === target) paintPs('Non salvato');
+      if (sheet === target) paintPs('Errore');
       throw e;
     }
     target.pending -= delta;
     if (sheet === target) paintPs();
   });
 }
+const PLUS_ICON = icon('<path d="M12 5v14M5 12h14"/>');
+const REFRESH_ICON = icon('<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>');
+
+// Schermata di caricamento durante un nuovo tiro; resta almeno un attimo, per non lampeggiare.
+async function withLoading(action) {
+  const veil = el('div', { id: 'loading' }, el('span', { className: 'icon', textContent: '✦' }), el('span', { className: 'spinner' }));
+  veil.setAttribute('role', 'status');
+  veil.setAttribute('aria-label', 'Caricamento');
+  document.body.append(veil);
+  const shortest = new Promise((resolve) => setTimeout(resolve, 700));
+  try { await Promise.all([action(), shortest]); } finally {
+    veil.classList.add('done');
+    setTimeout(() => veil.remove(), 400);
+  }
+}
+
+function rerollButton(name, onclick) {
+  const b = el('button', { type: 'button', className: 'icon-button small reroll', innerHTML: REFRESH_ICON, onclick });
+  b.setAttribute('aria-label', name);
+  return b;
+}
+
+function reroll(roll) {
+  const { key } = sheet;
+  run(() => withLoading(async () => {
+    const data = await sheetCall('reroll_landmark_table', { p_roll: roll });
+    if (sheet?.key !== key) return;
+    sheet.data = data;
+    show();
+  }));
+}
+
 function psBar(s) {
   const stepButton = (delta, label, name) => {
     const b = el('button', { type: 'button', className: 'icon-button', textContent: label, onclick: () => changePs(delta) });
@@ -853,16 +887,22 @@ function psBar(s) {
     b.disabled = delta < 0 ? psShown() <= 0 : psShown() >= s.ps_total;
     return b;
   };
-  const roll = (label, kind) => button(label, (e) => sheetStep('roll_landmark_table', { p_kind: kind }, e.currentTarget, kind), 'secondary');
-  const state = el('span', { className: 'save-state', textContent: sheet.pending ? 'Salvataggio…' : '' });
+  const roll = (label, kind) => {
+    const b = el('button', { type: 'button', className: 'secondary quick', innerHTML: PLUS_ICON, onclick: () => sheetStep('roll_landmark_table', { p_kind: kind }, b, kind) });
+    b.append(label);
+    return b;
+  };
+  const state = el('span', { className: 'save-state', textContent: 'PS' });
   state.setAttribute('role', 'status');
+  if (sheet.pending) state.textContent = 'Salvo…';
   return el('div', { className: 'travel-actions sheet-actions' },
-    el('div', { className: 'stack' },
+    el('div', { className: 'action-row' },
       el('div', { className: 'ps-counter' },
         stepButton(-1, '−', 'Togli un Punto Sfida'),
-        el('p', {}, el('span', { textContent: 'Punti Sfida' }), el('span', {}, el('strong', { textContent: psShown() }), ` di ${s.ps_total}`), state),
+        el('p', {}, el('span', {}, el('strong', { textContent: psShown() }), `/${s.ps_total}`), state),
         stepButton(1, '+', 'Aggiungi un Punto Sfida')),
-      el('div', { className: 'quick-actions' }, roll('Genera incontro', 'incontri'), roll('Genera ritrovamento', 'ritrovamenti'))));
+      roll('Incontro', 'incontri'),
+      roll('Ritrovamento', 'ritrovamenti')));
 }
 
 // Due schede da sfogliare con il dito.
@@ -919,7 +959,8 @@ function sheetPanels(s) {
   const table = (kind, title, empty) => {
     const rolls = s.rolls.filter((r) => r.kind === kind);
     return panel(kind, title,
-      ...(rolls.length ? rolls.map((r, i) => paragraph(r.body, i ? 'old' : 'latest')) : [paragraph(empty, 'note')]));
+      ...(rolls.length ? rolls.map((r, i) => el('div', { className: 'roll' }, paragraph(r.body, i ? 'old' : 'latest'),
+        rerollButton(kind === 'incontri' ? 'Cambia incontro' : 'Cambia ritrovamento', () => reroll(r.id)))) : [paragraph(empty, 'note')]));
   };
   const lastArea = s.areas.at(-1)?.position;
   const loot = (l) => {
@@ -939,12 +980,12 @@ function sheetPanels(s) {
       a.position === lastArea ? `Area ${a.position} · si apre a PS esauriti` : `Area ${a.position}`, a.body))),
     panel('mosse', 'Mosse', el('h4', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
       el('h4', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
-    table('incontri', 'Incontri e Complicazioni', 'Nessun incontro generato.'),
-    table('ritrovamenti', 'Ritrovamenti', 'Nessun ritrovamento.'),
     panel('bottino', 'Bottino', ...s.loot.map(loot),
       el('h4', { textContent: 'Secondari' }),
       actionButton('Pesca un bottino secondario', (b) => sheetStep('draw_loot', {}, b)),
       ...s.extra.map((l) => item(`${l.type[0].toUpperCase()}${l.type.slice(1)}`, l.body))),
+    table('incontri', 'Incontri e Complicazioni', 'Nessun incontro generato.'),
+    table('ritrovamenti', 'Ritrovamenti', 'Nessun ritrovamento.'),
   ];
 }
 
