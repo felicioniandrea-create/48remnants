@@ -115,7 +115,8 @@ function openLegend() {
   dialog.tabIndex = -1;
   dialog.innerHTML = `<div class="legend-head"><h2 id="legend-title">Legenda</h2><button type="button" class="icon-button small" aria-label="Chiudi">×</button></div>
     ${group('Luoghi', ['hub', 'risveglio', 'rovina', 'santuario', 'caverna'].map((t) => [symbol(t), t[0].toUpperCase() + t.slice(1)]))}
-    ${group('Percorsi', [[line('sentiero'), 'Sentiero'], [line('difficile'), 'Difficile'], [line('senza'), 'Senza percorso'], [symbol('crocevia'), 'Crocevia'], ['<span class="key turn">1</span>', 'Turni di viaggio']])}`;
+    ${group('Percorsi', [[line('sentiero'), 'Sentiero'], [line('difficile'), 'Difficile'], [line('senza'), 'Senza percorso'], [symbol('crocevia'), 'Crocevia'], ['<span class="key turn">1</span>', 'Turni di viaggio']])}
+    ${group('Segni', Object.entries(MARKS).map(([key, { name }]) => [markIcon(key, 'key badge'), name]))}`;
   dialog.querySelector('button').onclick = () => dialog.close();
   dialog.onclick = (e) => { if (e.target === dialog) dialog.close(); }; // tocco fuori dal riquadro
   dialog.onclose = () => dialog.remove();
@@ -125,8 +126,23 @@ function openLegend() {
 
 let map = null;
 let layer = null; // percorsi, punti e gruppo: si ridisegnano quando cambia lo stato
+// Cosa si vede da lontano da ogni punto (GAME_DESIGN.md, sezione 13); in più, sempre ciò che si può raggiungere.
+const SEES = {
+  R: [], HUB: ['L1', 'L4', 'L6'], L1: ['L2', 'L4', 'L5'], L2: ['L1', 'L3'], L3: ['L2', 'L8'],
+  L4: ['L1'], L5: ['L1'], L6: ['L7'], L7: ['L6', 'L8'], L8: ['L3', 'L7'],
+};
+const inSight = (id, reachable) => id !== state.group && !['crocevia', 'riva'].includes(POINTS[id].type)
+  && (reachable.nodes.has(id) || (SEES[state.group]?.includes(id) ?? false));
+// Segni accanto ai luoghi: in vista, visitato, bottino principale trovato.
+const MARKS = {
+  seen: { name: 'In vista', shape: '<path d="M1.5 8C3.3 5 5.5 3.8 8 3.8S12.7 5 14.5 8c-1.8 3-4 4.2-6.5 4.2S3.3 11 1.5 8z"/><circle cx="8" cy="8" r="1.8"/>' },
+  visited: { name: 'Visitato', shape: '<path d="M3 8.5l3.3 3.3L13 4.8"/>' },
+  looted: { name: 'Bottino principale trovato', shape: '<path d="M1.5 8.5l3.3 3.3 6.7-7M8 11l.8.8 6.7-7"/>' },
+};
+const markIcon = (key, className) => `<span class="${className} ${key}"><svg viewBox="0 0 16 16" aria-hidden="true">${MARKS[key].shape}</svg></span>`;
+
 // Stato della campagna: dove si trova il gruppo, i luoghi già toccati (id → nome) e se chi guarda può muoverlo.
-let state = { group: 'HUB', visited: {}, onMove: null };
+let state = { group: 'HUB', visited: {}, looted: [], onMove: null };
 let inset = { top: 0, bottom: 0 };
 const lines = [];
 
@@ -144,7 +160,7 @@ function popupContent(id, p, reachable) {
   const near = !here && reachable.nodes.has(id);
   const crossroads = p.type === 'crocevia';
   const visited = !crossroads && id in state.visited;
-  if (!here && !near && !visited) return null;
+  if (!here && !near && !visited && !inSight(id, reachable)) return null;
 
   const box = L.DomUtil.create('div', `place ${p.type}`);
   // Di un luogo mai toccato si conosce solo la categoria.
@@ -186,7 +202,13 @@ function draw() {
   for (const [id, p] of Object.entries(POINTS)) {
     const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
     const content = popupContent(id, p, reachable);
-    const m = marker(p.at, `${content ? '<i class="hit"></i>' : ''}<svg viewBox="0 0 32 32" role="img" aria-label="${p.name}">${SHAPES[p.type]}${number}</svg>`,
+    const place = !['crocevia', 'riva'].includes(p.type);
+    const marks = [
+      place && inSight(id, reachable) && 'seen',
+      place && id in state.visited && (state.looted.includes(id) ? 'looted' : 'visited'),
+    ].filter(Boolean);
+    const label = [p.name, ...marks.map((key) => MARKS[key].name.toLowerCase())].join(', ');
+    const m = marker(p.at, `${content ? '<i class="hit"></i>' : ''}<svg viewBox="0 0 32 32" role="img" aria-label="${label}">${SHAPES[p.type]}${number}</svg>${marks.map((key) => markIcon(key, 'mark')).join('')}`,
       `point ${p.type}${reachable.nodes.has(id) ? ' reachable' : ''}${state.onMove && content && id !== state.group && reachable.nodes.has(id) ? ' target' : ''}`, { zIndexOffset: 100, interactive: !!content, keyboard: !!content }).addTo(layer);
     if (!content) continue;
     places[id] = m.bindPopup(content, popup);
@@ -274,8 +296,8 @@ export function showMap(container, key, space, next) {
   container.style.setProperty('--bottom', `${space.bottom}px`);
   const moved = next.group !== state.group;
   // Si ridisegna solo se qualcosa è cambiato, per non chiudere un pop-up aperto.
-  const drawn = JSON.stringify([next.group, next.visited, !!next.onMove]);
-  const changed = drawn !== JSON.stringify([state.group, state.visited, !!state.onMove]) || !layer.getLayers().length;
+  const drawn = JSON.stringify([next.group, next.visited, next.looted, !!next.onMove]);
+  const changed = drawn !== JSON.stringify([state.group, state.visited, state.looted, !!state.onMove]) || !layer.getLayers().length;
   state = next;
   const fresh = shownFor !== key || opening;
   shownFor = key;

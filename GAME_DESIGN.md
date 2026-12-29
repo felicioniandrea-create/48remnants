@@ -10,7 +10,7 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 - Gioco di ruolo basato su **esplorazione e scoperta**, in presenza o in video chat, con una web app come strumento principale.
 - Il design passa dalla UX complessiva tra giocatori, narratore, web app e mappa. Risoluzione, avanzamento, dadi e carte sono secondari.
 - Attrito zero per iniziare: lore introduttiva scarna e personaggi pregenerati.
-- Lore e contenuti stanno nella web app, non in un manuale. Si scoprono solo giocando.
+- Lore e contenuti stanno nella web app, non in un manuale. Si scoprono solo giocando. Unica eccezione: il manuale dà un minimo di contesto insieme al tutorial (tratto Risveglio–hub); dall'hub in poi non ci sono altre anticipazioni.
 - Nessuno sa nulla in anticipo, nemmeno il narratore.
 - Ispirazione: la narrazione dei giochi FromSoftware, senza preamboli, con un mondo da svelare.
 - Il setting è pensato in funzione del gioco: è la sua prima regola.
@@ -75,9 +75,8 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 ### Viaggio (deciso)
 Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Si parte dall'hub o da un landmark. All'arrivo compaiono i landmark circostanti in vista.
-- I giocatori impostano la meta sull'app, si risolve il viaggio, si raggiunge il landmark.
 - I punti sono collegati da **percorsi** (strade, sentieri, fiumi, passaggi). Alcuni luoghi non hanno percorsi (più turni e rischi) o richiedono informazioni ottenute in gioco.
-- **Sulla web app** il gruppo si muove di un punto alla volta (landmark o crocevia), e lo muove il narratore. Le regole di spostamento sono in sezione 13.
+- **Sulla web app** la meta la sceglie il narratore, dopo averne discusso al tavolo. Il gruppo si muove di un punto alla volta (landmark o crocevia). Le regole di spostamento sono in sezione 13.
 - Il tempo si misura in **turni di viaggio**: 3 al giorno da circa 8 ore (mattina, pomeriggio, notte). Terreno difficile e mancanza di sentieri aumentano i turni.
 - Meteo a inizio giornata. In ogni turno si sceglie un'azione (viaggiare, esplorare i dintorni, foraggiare, accamparsi) e si ha **un evento**.
 - Gli eventi (incontri, tracce, cambi ambientali, presagi) sono legati alla **regione** o bioma: una riserva per ogni area.
@@ -302,11 +301,14 @@ Coordinate in percentuale dell'immagine intera (larghezza / altezza, origine in 
 ### Partenza, movimento e informazioni (deciso)
 - **Partenza**: creando o resettando una campagna l'app chiede se giocare il Risveglio. Se sì, il gruppo parte dal Risveglio; se no, dall'hub.
 - **Raggiungibile**: un landmark o un crocevia è raggiungibile quando tra lui e il gruppo non c'è nient'altro, né landmark né crocevia. Il cambio di tratto sulla riva non conta come tappa.
+- **In vista**: un landmark è in vista quando dalla posizione del gruppo si scorge (tabella sotto) oppure è raggiungibile. Si leggono categoria e segno da lontano, anche se non ci si può ancora andare. È in questo momento che l'app lo pesca.
+- Vale la posizione attuale: allontanandosi, un luogo mai visitato torna senza informazioni.
+- **Segni sul landmark**: occhio in alto a sinistra = in vista; spunta in alto a destra = visitato; doppia spunta in alto a destra (al posto della singola) = visitato e trovato il bottino principale. Nessun segno = né in vista né visitato.
 - Percorsi e punti raggiungibili sono **rossi**, tutto il resto è nero.
 - Il gruppo si muove solo verso un punto raggiungibile, con "Muovi il gruppo" nel pop-up. Il narratore vede quei punti più grandi e animati; i giocatori leggono che solo il narratore può muovere.
-- **Landmark raggiungibile mai toccato**: si vedono categoria ("Rovina in lontananza…") e segno da lontano, non il nome.
+- **Landmark in vista mai toccato**: si vedono categoria ("Rovina in lontananza…") e segno da lontano, non il nome.
 - **Landmark già toccato** (il gruppo ci è arrivato): resta fissato nella campagna; nome e segno da lontano sono sempre leggibili, anche se non è più raggiungibile.
-- **Landmark non raggiungibile e mai toccato**: nessuna informazione, il tocco non apre nulla.
+- **Landmark né in vista né toccato**: nessuna informazione, il tocco non apre nulla.
 - **Crocevia**: titolo generico "Crocevia", senza segno da lontano. Se non è raggiungibile non si apre nulla.
 - Risveglio e hub risultano sempre già toccati.
 
@@ -357,8 +359,8 @@ Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria amm
 | B · Alte valli | (36.5 / 27.2), (63.1 / 27.2), (61.7 / 43.5), (54.7 / 48.5), (44.9 / 49.4), (37.5 / 47.1) |
 | C · Piana e laghi | (21.0 / 65.3), (33.0 / 63.5), (36.8 / 58.0), (37.5 / 47.1), (44.9 / 49.4), (54.7 / 48.5), (61.7 / 43.5), (63.1 / 27.2), (75.7 / 27.2), (75.7 / 80.7), (21.0 / 80.7) |
 
-### Visibilità (proposta, da confermare)
-**Da riconciliare** con le regole sopra: oggi l'app mostra il segno da lontano solo dei luoghi raggiungibili o già toccati e non applica questa tabella (dall'hub la tabella vede L1, L4 e L6, mentre si può raggiungere direttamente solo L3).
+### Visibilità
+Applicata nell'app; i valori si possono cambiare. Ai luoghi in tabella si aggiungono sempre quelli raggiungibili.
 
 | Da | Si vedono |
 |---|---|
@@ -374,7 +376,7 @@ Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria amm
 | L8 | L3, L7 |
 
 ### Aperto
-- Se la visibilità a distanza resta, oltre alla raggiungibilità, e quando l'app pesca il landmark (sezione 6).
+- Cosa si vede da un crocevia, oltre ai luoghi raggiungibili.
 - Quali crocevia rivelano landmark, e quali.
 - Nessun percorso segreto in questa versione: il tipo resta disponibile per il futuro.
 - Versione finale della mappa (la regione dovrebbe essere un altopiano chiuso) e licenza dell'immagine.

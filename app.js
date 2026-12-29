@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=42';
+import { showMap, setSigns } from './map.js?v=43';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -749,6 +749,7 @@ function show() {
     }, {
       group: campaign.group ?? 'HUB',
       visited: campaign.visited ?? {},
+      looted: campaign.looted ?? [],
       onMove: isNarrator() ? moveGroup : null,
     });
     if (signsFor !== campaign.code) {
