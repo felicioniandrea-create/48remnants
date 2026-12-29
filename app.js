@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=50';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=51';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -787,7 +787,7 @@ const phaseNow = () => (travelling() ? 'travel' : exploring() ? 'explore' : null
 const COMPASS_ICON = icon('<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z"/>');
 let sheet = null; // { key, data }
 let sheetLoading = null;
-const openPanels = new Set(['leggere']);
+let openPanel = null; // una sola sezione dell'accordion aperta alla volta
 
 async function explore(slot) {
   const name = placeName(slot, campaign.visited ?? {});
@@ -800,17 +800,26 @@ const sheetStep = (fn, args, button) => {
   const { key } = sheet;
   run(async () => {
     const data = await rpc(fn, { p_code: campaign.code, ...args });
-    if (sheet?.key === key) {
-      if (data.rolls.length > sheet.data.rolls.length) openPanels.add(data.rolls[0].kind); // mostra il risultato del tiro
-      sheet.data = data;
-    }
+    if (sheet?.key === key) sheet.data = data;
     show();
   }).finally(() => { button.disabled = false; });
 };
 
+// Voce di accordion: aprirne una chiude le altre, senza ridisegnare la pagina.
 function panel(id, title, ...children) {
-  const node = el('details', { className: 'panel', open: openPanels.has(id) }, el('summary', { textContent: title }), el('div', { className: 'panel-body' }, ...children));
-  node.ontoggle = () => (node.open ? openPanels.add(id) : openPanels.delete(id));
+  const header = el('button', { type: 'button', className: 'accordion-header', textContent: title });
+  const node = el('div', { className: openPanel === id ? 'accordion-item open' : 'accordion-item' },
+    el('h3', {}, header),
+    el('div', { className: 'accordion-collapse' }, el('div', {}, el('div', { className: 'accordion-body' }, ...children))));
+  header.setAttribute('aria-expanded', openPanel === id);
+  header.onclick = () => {
+    openPanel = openPanel === id ? null : id;
+    for (const other of node.parentElement.children) {
+      const open = other === node && openPanel === id;
+      other.classList.toggle('open', open);
+      other.querySelector('.accordion-header').setAttribute('aria-expanded', open);
+    }
+  };
   return node;
 }
 
@@ -823,11 +832,9 @@ const actionButton = (label, onclick, { disabled = false, className = 'secondary
 };
 
 function sheetPanels(s) {
-  const spent = s.ps_total - s.ps_left;
-  const done = s.ps_left === 0;
-  const move = (m) => item(null, m.body, spent < m.unlock_at
-    ? paragraph(`Si sblocca dopo ${m.unlock_at} PS spesi`, 'note')
-    : actionButton(`Usa · ${m.cost} PS`, (b) => sheetStep('use_move', { p_move: m.id, p_ps_left: s.ps_left }, b), { disabled: m.cost > s.ps_left }));
+  // Solo un promemoria: i Punti Sfida li conta il Narratore.
+  const move = (m) => item(null, m.body,
+    paragraph([`${m.cost} PS`, m.unlock_at > 0 && `dopo ${m.unlock_at} PS spesi`].filter(Boolean).join(' · '), 'note'));
   const table = (kind, title, extra = []) => {
     const rolls = s.rolls.filter((r) => r.kind === kind);
     return panel(kind, title,
@@ -844,30 +851,30 @@ function sheetPanels(s) {
           b.disabled = true;
           await travelStep('take_loot', { p_loot: l.id });
           if (campaign.explore) { sheet = null; show(); } // bottino non principale: si resta nel luogo
-        }, { disabled: main && !done, className: '' }),
+        }, { className: '' }),
     );
   };
   return [
-    panel('leggere', 'Da leggere', item('Segno da lontano', s.sign), item('All’arrivo', s.description)),
     panel('aree', `Aree (${s.areas.length})`, ...s.areas.map((a) => item(
-      a.position === lastArea ? `Area ${a.position} · ${done ? 'aperta' : 'chiusa finché restano PS'}` : `Area ${a.position}`, a.body))),
-    panel('mosse', 'Mosse', el('h3', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
-      el('h3', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
+      a.position === lastArea ? `Area ${a.position} · si apre a PS esauriti` : `Area ${a.position}`, a.body))),
+    panel('mosse', 'Mosse', el('h4', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
+      el('h4', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
     table('incontri', 'Incontri e Complicazioni'),
     table('ritrovamenti', 'Ritrovamenti'),
     panel('bottino', 'Bottino', ...s.loot.map(loot),
-      el('h3', { textContent: 'Secondari' }),
+      el('h4', { textContent: 'Secondari' }),
       actionButton('Pesca un bottino secondario', (b) => sheetStep('draw_loot', {}, b)),
       ...s.extra.map((l) => item(`${l.type[0].toUpperCase()}${l.type.slice(1)}`, l.body))),
-    panel('tensione', 'Tensione', paragraph(s.tension)),
   ];
 }
+
+const sessions = (n) => `Questo sito potrebbe impegnarvi per ${n === 1 ? '1 sessione' : `${n} sessioni`} di gioco.`;
 
 function explorePage() {
   let stop = null;
   if (isNarrator() || campaign.mine) {
     stop = el('button', { type: 'button', className: 'icon-button corner', textContent: '×', onclick: async () => {
-      if (await confirmDialog('Interrompere l’esplorazione?', 'I Punti Sfida spesi restano spesi.', 'Interrompi')) await travelStep('cancel_explore');
+      if (await confirmDialog('Interrompere l’esplorazione?', 'Potrete riprenderla in seguito.', 'Interrompi')) await travelStep('cancel_explore');
     } });
     stop.setAttribute('aria-label', 'Interrompi l’esplorazione');
   }
@@ -883,10 +890,15 @@ function explorePage() {
     stop,
     el('section', { className: 'stack sheet' },
       el('h2', { textContent: s?.name || name }),
-      s && paragraph([s.category, `profondità ${s.depth}`, s.root && `radice: ${s.root}`].filter(Boolean).join(' · '), 'meta'),
-      ...(s ? sheetPanels(s) : [paragraph('Carico la scheda…', 'meta')])),
-    s && el('div', { className: 'travel-actions' },
-      el('p', { className: 'ps' }, 'Punti Sfida ', el('strong', { textContent: `${s.ps_left} di ${s.ps_total}` }))),
+      ...(s ? [
+        paragraph(s.category, 'meta'),
+        s.depth && paragraph(sessions(s.depth)),
+        paragraph(`Punti Sfida: ${s.ps_total}`),
+        item('Da lontano', s.sign),
+        item('All’arrivo', s.description),
+        item('Tensione', s.tension),
+        el('div', { className: 'accordion' }, ...sheetPanels(s)),
+      ] : [paragraph('Carico la scheda…', 'meta')])),
   ];
 }
 
@@ -894,7 +906,7 @@ function explorePage() {
 function syncSheet() {
   if (!exploring() || !isNarrator()) {
     sheet = null;
-    if (!exploring()) { openPanels.clear(); openPanels.add('leggere'); }
+    if (!exploring()) openPanel = null;
     return;
   }
   const key = `${campaign.code}/${campaign.explore}`;

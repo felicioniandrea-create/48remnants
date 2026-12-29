@@ -50,9 +50,9 @@ const REGIONS = [
     edge: [[21.0, 65.3], [33.0, 63.5], [36.8, 58.0], [37.5, 47.1], [44.9, 49.4], [54.7, 48.5], [61.7, 43.5], [63.1, 27.2], [75.7, 27.2], [75.7, 80.7], [21.0, 80.7]] },
 ];
 
-// "Segno da lontano" (GAME_DESIGN.md, sezione 6) di ogni luogo, per id di POINTS. Arriva dal database.
+// "Da lontano" (GAME_DESIGN.md, sezione 6) di ogni luogo, per id di POINTS. Arriva dal database.
 let signs = {};
-const NO_SIGN = 'Segno da lontano non ancora scritto.';
+const NO_SIGN = 'Testo “Da lontano” non ancora scritto.';
 // Zoom all'apertura, in livelli oltre la mappa intera (1 = il doppio). La vista è centrata sul gruppo.
 const START_ZOOM = 1.4;
 

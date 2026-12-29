@@ -94,7 +94,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Tutti scritti a mano, con molto spazio per il narratore e strumenti di casualità.
 - Divisi per categoria (rovine, dungeon, caverne, santuari, ecc.).
 - Ogni punto della mappa è uno **slot** con le categorie di landmark ammesse, impostate dall'autore. Il landmark non ha un "terreno compatibile".
-- L'app ne pesca uno a caso, tra le categorie ammesse dallo slot, **quando il punto diventa visibile** e mostra solo il segno da lontano. Il contenuto resta nascosto fino all'arrivo, anche al narratore.
+- L'app ne pesca uno a caso, tra le categorie ammesse dallo slot, **quando il punto diventa visibile** e mostra solo il testo "Da lontano". Il contenuto resta nascosto fino all'arrivo, anche al narratore.
 - La profondità (1-3) indica quanto è grande il luogo e quante serate occupa (da 1 a 3). Il peso delle rivelazioni non dipende dalla profondità ma dal rango del bottino.
 
 ### Scheda landmark
@@ -102,7 +102,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 |---|---|
 | Identità | nome, categoria, profondità |
 | Radice | una sola: una cultura o una rivelazione; determina quali bottini si possono trovare |
-| Segno da lontano | una riga, da leggere prima del viaggio |
+| Da lontano | una riga, da leggere prima del viaggio |
 | Descrizione | testo breve da leggere all'arrivo |
 | Aree (3-5) | nel teatro della mente, senza mappe da preparare; l'ultima è legata ai Punti Sfida |
 | Tensione | solo testo: dà al narratore il sapore di cosa può accadere se le cose si mettono male |
@@ -114,9 +114,9 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 
 ### Esplorazione nell'app
 - Sul luogo in cui si trova, se il bottino principale non è stato preso, il narratore tocca il punto e avvia **Esplora**. L'Hub non si esplora.
-- Il narratore vede la scheda del landmark (PS, mosse, tabelle, bottino); i giocatori una schermata bloccata che dice dove stanno esplorando; il device condiviso resta sulla mappa.
-- Narratore e Creatore possono interrompere: i PS spesi restano spesi.
-- Prendere il bottino principale, possibile a PS esauriti, chiude l'esplorazione. I secondari si pescano per radice, senza ripetizioni.
+- Il narratore vede la scheda del landmark (Da lontano, All'arrivo, Tensione, aree, mosse, tabelle, bottino; al posto della profondità quante sessioni potrebbe impegnare; la radice non si vede); i giocatori una schermata bloccata che dice dove stanno esplorando; il device condiviso resta sulla mappa.
+- Narratore e Creatore possono interrompere e riprendere in seguito.
+- Prendere il bottino principale, chiude l'esplorazione. I secondari si pescano per radice, senza ripetizioni.
 - Contenuti attuali: segnaposto. Non ci sono ancora narratore di turno per landmark né turni di esplorazione.
 
 ### Punti Sfida (PS)
@@ -126,8 +126,8 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - **Mosse base**, uguali per tutti i landmark (costi indicativi): 1 PS ostacolo con prova; 2 PS tiro su Incontri e Complicazioni; 3 PS complicazione inattesa.
 - **Mosse speciali**: 3, scritte per ogni landmark. Si sbloccano dopo aver speso circa il 30%, 50% e 70% dei PS. Per ora costano 1 PS anche se hanno molto impatto.
 - Nessun minimo di spesa: il narratore si giostra come preferisce. Più PS significa un luogo più duro e più lungo.
-- I PS rimasti si salvano tra una serata e l'altra e sono **nascosti ai giocatori**.
-- Nell'app il narratore vede le mosse disponibili, ne tocca una e i PS scalano.
+- I PS rimasti si conservano tra una serata e l'altra (per ora li annota il narratore) e sono **nascosti ai giocatori**.
+- Nell'app le mosse sono un elenco di promemoria: i PS li conta il narratore, l'app non li scala né li salva.
 
 ### Aperto
 - **Che cosa succede se il gruppo fugge o ignora il landmark con PS ancora da spendere** (restano lì ad aspettare, o il luogo cresce).
@@ -315,10 +315,10 @@ Coordinate in percentuale dell'immagine intera (larghezza / altezza, origine in 
 - In futuro alcuni landmark potrebbero comparire senza che se ne conosca la strada (non per il test).
 - Percorsi e punti raggiungibili sono **rossi**, tutto il resto è nero.
 - Il gruppo si muove solo verso un punto raggiungibile, con "Muovi il gruppo" nel pop-up. Il narratore vede quei punti più grandi e animati; i giocatori leggono che solo il narratore può muovere.
-- **Landmark scoperto e mai toccato**: si vedono categoria ("Rovina in lontananza…") e segno da lontano, non il nome.
-- **Landmark già toccato** (il gruppo ci è arrivato): resta fissato nella campagna; si leggono nome e segno da lontano.
+- **Landmark scoperto e mai toccato**: si vedono categoria ("Rovina in lontananza…") e "Da lontano", non il nome.
+- **Landmark già toccato** (il gruppo ci è arrivato): resta fissato nella campagna; si leggono nome e "Da lontano".
 - Il pop-up di un landmark scoperto si apre sempre, anche se non è raggiungibile.
-- **Crocevia**: titolo generico "Crocevia", senza segno da lontano. Se non è raggiungibile non si apre nulla.
+- **Crocevia**: titolo generico "Crocevia", senza "Da lontano". Se non è raggiungibile non si apre nulla.
 - Risveglio e hub risultano sempre già toccati.
 
 ### Punti
