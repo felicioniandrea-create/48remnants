@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=36';
+import { showMap, setSigns } from './map.js?v=37';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -674,6 +674,16 @@ function presenceDot(online, hidden = false) {
   return dot;
 }
 
+// Solo il Narratore muove il gruppo; il device condiviso mostra soltanto.
+const isNarrator = () => !session.table && !!campaign.me && campaign.me === campaign.narrator_id;
+async function moveGroup(from, to, title) {
+  if (!(await confirmDialog('Muovere il gruppo?', `Destinazione: ${title.replace('…', '')}.`, 'Muovi'))) return;
+  await run(async () => {
+    campaign = await rpc('move_group', { p_code: campaign.code, p_from: from, p_to: to });
+    show();
+  });
+}
+
 function show() {
   syncPresence();
   clearInterval(timer);
@@ -695,6 +705,10 @@ function show() {
     showMap(mapBox, campaign.code, {
       top: document.querySelector('header').offsetHeight,
       bottom: innerHeight - view.querySelector('.tabbar').getBoundingClientRect().top,
+    }, {
+      group: campaign.group ?? 'HUB',
+      visited: campaign.visited ?? {},
+      onMove: isNarrator() ? moveGroup : null,
     });
     if (signsFor !== campaign.code) {
       signsFor = campaign.code;

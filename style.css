@@ -120,6 +120,8 @@ html, body { overflow-x: clip; }
 .place h3 { font: 600 .9rem/1.3 var(--font-title); }
 #map .place p { grid-column: 1 / -1; margin: .125rem .25rem 0 0; }
 
+#map .place .move { grid-column: 1 / -1; width: 100%; min-height: 2.5rem; margin-top: .625rem; padding: .375rem .75rem; font-size: 1rem; }
+
 /* Legenda: il padding sta nei figli, così un tocco sul <dialog> è solo un tocco fuori */
 dialog.legend { padding: 0; max-height: calc(100% - 2rem); }
 .legend > * { padding-inline: 1.25rem; }
