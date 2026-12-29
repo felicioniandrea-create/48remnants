@@ -112,8 +112,12 @@ html, body { overflow-x: clip; }
 .roll-toast { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .25rem 1rem; max-width: 28rem; margin: 0 auto .75rem; padding: .75rem 1rem; background: var(--bg); border: 1px solid var(--accent); border-radius: .625rem; }
 .roll-toast h3 { margin: 0; font-size: 1rem; color: var(--accent); }
 .roll-toast p { margin: 0; font-weight: 700; }
-.sheet:has(~ .sheet-actions) { padding-bottom: calc(8rem + env(safe-area-inset-bottom)); }
-.travel-actions.sheet-actions { padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); }
+.sheet:has(~ .sheet-actions) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+.travel-actions.sheet-actions { padding: .75rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
+/* Viaggio ed esplorazione scorrono solo in verticale. */
+body.travelling { overflow-x: clip; }
+.travel-actions { overflow-x: clip; }
+.stack.sheet { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .action-rows { display: grid; gap: .625rem; max-width: 28rem; margin: 0 auto; }
 /* Contatore dei PS, per ora tolto (vedi app.js):
 .ps-counter { display: flex; align-items: center; gap: .5rem; }
@@ -124,8 +128,8 @@ html, body { overflow-x: clip; }
 .ps-counter strong { font-size: 1.5rem; }
 .ps-counter button:disabled { opacity: .35; }
 */
-.quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-button.quick { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-height: 2.75rem; padding: .5rem; white-space: nowrap; }
+.quick-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+button.quick { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; flex: 1 1 auto; min-width: 0; min-height: 2.75rem; padding: .5rem; }
 button.quick svg { width: 1.1rem; height: 1.1rem; }
 .roll { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .roll > .entry { flex: 1; }

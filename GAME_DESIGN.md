@@ -96,7 +96,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Ogni punto della mappa è uno **slot** con le categorie di landmark ammesse, impostate dall'autore. Il landmark non ha un "terreno compatibile".
 - L'app ne pesca uno a caso, tra le categorie ammesse dallo slot, **quando il punto diventa visibile** e mostra solo il testo "Da lontano". Il contenuto resta nascosto fino all'arrivo, anche al narratore.
 - La profondità (1-3) indica quanto è grande il luogo e quante serate occupa (da 1 a 3). Il peso delle rivelazioni non dipende dalla profondità ma dal rango del bottino.
-- Ogni landmark ha **un solo bottino**: l'oggetto con la rivelazione di lore più grande del luogo. Tutto il resto passa dai Ritrovamenti.
+- Ogni landmark ha **un solo bottino**: l'oggetto con la rivelazione di lore più grande del luogo. Gli oggetti comuni e altri un po' più rari escono dai Ritrovamenti, e alcuni di loro hanno informazioni di lore.
 
 ### Scheda landmark
 | Campo | Contenuto |
@@ -110,7 +110,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 | Punti Sfida | totale dei PS del landmark |
 | Mosse speciali | 3 mosse proprie del landmark, che si sbloccano a soglie di PS spesi |
 | Incontri e Complicazioni | tabelle "blind": il narratore tira con un tocco |
-| Ritrovamenti | tabella "blind" separata: oggetti comuni e tutto il resto di ciò che si raccoglie |
+| Ritrovamenti | tabella "blind" separata: oggetti comuni e alcuni un po' più rari; alcuni portano informazioni di lore |
 | Bottino | uno solo: dove si trova; fisso o pescato al momento |
 
 ### Esplorazione nell'app
@@ -147,7 +147,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 ### Deciso
 - Il bottino rivela verità sulla lore (non sulla trama) che spingono ad agire e a scegliere la tappa successiva.
 - Frammenti alla FromSoftware. Esempio: «Spada di ferro. Una spada comune di fattura umana diffusasi nel periodo delle "Guerre antiche".»
-- Divisione provvisoria: **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione). Gli oggetti comuni non sono bottino: escono dai Ritrovamenti.
+- Divisione provvisoria: **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione). Gli oggetti comuni non sono bottino: escono dai Ritrovamenti, insieme ad altri un po' più rari; alcuni di questi portano informazioni di lore.
 - Il nome "bottino" è provvisorio.
 
 - Ogni landmark ha un solo bottino: **fisso** nella sua scheda, oppure pescato al momento in base alla radice. Non ci sono bottini secondari.
