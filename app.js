@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=55';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=56';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -821,6 +821,43 @@ const sheetStep = (fn, args, button, kind) => {
   }).finally(() => { button.disabled = false; });
 };
 
+const PLUS_ICON = icon('<path d="M12 5v14M5 12h14"/>');
+const REFRESH_ICON = icon('<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>');
+
+// Schermata di caricamento durante un nuovo tiro; resta almeno un attimo, per non lampeggiare.
+async function withLoading(action) {
+  const veil = el('div', { id: 'loading' }, el('span', { className: 'icon', textContent: '✦' }), el('span', { className: 'spinner' }));
+  veil.setAttribute('role', 'status');
+  veil.setAttribute('aria-label', 'Caricamento');
+  document.body.append(veil);
+  const shortest = new Promise((resolve) => setTimeout(resolve, 700));
+  try { await Promise.all([action(), shortest]); } finally {
+    veil.classList.add('done');
+    setTimeout(() => veil.remove(), 400);
+  }
+}
+
+function rerollButton(name, onclick) {
+  const b = el('button', { type: 'button', className: 'icon-button small reroll', innerHTML: REFRESH_ICON, onclick });
+  b.setAttribute('aria-label', name);
+  return b;
+}
+
+// Ripesca mostrando la schermata di caricamento.
+function redraw(fn, args = {}) {
+  const { key } = sheet;
+  run(() => withLoading(async () => {
+    const data = await sheetCall(fn, args);
+    if (sheet?.key !== key) return;
+    sheet.data = data;
+    show();
+  }));
+}
+
+/* CONTATORE DEI PUNTI SFIDA, tolto per ora (approccio troppo tecnico). Per ripristinarlo: riattivare queste funzioni,
+   rimettere la riga del contatore in actionsBar() e gli stili .ps-counter in style.css. La funzione adjust_ps è ancora
+   nel database (supabase/24_contatore_ps.sql) e la scheda riceve ancora ps_left.
+
 // Contatore dei PS: cambia subito sullo schermo e si salva da solo a ogni tocco.
 const psShown = () => Math.max(0, Math.min(sheet.data.ps_total, sheet.data.ps_left + sheet.pending));
 function paintPs(state = sheet.pending ? 'Salvo…' : '') {
@@ -848,63 +885,35 @@ function changePs(delta) {
     if (sheet === target) paintPs();
   });
 }
-const PLUS_ICON = icon('<path d="M12 5v14M5 12h14"/>');
-const REFRESH_ICON = icon('<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>');
-
-// Schermata di caricamento durante un nuovo tiro; resta almeno un attimo, per non lampeggiare.
-async function withLoading(action) {
-  const veil = el('div', { id: 'loading' }, el('span', { className: 'icon', textContent: '✦' }), el('span', { className: 'spinner' }));
-  veil.setAttribute('role', 'status');
-  veil.setAttribute('aria-label', 'Caricamento');
-  document.body.append(veil);
-  const shortest = new Promise((resolve) => setTimeout(resolve, 700));
-  try { await Promise.all([action(), shortest]); } finally {
-    veil.classList.add('done');
-    setTimeout(() => veil.remove(), 400);
-  }
-}
-
-function rerollButton(name, onclick) {
-  const b = el('button', { type: 'button', className: 'icon-button small reroll', innerHTML: REFRESH_ICON, onclick });
+function stepButton(s, delta, label, name) {
+  const b = el('button', { type: 'button', className: 'icon-button', textContent: label, onclick: () => changePs(delta) });
+  b.dataset.step = delta;
   b.setAttribute('aria-label', name);
+  b.disabled = delta < 0 ? psShown() <= 0 : psShown() >= s.ps_total;
   return b;
 }
-
-function reroll(roll) {
-  const { key } = sheet;
-  run(() => withLoading(async () => {
-    const data = await sheetCall('reroll_landmark_table', { p_roll: roll });
-    if (sheet?.key !== key) return;
-    sheet.data = data;
-    show();
-  }));
+function psCounter(s) {
+  const state = el('span', { className: 'save-state' });
+  state.setAttribute('role', 'status');
+  if (sheet.pending) state.textContent = 'Salvo…';
+  return el('div', { className: 'ps-counter' },
+    el('p', { className: 'ps-label' }, 'Punti Sfida', state),
+    stepButton(s, -1, '−', 'Togli un Punto Sfida'),
+    el('p', { className: 'ps-value' }, el('strong', { textContent: psShown() }), `/${s.ps_total}`),
+    stepButton(s, 1, '+', 'Aggiungi un Punto Sfida'));
 }
+*/
 
-function psBar(s) {
-  const stepButton = (delta, label, name) => {
-    const b = el('button', { type: 'button', className: 'icon-button', textContent: label, onclick: () => changePs(delta) });
-    b.dataset.step = delta;
-    b.setAttribute('aria-label', name);
-    b.disabled = delta < 0 ? psShown() <= 0 : psShown() >= s.ps_total;
-    return b;
-  };
+function actionsBar(s) {
   const roll = (label, kind) => {
     const b = el('button', { type: 'button', className: 'secondary quick', innerHTML: PLUS_ICON, onclick: () => sheetStep('roll_landmark_table', { p_kind: kind }, b, kind) });
     b.append(label);
     return b;
   };
-  const state = el('span', { className: 'save-state' });
-  state.setAttribute('role', 'status');
-  if (sheet.pending) state.textContent = 'Salvo…';
-  const label = el('p', { className: 'ps-label' }, 'Punti Sfida', state);
   return el('div', { className: 'travel-actions sheet-actions' },
     rollToast(s),
     el('div', { className: 'action-rows' },
-      el('div', { className: 'ps-counter' },
-        label,
-        stepButton(-1, '−', 'Togli un Punto Sfida'),
-        el('p', { className: 'ps-value' }, el('strong', { textContent: psShown() }), `/${s.ps_total}`),
-        stepButton(1, '+', 'Aggiungi un Punto Sfida')),
+      el('p', { className: 'actions-label', textContent: 'Azioni del narratore' }),
       el('div', { className: 'quick-actions' }, roll('Incontro', 'incontri'), roll('Ritrovamento', 'ritrovamenti'))));
 }
 
@@ -919,7 +928,9 @@ function sheetTabs(s) {
   const parts = {
     racconto: ['Racconto', el('div', { className: 'story' }, item('All’arrivo', s.description), item('Tensione', s.tension),
       el('h3', { textContent: 'Aree' }), ...areaList(s))],
-    gioco: ['Gioco', el('div', { className: 'accordion' }, ...sheetPanels(s))],
+    gioco: ['Gioco', el('div', { className: 'play' },
+      paragraph('Quello che consulti mentre il gruppo gioca: aree, mosse, bottino, incontri e ritrovamenti.', 'intro'),
+      el('div', { className: 'accordion' }, ...sheetPanels(s)))],
   };
   const bar = el('div', { className: 'sheet-tabs' });
   bar.setAttribute('role', 'tablist');
@@ -953,7 +964,7 @@ function rollToast(s) {
   const box = el('div', { className: 'roll-toast' },
     el('h3', { textContent: r.kind === 'incontri' ? 'Incontro' : 'Ritrovamento' }), close,
     el('p', { textContent: r.body }),
-    rerollButton(r.kind === 'incontri' ? 'Cambia incontro' : 'Cambia ritrovamento', () => reroll(r.id)));
+    rerollButton(r.kind === 'incontri' ? 'Cambia incontro' : 'Cambia ritrovamento', () => redraw('reroll_landmark_table', { p_roll: r.id })));
   box.setAttribute('role', 'status');
   return box;
 }
@@ -991,29 +1002,36 @@ function sheetPanels(s) {
     const rolls = s.rolls.filter((r) => r.kind === kind);
     return panel(kind, title,
       ...(rolls.length ? rolls.map((r, i) => el('div', { className: 'roll' }, paragraph(r.body, i ? 'old' : 'latest'),
-        rerollButton(kind === 'incontri' ? 'Cambia incontro' : 'Cambia ritrovamento', () => reroll(r.id)))) : [paragraph(empty, 'note')]));
+        rerollButton(kind === 'incontri' ? 'Cambia incontro' : 'Cambia ritrovamento', () => redraw('reroll_landmark_table', { p_roll: r.id })))) : [paragraph(empty, 'note')]));
   };
   const lastArea = s.areas.at(-1)?.position;
-  const loot = (l) => {
-    const main = l.area === null || l.area === lastArea;
-    return item(`${l.type[0].toUpperCase()}${l.type.slice(1)}${l.area ? ` · area ${l.area}` : ''}`, l.body,
-      l.found ? paragraph('Trovato', 'note')
-        : actionButton('Il gruppo lo prende', async (b) => {
-          if (!(await confirmDialog('Prendere il bottino?', main ? 'L’esplorazione si conclude.' : 'Viene segnato come trovato.', 'Prendi'))) return;
-          b.disabled = true;
-          await travelStep('take_loot', { p_loot: l.id });
-          if (campaign.explore) { sheet = null; show(); } // bottino non principale: si resta nel luogo
-        }, { className: '' }),
-    );
+  const capital = (word) => `${word[0].toUpperCase()}${word.slice(1)}`;
+  const isMain = (l) => l.area === null || l.area === lastArea;
+  const takeButton = (l, main) => (l.found ? paragraph('Trovato', 'note')
+    : actionButton('Il gruppo lo prende', async (b) => {
+      if (!(await confirmDialog('Prendere il bottino?', main ? 'L’esplorazione si conclude.' : 'Viene segnato come trovato.', 'Prendi'))) return;
+      b.disabled = true;
+      await travelStep('take_loot', { p_loot: l.id });
+      if (campaign.explore) { sheet = null; show(); } // bottino non principale: si resta nel luogo
+    }, { className: '' }));
+  const loot = (l) => item(`${capital(l.type)}${l.area ? ` · area ${l.area}` : ''}`, l.body, takeButton(l, isMain(l)));
+  // Senza un bottino fisso nella scheda, il principale si pesca al momento e resta salvato nella campagna.
+  const drawnLoot = () => {
+    if (!s.drawn) {
+      return [paragraph('Questo luogo non ha un bottino fisso: si pesca al momento.', 'note'),
+        actionButton('Pesca il bottino', () => redraw('draw_main_loot'), { className: '' })];
+    }
+    const entry = item(`${capital(s.drawn.type)} · area ${lastArea}`, s.drawn.body, takeButton(s.drawn, true));
+    return [s.drawn.found ? entry : el('div', { className: 'roll' }, entry, rerollButton('Cambia bottino', () => redraw('draw_main_loot')))];
   };
   return [
     panel('aree', `Aree (${s.areas.length})`, ...areaList(s)),
     panel('mosse', 'Mosse', el('h4', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
       el('h4', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
-    panel('bottino', 'Bottino', ...s.loot.map(loot),
+    panel('bottino', 'Bottino', ...s.loot.map(loot), ...(s.loot.some(isMain) ? [] : drawnLoot()),
       el('h4', { textContent: 'Secondari' }),
       actionButton('Pesca un bottino secondario', (b) => sheetStep('draw_loot', {}, b)),
-      ...s.extra.map((l) => item(`${l.type[0].toUpperCase()}${l.type.slice(1)}`, l.body))),
+      ...s.extra.map((l) => item(capital(l.type), l.body))),
     table('incontri', 'Incontri e Complicazioni', 'Nessun incontro generato.'),
     table('ritrovamenti', 'Ritrovamenti', 'Nessun ritrovamento.'),
   ];
@@ -1044,9 +1062,10 @@ function explorePage() {
       ...(s ? [
         paragraph(s.category, 'meta'),
         s.depth && paragraph(sessions(s.depth), 'sessions'),
+        paragraph(`Punti Sfida: ${s.ps_total}`, 'ps-total'),
         ...sheetTabs(s),
       ] : [paragraph('Carico la scheda…', 'meta')])),
-    s && psBar(s),
+    s && actionsBar(s),
   ];
 }
 
@@ -1062,7 +1081,7 @@ function syncSheet() {
   sheet = null;
   sheetLoading = key;
   rpc('get_landmark_sheet', { p_code: campaign.code })
-    .then((data) => { sheet = { key, data, pending: 0 }; show(); })
+    .then((data) => { sheet = { key, data }; show(); }) // con il contatore: { key, data, pending: 0 }
     .catch((e) => showError(e.message))
     .finally(() => { sheetLoading = null; });
 }

@@ -117,6 +117,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Il narratore vede la scheda del landmark (divisa in Racconto: All'arrivo, Tensione, aree; e Gioco: aree, mosse, bottino, incontri, ritrovamenti; al posto della profondità quante sessioni potrebbe impegnare; la radice non si vede); i giocatori una schermata bloccata che dice dove stanno esplorando; il device condiviso resta sulla mappa.
 - Narratore e Creatore possono interrompere e riprendere in seguito.
 - Il narratore genera incontri e ritrovamenti dal pannello in basso e può ripescare ciascun risultato (vale anche per gli incontri di viaggio). A ogni avvio dell'esplorazione le due liste sono vuote.
+- Se il landmark non ha un bottino fisso, il narratore pesca al momento il principale (reliquia o chiave con la sua radice); può ripescarlo finché il gruppo non lo prende. L'estrazione è salvata nella campagna e non si ripete altrove. I secondari sono oggetti comuni.
 - Prendere il bottino principale chiude l'esplorazione. I secondari si pescano per radice, senza ripetizioni.
 - Contenuti attuali: segnaposto. Non ci sono ancora narratore di turno per landmark né turni di esplorazione.
 
@@ -127,8 +128,8 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - **Mosse base**, uguali per tutti i landmark (costi indicativi): 1 PS ostacolo con prova; 2 PS tiro su Incontri e Complicazioni; 3 PS complicazione inattesa.
 - **Mosse speciali**: 3, scritte per ogni landmark. Si sbloccano dopo aver speso circa il 30%, 50% e 70% dei PS. Per ora costano 1 PS anche se hanno molto impatto.
 - Nessun minimo di spesa: il narratore si giostra come preferisce. Più PS significa un luogo più duro e più lungo.
-- I PS rimasti si conservano tra una serata e l'altra (l'app li salva) e sono **nascosti ai giocatori**.
-- Nell'app le mosse sono un elenco di promemoria; il narratore aggiorna i PS con + e −, e l'app li salva a ogni tocco.
+- I PS rimasti si conservano tra una serata e l'altra (per ora li annota il narratore) e sono **nascosti ai giocatori**.
+- Nell'app le mosse sono un elenco di promemoria e la scheda mostra il totale dei PS; il conto lo tiene il narratore.
 
 ### Aperto
 - **Che cosa succede se il gruppo fugge o ignora il landmark con PS ancora da spendere** (restano lì ad aspettare, o il luogo cresce).

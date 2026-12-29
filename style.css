@@ -102,7 +102,11 @@ html, body { overflow-x: clip; }
 .sheet-tabs button { padding: .75rem; background: transparent; color: var(--text); border: 0; border-bottom: 3px solid transparent; border-radius: 0; font-weight: 700; }
 .sheet-tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 .story { display: grid; gap: 1.25rem; line-height: 1.6; }
-.story[hidden], .accordion[hidden] { display: none; }
+.story[hidden], .play[hidden] { display: none; }
+.play { display: grid; gap: .875rem; }
+.sheet .play .intro { margin: 0; opacity: .75; font-size: .95rem; }
+.sheet .ps-total { text-align: center; font-weight: 700; }
+.actions-label { margin: 0; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; text-align: center; opacity: .7; }
 .story h3 { margin: 0; font-size: .9rem; text-transform: uppercase; letter-spacing: .05em; opacity: .7; border-top: 1px solid #46405f; padding-top: 1.25rem; }
 .sheet .story p { margin: 0; white-space: pre-line; }
 .roll-toast { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .25rem 1rem; max-width: 28rem; margin: 0 auto .75rem; padding: .75rem 1rem; background: var(--bg); border: 1px solid var(--accent); border-radius: .625rem; }
@@ -111,6 +115,7 @@ html, body { overflow-x: clip; }
 .sheet:has(~ .sheet-actions) { padding-bottom: calc(8rem + env(safe-area-inset-bottom)); }
 .travel-actions.sheet-actions { padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); }
 .action-rows { display: grid; gap: .625rem; max-width: 28rem; margin: 0 auto; }
+/* Contatore dei PS, per ora tolto (vedi app.js):
 .ps-counter { display: flex; align-items: center; gap: .5rem; }
 .ps-counter p { margin: 0; }
 .ps-counter .ps-label { margin-right: auto; font-weight: 700; }
@@ -118,10 +123,12 @@ html, body { overflow-x: clip; }
 .ps-counter .ps-value { min-width: 3.5rem; text-align: center; }
 .ps-counter strong { font-size: 1.5rem; }
 .ps-counter button:disabled { opacity: .35; }
+*/
 .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 button.quick { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-height: 2.75rem; padding: .5rem; white-space: nowrap; }
 button.quick svg { width: 1.1rem; height: 1.1rem; }
 .roll { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.roll > .entry { flex: 1; }
 .reroll svg { width: 1.1rem; height: 1.1rem; margin: auto; }
 .travel .card.with-reroll { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1rem; }
 .with-reroll h3, .with-reroll p { grid-column: 1; }
