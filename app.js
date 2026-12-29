@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=48';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=49';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -769,8 +769,28 @@ function travelPage() {
   ];
 }
 
+// Dissolvenza lenta all'inizio e alla fine di un viaggio: la schermata cambia mentre il velo è pieno.
+let curtain = null; // 'closing' finché il velo non copre tutto, poi 'open'
+function drawCurtain(text) {
+  document.querySelectorAll('dialog').forEach((d) => d.close());
+  const veil = el('div', { id: 'curtain' }, el('span', { className: 'boots', innerHTML: BOOTS_ICON }), el('p', { textContent: text }));
+  veil.setAttribute('role', 'status');
+  document.body.append(veil);
+  curtain = 'closing';
+  setTimeout(() => { curtain = 'open'; show(); }, 900);
+  setTimeout(() => { veil.remove(); curtain = null; }, 2800);
+}
+
 let wasTravelling = false;
+let destination = null;
 function show() {
+  if (curtain === 'closing') return;
+  // Non al primo caricamento, che ha già la sua schermata, né uscendo dalla campagna.
+  if (!curtain && campaign && travelling() !== wasTravelling && !document.getElementById('splash')) {
+    drawCurtain(travelling() ? 'Il gruppo si mette in cammino…'
+      : campaign.group === destination ? 'Siete arrivati.' : 'Il viaggio si interrompe.');
+    return;
+  }
   syncPresence();
   clearInterval(timer);
   let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, campaigns: campaignsPage }[page];
@@ -778,6 +798,7 @@ function show() {
   if (onRoad && !wasTravelling) { document.querySelectorAll('dialog').forEach((d) => d.close()); showError(''); scrollTo(0, 0); }
   if (!onRoad && wasTravelling && campaign) { session.tab = 'map'; page = 'home'; save(); } // arrivo o viaggio interrotto
   wasTravelling = onRoad;
+  if (onRoad) destination = campaign.travel.to;
   const inCampaign = !onRoad && Boolean(campaign) && page !== 'profile';
   document.body.classList.toggle('travelling', onRoad);
   document.body.classList.toggle('in-campaign', inCampaign);

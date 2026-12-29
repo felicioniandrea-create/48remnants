@@ -169,6 +169,10 @@ svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna, svg.crocevia { f
 .key.badge { width: 1.5rem; height: 1.5rem; margin-inline: .625rem; }
 
 /* Schermata di caricamento */
+#curtain { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 1.25rem; padding: 1.5rem; text-align: center; background: var(--bg); animation: curtain 2.8s ease-in-out forwards; }
+#curtain .boots svg { width: 4rem; height: 4rem; color: var(--accent); }
+#curtain p { margin: 0; font-size: 1.25rem; }
+@keyframes curtain { 0%, 100% { opacity: 0; } 32%, 70% { opacity: 1; } }
 #splash { position: fixed; inset: 0; z-index: 20; background: var(--bg); transition: opacity .35s ease; animation: splash-gone 0s 12s forwards; } /* sparisce anche se lo script non parte */
 #splash.done { opacity: 0; pointer-events: none; }
 #splash .icon { position: absolute; top: calc(env(safe-area-inset-top) + 2rem); left: 0; right: 0; text-align: center; font-size: 2.75rem; line-height: 1; color: var(--accent); }
