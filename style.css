@@ -78,7 +78,10 @@ button.add-guest { display: flex; align-items: center; gap: .5rem; padding-inlin
 .add-guest span { text-decoration: underline; }
 button.secondary.danger { color: var(--error); border-color: var(--error); }
 button.back svg { display: block; margin: auto; }
-html, body { overflow-x: clip; }
+/* Nessuna schermata scorre di lato. Su iOS il solo overflow non basta: lo si vieta anche al tocco.
+   La mappa non ne risente, perché gestisce da sé i gesti. */
+html { overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y pinch-zoom; }
+body { overflow-x: clip; }
 .dot { flex: none; width: .8rem; height: .8rem; border: 2px solid #c8912e; border-radius: 50%; }
 .dot.online { background: #5fbf6a; border-color: #5fbf6a; }
 .dot.none { visibility: hidden; }
@@ -115,8 +118,6 @@ html, body { overflow-x: clip; }
 .sheet:has(~ .sheet-actions) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
 .travel-actions.sheet-actions { padding: .75rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
 /* Viaggio ed esplorazione scorrono solo in verticale. */
-/* Su iOS il solo overflow non basta a fermare il trascinamento laterale: lo si vieta al tocco. */
-body.travelling { overflow-x: clip; overscroll-behavior-x: none; touch-action: pan-y pinch-zoom; }
 .travel-actions { overflow-x: clip; }
 .stack.sheet { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .action-rows { display: grid; gap: .625rem; max-width: 28rem; margin: 0 auto; }
