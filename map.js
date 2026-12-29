@@ -126,23 +126,55 @@ function openLegend() {
 
 let map = null;
 let layer = null; // percorsi, punti e gruppo: si ridisegnano quando cambia lo stato
-// Cosa si vede da lontano da ogni punto (GAME_DESIGN.md, sezione 13); in più, sempre ciò che si può raggiungere.
+// Cosa si scorge da lontano da ogni punto (GAME_DESIGN.md, sezione 13); in più si scopre ciò che si può raggiungere.
 const SEES = {
   R: [], HUB: ['L1', 'L4', 'L6'], L1: ['L2', 'L4', 'L5'], L2: ['L1', 'L3'], L3: ['L2', 'L8'],
   L4: ['L1'], L5: ['L1'], L6: ['L7'], L7: ['L6', 'L8'], L8: ['L3', 'L7'],
 };
-const inSight = (id, reachable) => id !== state.group && !['crocevia', 'riva'].includes(POINTS[id].type)
-  && (reachable.nodes.has(id) || (SEES[state.group]?.includes(id) ?? false));
-// Segni accanto ai luoghi: in vista, visitato, bottino principale trovato.
+// Segni accanto ai landmark: visto ma mai visitato, bottino principale trovato.
 const MARKS = {
-  seen: { name: 'In vista', shape: '<path d="M1.5 8C3.3 5 5.5 3.8 8 3.8S12.7 5 14.5 8c-1.8 3-4 4.2-6.5 4.2S3.3 11 1.5 8z"/><circle cx="8" cy="8" r="1.8"/>' },
-  visited: { name: 'Visitato', shape: '<path d="M3 8.5l3.3 3.3L13 4.8"/>' },
+  seen: { name: 'Da esplorare', shape: '<path d="M1.5 8C3.3 5 5.5 3.8 8 3.8S12.7 5 14.5 8c-1.8 3-4 4.2-6.5 4.2S3.3 11 1.5 8z"/><circle cx="8" cy="8" r="1.8"/>' },
   looted: { name: 'Bottino principale trovato', shape: '<path d="M1.5 8.5l3.3 3.3 6.7-7M8 11l.8.8 6.7-7"/>' },
 };
 const markIcon = (key, className) => `<span class="${className} ${key}"><svg viewBox="0 0 16 16" aria-hidden="true">${MARKS[key].shape}</svg></span>`;
 
+// Il tratto di strada più breve fra due punti, come elenco di indici di PATHS.
+function route(start, end) {
+  const queue = [[start, []]];
+  const seen = new Set([start]);
+  for (const [node, taken] of queue) {
+    if (node === end) return taken;
+    PATHS.forEach(([a, b], i) => {
+      const other = a === node ? b : b === node ? a : null;
+      if (!other || seen.has(other)) return;
+      seen.add(other);
+      queue.push([other, [...taken, i]]);
+    });
+  }
+  return [];
+}
+
+// Ciò che il gruppo ha scoperto finora: da ogni punto in cui è stato, quello che si raggiunge o si scorge,
+// con la strada che ci porta. Una volta scoperto resta.
+function discovered() {
+  const points = new Set();
+  const paths = new Set();
+  for (const from of [...state.trail, state.group]) {
+    const near = reachableFrom(from);
+    near.nodes.forEach((id) => points.add(id));
+    near.paths.forEach((i) => paths.add(i));
+    for (const to of SEES[from] ?? []) {
+      for (const i of route(from, to)) {
+        paths.add(i);
+        points.add(PATHS[i][0]).add(PATHS[i][1]);
+      }
+    }
+  }
+  return { points, paths };
+}
+
 // Stato della campagna: dove si trova il gruppo, i luoghi già toccati (id → nome) e se chi guarda può muoverlo.
-let state = { group: 'HUB', visited: {}, looted: [], onMove: null };
+let state = { group: 'HUB', trail: [], visited: {}, looted: [], onMove: null };
 let inset = { top: 0, bottom: 0 };
 const lines = [];
 
@@ -160,7 +192,8 @@ function popupContent(id, p, reachable) {
   const near = !here && reachable.nodes.has(id);
   const crossroads = p.type === 'crocevia';
   const visited = !crossroads && id in state.visited;
-  if (!here && !near && !visited && !inSight(id, reachable)) return null;
+  // Di ciò che si è scoperto, i landmark si aprono sempre; i crocevia solo se ci si può andare.
+  if (crossroads && !here && !near) return null;
 
   const box = L.DomUtil.create('div', `place ${p.type}`);
   // Di un luogo mai toccato si conosce solo la categoria.
@@ -183,15 +216,18 @@ function draw() {
   layer.clearLayers();
   lines.length = 0;
   const reachable = reachableFrom(state.group);
+  const known = discovered();
   const options = { interactive: false, lineCap: 'round', lineJoin: 'round' };
-  const routes = PATHS.map(([from, to, type, turns, via]) => ({ type, turns, points: [POINTS[from].at, ...via, POINTS[to].at] }));
+  // Si disegnano solo i tratti scoperti.
+  const routes = PATHS.map(([from, to, type, turns, via], id) => ({ id, type, turns, points: [POINTS[from].at, ...via, POINTS[to].at] }))
+    .filter((r) => known.paths.has(r.id));
   // Prima tutti i bordi bianchi, poi le linee: agli incroci i percorsi non si interrompono.
   const casings = routes.map((r) => L.polyline(r.points.map(latLng), { ...options, color: '#fff' }).addTo(layer));
   // Le linee rosse per ultime, così dove si incrociano restano sopra quelle nere.
-  const order = routes.map((r, i) => i).sort((a, b) => reachable.paths.has(a) - reachable.paths.has(b));
+  const order = routes.map((r, i) => i).sort((a, b) => reachable.paths.has(routes[a].id) - reachable.paths.has(routes[b].id));
   for (const i of order) {
     const r = routes[i];
-    const near = reachable.paths.has(i);
+    const near = reachable.paths.has(r.id);
     const line = L.polyline(r.points.map(latLng), { ...options, color: near ? RED : BLACK, className: `path ${r.type}${near ? ' reachable' : ''}` }).addTo(layer);
     lines.push({ line, casing: casings[i], type: r.type });
     marker(middle(r.points), `<span>${r.turns}</span>`, 'turns', { title: `${r.turns} turni` }).addTo(layer);
@@ -200,12 +236,13 @@ function draw() {
   const popup = { closeButton: false, maxWidth: 290, minWidth: 250 };
   const places = {};
   for (const [id, p] of Object.entries(POINTS)) {
+    if (!known.points.has(id)) continue;
     const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
     const content = popupContent(id, p, reachable);
     const place = !['crocevia', 'riva'].includes(p.type);
     const marks = [
-      place && inSight(id, reachable) && 'seen',
-      place && id in state.visited && (state.looted.includes(id) ? 'looted' : 'visited'),
+      place && id !== state.group && !(id in state.visited) && 'seen',
+      place && state.looted.includes(id) && 'looted',
     ].filter(Boolean);
     const label = [p.name, ...marks.map((key) => MARKS[key].name.toLowerCase())].join(', ');
     const m = marker(p.at, `${content ? '<i class="hit"></i>' : ''}<svg viewBox="0 0 32 32" role="img" aria-label="${label}">${SHAPES[p.type]}${number}</svg>${marks.map((key) => markIcon(key, 'mark')).join('')}`,
@@ -296,8 +333,8 @@ export function showMap(container, key, space, next) {
   container.style.setProperty('--bottom', `${space.bottom}px`);
   const moved = next.group !== state.group;
   // Si ridisegna solo se qualcosa è cambiato, per non chiudere un pop-up aperto.
-  const drawn = JSON.stringify([next.group, next.visited, next.looted, !!next.onMove]);
-  const changed = drawn !== JSON.stringify([state.group, state.visited, state.looted, !!state.onMove]) || !layer.getLayers().length;
+  const drawn = JSON.stringify([next.group, next.trail, next.visited, next.looted, !!next.onMove]);
+  const changed = drawn !== JSON.stringify([state.group, state.trail, state.visited, state.looted, !!state.onMove]) || !layer.getLayers().length;
   state = next;
   const fresh = shownFor !== key || opening;
   shownFor = key;

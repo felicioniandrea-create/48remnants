@@ -249,7 +249,7 @@ La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, persona
 - **Campagna**: nome, codice di accesso.
   - **Partecipanti** (3-6): nickname, oppure nome per i Guest. Il Creatore della campagna è l'unico che può eliminarla e rimuovere giocatori.
     - **Personaggio attivo**: uno per partecipante. I precedenti restano in archivio (morti).
-  - **Posizione del gruppo** e **luoghi già toccati**.
+  - **Posizione del gruppo**, **luoghi già toccati** e **parti di mappa scoperte**.
   - **Tutorial**: se si è scelto di giocare il Risveglio.
   - **Narratore di turno**: uno dei partecipanti, sempre presente (all'inizio il Creatore), modificabile in qualsiasi momento.
   - **Sessioni**: data, presenti.
@@ -269,7 +269,7 @@ La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, persona
 
 ### Sezioni della campagna
 - **Partecipanti**: codice, elenco, narratore di turno, chi è online in quel momento.
-- **Mappa**: vista di prova della sezione 13, con tutti i punti disegnati. Movimento e informazioni sui luoghi seguono le regole della sezione 13.
+- **Mappa**: vista di prova della sezione 13, che si scopre esplorando. Movimento e informazioni sui luoghi seguono le regole della sezione 13.
 - **Scoperte**: ancora vuota.
 - **Altro**: reset dei dati (Narratore e Creatore) ed eliminazione della campagna (Creatore).
 
@@ -295,20 +295,21 @@ Coordinate in percentuale dell'immagine intera (larghezza / altezza, origine in 
 - Tre tipi di tratto: **sentiero** (linea continua), **difficile** (tratteggiata), **senza percorso** (puntinata: la traversata più dura e pericolosa, senza sentieri conosciuti).
 - Nella tabella eventi di ogni regione, una colonna **fuori sentiero**, più dura, per i tratti senza percorso.
 - La visibilità è decisa dall'autore punto per punto e applicata dall'app. Anche alcuni crocevia possono rivelare landmark.
-- Vedere un landmark e conoscere la strada per arrivarci sono cose distinte.
+- Vedere un landmark e conoscere la strada per arrivarci sono cose distinte; per ora, nel test, compaiono insieme.
 - Il **risveglio** è un landmark speciale e fisso, dove i personaggi compaiono; un solo tratto da 1 turno lo collega all'hub. Con quel breve viaggio farà da tutorial (da progettare). È l'unico tratto descritto nel manuale: introduce le meccaniche principali, compreso l'arrivo all'hub. Il tutorial è facoltativo: creando o resettando una campagna si sceglie se giocare il Risveglio o partire dall'hub.
 
 ### Partenza, movimento e informazioni (deciso)
 - **Partenza**: creando o resettando una campagna l'app chiede se giocare il Risveglio. Se sì, il gruppo parte dal Risveglio; se no, dall'hub.
 - **Raggiungibile**: un landmark o un crocevia è raggiungibile quando tra lui e il gruppo non c'è nient'altro, né landmark né crocevia. Il cambio di tratto sulla riva non conta come tappa.
-- **In vista**: un landmark è in vista quando dalla posizione del gruppo si scorge (tabella sotto) oppure è raggiungibile. Si leggono categoria e segno da lontano, anche se non ci si può ancora andare. È in questo momento che l'app lo pesca.
-- Vale la posizione attuale: allontanandosi, un luogo mai visitato torna senza informazioni.
-- **Segni sul landmark**: occhio in alto a sinistra = in vista; spunta in alto a destra = visitato; doppia spunta in alto a destra (al posto della singola) = visitato e trovato il bottino principale. Nessun segno = né in vista né visitato.
+- **La mappa si scopre esplorando.** All'inizio si vedono solo il terreno e le regioni. Un landmark compare quando si scorge dalla posizione del gruppo (tabella sotto) o è raggiungibile, **insieme a tutta la strada** che porta lì, crocevia compresi. È in questo momento che l'app lo pesca.
+- Ciò che è comparso **resta per sempre**, salvato nella campagna. Il reset lo cancella. Ciò che non è mai comparso è nascosto del tutto.
+- **Segni sul landmark**: occhio in alto a sinistra = visto ma mai visitato (sparisce quando il gruppo ci arriva); doppia spunta in alto a destra = trovato il bottino principale. Nessun segno = visitato.
+- In futuro alcuni landmark potrebbero comparire senza che se ne conosca la strada (non per il test).
 - Percorsi e punti raggiungibili sono **rossi**, tutto il resto è nero.
 - Il gruppo si muove solo verso un punto raggiungibile, con "Muovi il gruppo" nel pop-up. Il narratore vede quei punti più grandi e animati; i giocatori leggono che solo il narratore può muovere.
-- **Landmark in vista mai toccato**: si vedono categoria ("Rovina in lontananza…") e segno da lontano, non il nome.
-- **Landmark già toccato** (il gruppo ci è arrivato): resta fissato nella campagna; nome e segno da lontano sono sempre leggibili, anche se non è più raggiungibile.
-- **Landmark né in vista né toccato**: nessuna informazione, il tocco non apre nulla.
+- **Landmark scoperto e mai toccato**: si vedono categoria ("Rovina in lontananza…") e segno da lontano, non il nome.
+- **Landmark già toccato** (il gruppo ci è arrivato): resta fissato nella campagna; si leggono nome e segno da lontano.
+- Il pop-up di un landmark scoperto si apre sempre, anche se non è raggiungibile.
 - **Crocevia**: titolo generico "Crocevia", senza segno da lontano. Se non è raggiungibile non si apre nulla.
 - Risveglio e hub risultano sempre già toccati.
 
@@ -360,7 +361,7 @@ Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria amm
 | C · Piana e laghi | (21.0 / 65.3), (33.0 / 63.5), (36.8 / 58.0), (37.5 / 47.1), (44.9 / 49.4), (54.7 / 48.5), (61.7 / 43.5), (63.1 / 27.2), (75.7 / 27.2), (75.7 / 80.7), (21.0 / 80.7) |
 
 ### Visibilità
-Applicata nell'app; i valori si possono cambiare. Ai luoghi in tabella si aggiungono sempre quelli raggiungibili.
+Cosa si scorge da ogni punto. Applicata nell'app; i valori si possono cambiare. Ai luoghi in tabella si aggiungono sempre quelli raggiungibili.
 
 | Da | Si vedono |
 |---|---|
