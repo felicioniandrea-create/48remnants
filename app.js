@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=54';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=55';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -815,8 +815,9 @@ const sheetStep = (fn, args, button, kind) => {
     if (sheet?.key !== key) return;
     sheet.data = data;
     if (kind) openPanel = kind;
+    if (kind && sheetTab === 'racconto') toast = data.rolls[0]?.id ?? null;
     show();
-    if (kind) setTimeout(() => view.querySelector('.accordion-item.open')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+    if (kind && sheetTab === 'gioco') setTimeout(() => view.querySelector('.accordion-item.open')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
   }).finally(() => { button.disabled = false; });
 };
 
@@ -897,6 +898,7 @@ function psBar(s) {
   if (sheet.pending) state.textContent = 'Salvo…';
   const label = el('p', { className: 'ps-label' }, 'Punti Sfida', state);
   return el('div', { className: 'travel-actions sheet-actions' },
+    rollToast(s),
     el('div', { className: 'action-rows' },
       el('div', { className: 'ps-counter' },
         label,
@@ -906,27 +908,55 @@ function psBar(s) {
       el('div', { className: 'quick-actions' }, roll('Incontro', 'incontri'), roll('Ritrovamento', 'ritrovamenti'))));
 }
 
-// Due schede da sfogliare con il dito.
-let slide = 0;
-function carousel(...slides) {
-  const track = el('div', { className: 'carousel-track' }, ...slides);
-  const dots = slides.map((_, i) => {
-    const dot = el('button', { type: 'button', className: 'dot', onclick: () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }) });
-    dot.setAttribute('aria-label', `Scheda ${i + 1} di ${slides.length}`);
-    return dot;
-  });
-  const mark = () => dots.forEach((d, i) => d.setAttribute('aria-current', i === slide));
-  track.onscroll = () => {
-    if (!track.clientWidth) return;
-    slide = Math.round(track.scrollLeft / track.clientWidth);
-    mark();
+// La scheda ha due parti: ciò che si racconta, in ordine, e ciò che si consulta giocando.
+let sheetTab = 'racconto';
+let toast = null; // tiro fatto mentre si legge: si mostra sopra il pannello, senza cambiare pagina
+
+const areaLabel = (s, a) => (a.position === s.areas.at(-1)?.position ? `Area ${a.position} · si apre a PS esauriti` : `Area ${a.position}`);
+const areaList = (s) => s.areas.map((a) => item(areaLabel(s, a), a.body));
+
+function sheetTabs(s) {
+  const parts = {
+    racconto: ['Racconto', el('div', { className: 'story' }, item('All’arrivo', s.description), item('Tensione', s.tension),
+      el('h3', { textContent: 'Aree' }), ...areaList(s))],
+    gioco: ['Gioco', el('div', { className: 'accordion' }, ...sheetPanels(s))],
   };
+  const bar = el('div', { className: 'sheet-tabs' });
+  bar.setAttribute('role', 'tablist');
+  const tabs = Object.entries(parts).map(([id, [label, content]]) => {
+    const tab = el('button', { type: 'button', textContent: label, onclick: () => {
+      sheetTab = id;
+      if (id === 'gioco') { toast = null; view.querySelector('.roll-toast')?.remove(); }
+      mark();
+      // Cambiando parte si riparte dal suo inizio.
+      const top = bar.nextElementSibling.getBoundingClientRect().top + scrollY - bar.offsetHeight - 12;
+      if (scrollY > top) scrollTo(0, top);
+    } });
+    tab.setAttribute('role', 'tab');
+    content.setAttribute('role', 'tabpanel');
+    return { id, tab, content };
+  });
+  const mark = () => tabs.forEach(({ id, tab, content }) => {
+    tab.setAttribute('aria-selected', id === sheetTab);
+    content.hidden = id !== sheetTab;
+  });
   mark();
-  const current = slide;
-  requestAnimationFrame(() => { track.scrollLeft = current * track.clientWidth; }); // ridisegnando si resta dov'era
-  return el('div', { className: 'carousel' }, track, el('div', { className: 'dots' }, ...dots));
+  bar.append(...tabs.map((t) => t.tab));
+  return [bar, ...tabs.map((t) => t.content)];
 }
 
+function rollToast(s) {
+  const r = s.rolls.find((x) => x.id === toast);
+  if (!r) return null;
+  const close = el('button', { type: 'button', className: 'icon-button small', textContent: '×', onclick: (e) => { toast = null; e.currentTarget.closest('.roll-toast').remove(); } });
+  close.setAttribute('aria-label', 'Chiudi');
+  const box = el('div', { className: 'roll-toast' },
+    el('h3', { textContent: r.kind === 'incontri' ? 'Incontro' : 'Ritrovamento' }), close,
+    el('p', { textContent: r.body }),
+    rerollButton(r.kind === 'incontri' ? 'Cambia incontro' : 'Cambia ritrovamento', () => reroll(r.id)));
+  box.setAttribute('role', 'status');
+  return box;
+}
 // Voce di accordion: aprirne una chiude le altre, senza ridisegnare la pagina.
 function panel(id, title, ...children) {
   const header = el('button', { type: 'button', className: 'accordion-header', textContent: title });
@@ -977,8 +1007,7 @@ function sheetPanels(s) {
     );
   };
   return [
-    panel('aree', `Aree (${s.areas.length})`, ...s.areas.map((a) => item(
-      a.position === lastArea ? `Area ${a.position} · si apre a PS esauriti` : `Area ${a.position}`, a.body))),
+    panel('aree', `Aree (${s.areas.length})`, ...areaList(s)),
     panel('mosse', 'Mosse', el('h4', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
       el('h4', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
     panel('bottino', 'Bottino', ...s.loot.map(loot),
@@ -1015,8 +1044,7 @@ function explorePage() {
       ...(s ? [
         paragraph(s.category, 'meta'),
         s.depth && paragraph(sessions(s.depth), 'sessions'),
-        carousel(item('All’arrivo', s.description), item('Tensione', s.tension)),
-        el('div', { className: 'accordion' }, ...sheetPanels(s)),
+        ...sheetTabs(s),
       ] : [paragraph('Carico la scheda…', 'meta')])),
     s && psBar(s),
   ];
@@ -1026,7 +1054,7 @@ function explorePage() {
 function syncSheet() {
   if (!exploring() || !isNarrator()) {
     sheet = null;
-    if (!exploring()) { openPanel = null; slide = 0; }
+    if (!exploring()) { openPanel = null; sheetTab = 'racconto'; toast = null; }
     return;
   }
   const key = `${campaign.code}/${campaign.explore}`;
