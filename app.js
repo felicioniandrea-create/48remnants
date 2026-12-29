@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=56';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=57';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -1007,31 +1007,27 @@ function sheetPanels(s) {
   const lastArea = s.areas.at(-1)?.position;
   const capital = (word) => `${word[0].toUpperCase()}${word.slice(1)}`;
   const isMain = (l) => l.area === null || l.area === lastArea;
-  const takeButton = (l, main) => (l.found ? paragraph('Trovato', 'note')
+  const takeButton = (l) => (l.found ? paragraph('Trovato', 'note')
     : actionButton('Il gruppo lo prende', async (b) => {
-      if (!(await confirmDialog('Prendere il bottino?', main ? 'L’esplorazione si conclude.' : 'Viene segnato come trovato.', 'Prendi'))) return;
+      if (!(await confirmDialog('Prendere il bottino?', 'L’esplorazione si conclude.', 'Prendi'))) return;
       b.disabled = true;
       await travelStep('take_loot', { p_loot: l.id });
-      if (campaign.explore) { sheet = null; show(); } // bottino non principale: si resta nel luogo
     }, { className: '' }));
-  const loot = (l) => item(`${capital(l.type)}${l.area ? ` · area ${l.area}` : ''}`, l.body, takeButton(l, isMain(l)));
+  const loot = (l) => item(`${capital(l.type)}${l.area ? ` · area ${l.area}` : ''}`, l.body, takeButton(l));
   // Senza un bottino fisso nella scheda, il principale si pesca al momento e resta salvato nella campagna.
   const drawnLoot = () => {
     if (!s.drawn) {
       return [paragraph('Questo luogo non ha un bottino fisso: si pesca al momento.', 'note'),
         actionButton('Pesca il bottino', () => redraw('draw_main_loot'), { className: '' })];
     }
-    const entry = item(`${capital(s.drawn.type)} · area ${lastArea}`, s.drawn.body, takeButton(s.drawn, true));
+    const entry = item(`${capital(s.drawn.type)} · area ${lastArea}`, s.drawn.body, takeButton(s.drawn));
     return [s.drawn.found ? entry : el('div', { className: 'roll' }, entry, rerollButton('Cambia bottino', () => redraw('draw_main_loot')))];
   };
   return [
     panel('aree', `Aree (${s.areas.length})`, ...areaList(s)),
     panel('mosse', 'Mosse', el('h4', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
       el('h4', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
-    panel('bottino', 'Bottino', ...s.loot.map(loot), ...(s.loot.some(isMain) ? [] : drawnLoot()),
-      el('h4', { textContent: 'Secondari' }),
-      actionButton('Pesca un bottino secondario', (b) => sheetStep('draw_loot', {}, b)),
-      ...s.extra.map((l) => item(capital(l.type), l.body))),
+    panel('bottino', 'Bottino', ...(s.loot.some(isMain) ? s.loot.filter(isMain).map(loot) : drawnLoot())),
     table('incontri', 'Incontri e Complicazioni', 'Nessun incontro generato.'),
     table('ritrovamenti', 'Ritrovamenti', 'Nessun ritrovamento.'),
   ];

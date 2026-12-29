@@ -134,7 +134,7 @@ const SEES = {
 // Segni accanto ai landmark: visto ma mai visitato, bottino principale trovato.
 const MARKS = {
   seen: { name: 'Da esplorare', shape: '<path d="M1.5 8C3.3 5 5.5 3.8 8 3.8S12.7 5 14.5 8c-1.8 3-4 4.2-6.5 4.2S3.3 11 1.5 8z"/><circle cx="8" cy="8" r="1.8"/>' },
-  looted: { name: 'Bottino principale trovato', shape: '<path d="M1.5 8.5l3.3 3.3 6.7-7M8 11l.8.8 6.7-7"/>' },
+  looted: { name: 'Bottino trovato', shape: '<path d="M1.5 8.5l3.3 3.3 6.7-7M8 11l.8.8 6.7-7"/>' },
 };
 const markIcon = (key, className) => `<span class="${className} ${key}"><svg viewBox="0 0 16 16" aria-hidden="true">${MARKS[key].shape}</svg></span>`;
 

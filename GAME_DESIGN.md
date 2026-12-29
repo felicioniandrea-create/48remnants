@@ -96,6 +96,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Ogni punto della mappa è uno **slot** con le categorie di landmark ammesse, impostate dall'autore. Il landmark non ha un "terreno compatibile".
 - L'app ne pesca uno a caso, tra le categorie ammesse dallo slot, **quando il punto diventa visibile** e mostra solo il testo "Da lontano". Il contenuto resta nascosto fino all'arrivo, anche al narratore.
 - La profondità (1-3) indica quanto è grande il luogo e quante serate occupa (da 1 a 3). Il peso delle rivelazioni non dipende dalla profondità ma dal rango del bottino.
+- Ogni landmark ha **un solo bottino**: l'oggetto con la rivelazione di lore più grande del luogo. Tutto il resto passa dai Ritrovamenti.
 
 ### Scheda landmark
 | Campo | Contenuto |
@@ -109,16 +110,16 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 | Punti Sfida | totale dei PS del landmark |
 | Mosse speciali | 3 mosse proprie del landmark, che si sbloccano a soglie di PS spesi |
 | Incontri e Complicazioni | tabelle "blind": il narratore tira con un tocco |
-| Ritrovamenti | tabella "blind" separata: oggetti comuni senza lore |
-| Bottino | dove si trova; fisso o pescato a caso |
+| Ritrovamenti | tabella "blind" separata: oggetti comuni e tutto il resto di ciò che si raccoglie |
+| Bottino | uno solo: dove si trova; fisso o pescato al momento |
 
 ### Esplorazione nell'app
-- Sul luogo in cui si trova, se il bottino principale non è stato preso, il narratore tocca il punto e avvia **Esplora**. L'Hub non si esplora.
+- Sul luogo in cui si trova, se il bottino non è stato preso, il narratore tocca il punto e avvia **Esplora**. L'Hub non si esplora.
 - Il narratore vede la scheda del landmark (divisa in Racconto: All'arrivo, Tensione, aree; e Gioco: aree, mosse, bottino, incontri, ritrovamenti; al posto della profondità quante sessioni potrebbe impegnare; la radice non si vede); i giocatori una schermata bloccata che dice dove stanno esplorando; il device condiviso resta sulla mappa.
 - Narratore e Creatore possono interrompere e riprendere in seguito.
 - Il narratore genera incontri e ritrovamenti dal pannello in basso e può ripescare ciascun risultato (vale anche per gli incontri di viaggio). A ogni avvio dell'esplorazione le due liste sono vuote.
-- Se il landmark non ha un bottino fisso, il narratore pesca al momento il principale (reliquia o chiave con la sua radice); può ripescarlo finché il gruppo non lo prende. L'estrazione è salvata nella campagna e non si ripete altrove. I secondari sono oggetti comuni.
-- Prendere il bottino principale chiude l'esplorazione. I secondari si pescano per radice, senza ripetizioni.
+- Se il landmark non ha un bottino fisso, il narratore lo pesca al momento (reliquia o chiave con la sua radice); può ripescarlo finché il gruppo non lo prende. L'estrazione è salvata nella campagna e non si ripete altrove.
+- Prendere il bottino chiude l'esplorazione.
 - Contenuti attuali: segnaposto. Non ci sono ancora narratore di turno per landmark né turni di esplorazione.
 
 ### Punti Sfida (PS)
@@ -146,9 +147,10 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 ### Deciso
 - Il bottino rivela verità sulla lore (non sulla trama) che spingono ad agire e a scegliere la tappa successiva.
 - Frammenti alla FromSoftware. Esempio: «Spada di ferro. Una spada comune di fattura umana diffusasi nel periodo delle "Guerre antiche".»
-- Divisione provvisoria: **comune** (si usa, dà contesto), **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione).
+- Divisione provvisoria: **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione). Gli oggetti comuni non sono bottino: escono dai Ritrovamenti.
+- Il nome "bottino" è provvisorio.
 
-- I bottini più importanti, o quelli alla fine del landmark, sono **fissi** nella sua scheda. I secondari sono pescati a caso in base alla radice.
+- Ogni landmark ha un solo bottino: **fisso** nella sua scheda, oppure pescato al momento in base alla radice. Non ci sono bottini secondari.
 - La **Radice** è la categoria del bottino e usa gli stessi valori dei landmark (culture o rivelazioni): è ciò che abbina un bottino al luogo in cui si può trovare. Un landmark ha una sola radice, un bottino può averne più di una.
 - Ogni bottino ha un **rango** nascosto: serve all'autore e all'app. Né il narratore né i giocatori lo vedono.
 
@@ -313,7 +315,7 @@ Coordinate in percentuale dell'immagine intera (larghezza / altezza, origine in 
 - **Raggiungibile**: un landmark o un crocevia è raggiungibile quando tra lui e il gruppo non c'è nient'altro, né landmark né crocevia. Il cambio di tratto sulla riva non conta come tappa.
 - **La mappa si scopre esplorando.** All'inizio si vedono solo il terreno e le regioni. Un landmark compare quando si scorge dalla posizione del gruppo (tabella sotto) o è raggiungibile, **insieme a tutta la strada** che porta lì, crocevia compresi. È in questo momento che l'app lo pesca.
 - Ciò che è comparso **resta per sempre**, salvato nella campagna. Il reset lo cancella. Ciò che non è mai comparso è nascosto del tutto.
-- **Segni sul landmark**: occhio in alto a sinistra = visto ma mai visitato (sparisce quando il gruppo ci arriva); doppia spunta in alto a destra = trovato il bottino principale. Nessun segno = visitato.
+- **Segni sul landmark**: occhio in alto a sinistra = visto ma mai visitato (sparisce quando il gruppo ci arriva); doppia spunta in alto a destra = trovato il bottino. Nessun segno = visitato.
 - In futuro alcuni landmark potrebbero comparire senza che se ne conosca la strada (non per il test).
 - Percorsi e punti raggiungibili sono **rossi**, tutto il resto è nero.
 - Il gruppo si muove solo verso un punto raggiungibile, con "Muovi il gruppo" nel pop-up. Il narratore vede quei punti più grandi e animati; i giocatori leggono che solo il narratore può muovere.
