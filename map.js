@@ -153,6 +153,7 @@ function popupContent(id, p, reachable) {
   box.querySelector('h3').textContent = title;
   box.querySelector('button').onclick = () => map.closePopup();
   if (!crossroads) L.DomUtil.create('p', '', box).textContent = signs[id] || NO_SIGN;
+  if (near && !state.onMove) L.DomUtil.create('p', 'only-narrator', box).textContent = 'Solo il Narratore può muovere il gruppo';
   if (near && state.onMove) {
     const move = L.DomUtil.create('button', 'move', box);
     Object.assign(move, { type: 'button', textContent: 'Muovi il gruppo' });
@@ -186,7 +187,7 @@ function draw() {
     const number = id.startsWith('L') ? `<text x="16" y="${p.type === 'santuario' ? 25 : 21}">${id.slice(1)}</text>` : '';
     const content = popupContent(id, p, reachable);
     const m = marker(p.at, `${content ? '<i class="hit"></i>' : ''}<svg viewBox="0 0 32 32" role="img" aria-label="${p.name}">${SHAPES[p.type]}${number}</svg>`,
-      `point ${p.type}${reachable.nodes.has(id) ? ' reachable' : ''}${content && id !== state.group && reachable.nodes.has(id) ? ' target' : ''}`, { zIndexOffset: 100, interactive: !!content, keyboard: !!content }).addTo(layer);
+      `point ${p.type}${reachable.nodes.has(id) ? ' reachable' : ''}${state.onMove && content && id !== state.group && reachable.nodes.has(id) ? ' target' : ''}`, { zIndexOffset: 100, interactive: !!content, keyboard: !!content }).addTo(layer);
     if (!content) continue;
     places[id] = m.bindPopup(content, popup);
     // Il pop-up non deve finire sotto l'header o la barra.

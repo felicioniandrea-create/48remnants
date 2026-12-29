@@ -262,7 +262,7 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 
 ### Sezioni della campagna
 - **Partecipanti**: codice, elenco, narratore di turno, chi è online in quel momento.
-- **Mappa**: vista di prova della sezione 13, tutto visibile. Il Narratore muove il gruppo, che parte dall'Hub, di un luogo o crocevia alla volta. Si aprono solo i punti raggiungibili e i luoghi già toccati (nome e segno da lontano).
+- **Mappa**: vista di prova della sezione 13, tutto visibile. Il Narratore muove il gruppo, di un luogo o crocevia alla volta. Si aprono solo i punti raggiungibili e i luoghi già toccati (nome e segno da lontano). Creando o resettando la campagna si sceglie se partire dal Risveglio o dall'Hub.
 - **Scoperte**: ancora vuota.
 - **Altro**: eliminazione della campagna.
 
@@ -289,7 +289,7 @@ Coordinate in percentuale dell'immagine intera (larghezza / altezza, origine in 
 - Nella tabella eventi di ogni regione, una colonna **fuori sentiero**, più dura, per i tratti senza percorso.
 - La visibilità è decisa dall'autore punto per punto e applicata dall'app. Anche alcuni crocevia possono rivelare landmark.
 - Vedere un landmark e conoscere la strada per arrivarci sono cose distinte.
-- Il **risveglio** è un landmark speciale e fisso, dove i personaggi compaiono; un solo tratto da 1 turno lo collega all'hub. Con quel breve viaggio farà da tutorial (da progettare).
+- Il **risveglio** è un landmark speciale e fisso, dove i personaggi compaiono; un solo tratto da 1 turno lo collega all'hub. Con quel breve viaggio farà da tutorial (da progettare). È l'unico tratto descritto nel manuale: introduce le meccaniche principali, compreso l'arrivo all'hub. Il tutorial è facoltativo: creando o resettando una campagna si sceglie se giocare il Risveglio o partire dall'hub.
 
 ### Punti
 Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria ammessa.

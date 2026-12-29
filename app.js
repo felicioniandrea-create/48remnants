@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=38';
+import { showMap, setSigns } from './map.js?v=39';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -246,9 +246,29 @@ async function proceed(next = intent) {
   if (!next) return goHome();
   nickname ??= (await rpc('get_profile')).nickname;
   if (!nickname) return go('nickname');
-  enter(next.type === 'create'
-    ? await rpc('create_campaign', { p_name: next.value })
-    : await rpc('join_campaign', { p_code: next.value }));
+  if (next.type !== 'create') return enter(await rpc('join_campaign', { p_code: next.value }));
+  const tutorial = await askStart('Vuoi giocare il Risveglio?', '', 'Crea');
+  if (tutorial === null) return goHome();
+  enter(await rpc('create_campaign', { p_name: next.value, p_tutorial: tutorial }));
+}
+
+// Da dove parte la partita: true dal Risveglio, false dall'Hub, null se si annulla.
+function askStart(title, warning, label) {
+  return new Promise((resolve) => {
+    const dialog = el('dialog');
+    const option = (value, text, checked) => el('label', { className: 'choice' },
+      el('input', { type: 'radio', name: 'start', value, checked }), el('span', { textContent: text }));
+    dialog.append(el('div', { className: 'stack' },
+      el('h2', { textContent: title }),
+      warning && el('p', { textContent: warning }),
+      el('p', { textContent: 'Partendo dal Risveglio includi il tutorial iniziale del gioco.' }),
+      option('R', 'Gioca il Risveglio (con tutorial)', true),
+      option('HUB', 'Parti dall’Hub', false),
+      dialogActions(dialog, button(label, () => dialog.close(dialog.querySelector('input:checked').value)))));
+    dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue ? dialog.returnValue === 'R' : null); };
+    document.body.append(dialog);
+    dialog.showModal();
+  });
 }
 
 // Se l'azione ripresa fallisce (es. codice errato) si torna alla home con il messaggio.
@@ -560,10 +580,11 @@ function morePage() {
 }
 
 async function resetCampaign() {
-  if (!(await confirmDialog('Resettare i dati della campagna?',
-    'Il gruppo torna al Risveglio e si perde tutto ciò che è stato scoperto o assegnato. Partecipanti e Narratore restano. Non si può annullare.', 'Resetta'))) return;
+  const tutorial = await askStart('Resettare i dati della campagna?',
+    'Si perde tutto ciò che è stato scoperto o assegnato. Partecipanti e Narratore restano. Non si può annullare.', 'Resetta');
+  if (tutorial === null) return;
   await run(async () => {
-    campaign = await rpc('reset_campaign', { p_code: campaign.code });
+    campaign = await rpc('reset_campaign', { p_code: campaign.code, p_tutorial: tutorial });
     show();
   });
 }

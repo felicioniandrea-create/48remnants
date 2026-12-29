@@ -59,6 +59,8 @@ button.link { background: transparent; color: var(--accent); border-color: trans
 dialog { margin: auto; width: min(22rem, calc(100% - 2rem)); padding: 1.25rem; background: var(--surface); color: var(--text); border: 1px solid #8a83a8; border-radius: .5rem; }
 dialog::backdrop { background: rgb(0 0 0 / .65); }
 dialog input { background: var(--bg); }
+.choice { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; cursor: pointer; }
+.choice input { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--accent); }
 .dialog-error { color: var(--error); }
 .dialog-error:empty { display: none; }
 .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
@@ -126,6 +128,7 @@ html, body { overflow-x: clip; }
 .place h3 { font: 600 .9rem/1.3 var(--font-title); }
 #map .place p { grid-column: 1 / -1; margin: .125rem .25rem 0 0; }
 
+#map .place .only-narrator { margin-top: .625rem; font-size: .9rem; opacity: .75; }
 #map .place .move { grid-column: 1 / -1; width: 100%; min-height: 2.5rem; margin-top: .625rem; padding: .375rem .75rem; font-size: 1rem; }
 
 /* Legenda: il padding sta nei figli, così un tocco sul <dialog> è solo un tocco fuori */
