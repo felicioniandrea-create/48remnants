@@ -133,3 +133,11 @@ dialog.legend { padding: 0; max-height: calc(100% - 2rem); }
 .key { flex: none; width: 2.75rem; height: 1.75rem; }
 svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna, svg.crocevia { fill: #a81f33; stroke: #fff; stroke-width: 2.5; }
 .key.turn { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-inline: .75rem; background: #fff; color: #111; border: 1px solid #111; border-radius: 50%; font: 700 .8rem/1 var(--font-body); }
+
+/* Schermata di caricamento */
+#splash { position: fixed; inset: 0; z-index: 20; background: var(--bg); transition: opacity .35s ease; animation: splash-gone 0s 12s forwards; } /* sparisce anche se lo script non parte */
+#splash.done { opacity: 0; pointer-events: none; }
+#splash .icon { position: absolute; top: calc(env(safe-area-inset-top) + 2rem); left: 0; right: 0; text-align: center; font-size: 2.75rem; line-height: 1; color: var(--accent); }
+.spinner { position: absolute; top: 50%; left: 50%; width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; border: 3px solid rgb(224 178 92 / .25); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes splash-gone { to { visibility: hidden; } }

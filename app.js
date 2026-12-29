@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=35';
+import { showMap, setSigns } from './map.js?v=36';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -381,11 +381,12 @@ function loadCampaigns(section) {
   });
 }
 
+let listLoading = null; // ultimo caricamento dell'elenco, per la schermata iniziale
 function campaignsSection(all = false) {
   const section = el('section');
   if (all) section.dataset.all = 'true';
   if (myCampaigns) fillCampaigns(section);
-  else loadCampaigns(section);
+  else listLoading = loadCampaigns(section);
   return section;
 }
 
@@ -736,10 +737,26 @@ async function refresh() {
   if (changed) show();
 }
 
+// La schermata iniziale copre la pagina finché i contenuti non sono pronti.
+async function whenReady() {
+  await listLoading;
+  const image = mapBox.hidden ? null : mapBox.querySelector('img.leaflet-image-layer');
+  if (image) await image.decode().catch(() => {});
+  await document.fonts.ready;
+}
+function hideSplash() {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  splash.classList.add('done');
+  setTimeout(() => splash.remove(), 400); // dopo la dissolvenza
+}
+
 show();
-run(async () => {
+const started = run(async () => {
   await readLink();
   if (session.code) await resume();
   else if (auth && intent) await resumeIntent(); // es. accesso dal link via email
   else show();
 });
+// Con la rete lenta non resta bloccata: dopo 8 secondi si apre comunque.
+Promise.race([started.then(whenReady), new Promise((resolve) => setTimeout(resolve, 8000))]).finally(hideSplash);
