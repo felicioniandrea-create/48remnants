@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=51';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=52';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -795,15 +795,96 @@ async function explore(slot) {
   await travelStep('start_explore', { p_slot: slot });
 }
 
-const sheetStep = (fn, args, button) => {
+// Le richieste della scheda partono una alla volta, così le risposte arrivano in ordine.
+let sheetQueue = Promise.resolve();
+const sheetCall = (fn, args) => {
+  const code = campaign.code;
+  const result = sheetQueue.then(() => rpc(fn, { p_code: code, ...args }));
+  sheetQueue = result.catch(() => {});
+  return result;
+};
+
+// kind: la sezione dell'accordion dove finisce il risultato di un tiro.
+const sheetStep = (fn, args, button, kind) => {
   button.disabled = true;
   const { key } = sheet;
   run(async () => {
-    const data = await rpc(fn, { p_code: campaign.code, ...args });
-    if (sheet?.key === key) sheet.data = data;
+    const data = await sheetCall(fn, args);
+    if (sheet?.key !== key) return;
+    sheet.data = data;
+    if (kind) openPanel = kind;
     show();
+    if (kind) setTimeout(() => view.querySelector('.accordion-item.open')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
   }).finally(() => { button.disabled = false; });
 };
+
+// Contatore dei PS: cambia subito sullo schermo e si salva da solo a ogni tocco.
+const psShown = () => Math.max(0, Math.min(sheet.data.ps_total, sheet.data.ps_left + sheet.pending));
+function paintPs(state = sheet.pending ? 'Salvataggio…' : 'Salvato') {
+  const box = view.querySelector('.ps-counter');
+  if (!box) return;
+  const left = psShown();
+  box.querySelector('strong').textContent = left;
+  box.querySelector('[data-step="-1"]').disabled = left <= 0;
+  box.querySelector('[data-step="1"]').disabled = left >= sheet.data.ps_total;
+  box.querySelector('.save-state').textContent = state;
+}
+function changePs(delta) {
+  const target = sheet;
+  target.pending += delta;
+  paintPs();
+  run(async () => {
+    try {
+      target.data = await sheetCall('adjust_ps', { p_delta: delta });
+    } catch (e) {
+      target.pending -= delta;
+      if (sheet === target) paintPs('Non salvato');
+      throw e;
+    }
+    target.pending -= delta;
+    if (sheet === target) paintPs();
+  });
+}
+function psBar(s) {
+  const stepButton = (delta, label, name) => {
+    const b = el('button', { type: 'button', className: 'icon-button', textContent: label, onclick: () => changePs(delta) });
+    b.dataset.step = delta;
+    b.setAttribute('aria-label', name);
+    b.disabled = delta < 0 ? psShown() <= 0 : psShown() >= s.ps_total;
+    return b;
+  };
+  const roll = (label, kind) => button(label, (e) => sheetStep('roll_landmark_table', { p_kind: kind }, e.currentTarget, kind), 'secondary');
+  const state = el('span', { className: 'save-state', textContent: sheet.pending ? 'Salvataggio…' : '' });
+  state.setAttribute('role', 'status');
+  return el('div', { className: 'travel-actions sheet-actions' },
+    el('div', { className: 'stack' },
+      el('div', { className: 'ps-counter' },
+        stepButton(-1, '−', 'Togli un Punto Sfida'),
+        el('p', {}, el('span', { textContent: 'Punti Sfida' }), el('span', {}, el('strong', { textContent: psShown() }), ` di ${s.ps_total}`), state),
+        stepButton(1, '+', 'Aggiungi un Punto Sfida')),
+      el('div', { className: 'quick-actions' }, roll('Genera incontro', 'incontri'), roll('Genera ritrovamento', 'ritrovamenti'))));
+}
+
+// Due schede da sfogliare con il dito.
+let slide = 0;
+function carousel(...slides) {
+  const track = el('div', { className: 'carousel-track' }, ...slides);
+  const dots = slides.map((_, i) => {
+    const dot = el('button', { type: 'button', className: 'dot', onclick: () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }) });
+    dot.setAttribute('aria-label', `Scheda ${i + 1} di ${slides.length}`);
+    return dot;
+  });
+  const mark = () => dots.forEach((d, i) => d.setAttribute('aria-current', i === slide));
+  track.onscroll = () => {
+    if (!track.clientWidth) return;
+    slide = Math.round(track.scrollLeft / track.clientWidth);
+    mark();
+  };
+  mark();
+  const current = slide;
+  requestAnimationFrame(() => { track.scrollLeft = current * track.clientWidth; }); // ridisegnando si resta dov'era
+  return el('div', { className: 'carousel' }, track, el('div', { className: 'dots' }, ...dots));
+}
 
 // Voce di accordion: aprirne una chiude le altre, senza ridisegnare la pagina.
 function panel(id, title, ...children) {
@@ -835,11 +916,10 @@ function sheetPanels(s) {
   // Solo un promemoria: i Punti Sfida li conta il Narratore.
   const move = (m) => item(null, m.body,
     paragraph([`${m.cost} PS`, m.unlock_at > 0 && `dopo ${m.unlock_at} PS spesi`].filter(Boolean).join(' · '), 'note'));
-  const table = (kind, title, extra = []) => {
+  const table = (kind, title, empty) => {
     const rolls = s.rolls.filter((r) => r.kind === kind);
     return panel(kind, title,
-      actionButton('Tira', (b) => sheetStep('roll_landmark_table', { p_kind: kind }, b), { className: '' }),
-      ...rolls.map((r, i) => paragraph(r.body, i ? 'old' : 'latest')), ...extra);
+      ...(rolls.length ? rolls.map((r, i) => paragraph(r.body, i ? 'old' : 'latest')) : [paragraph(empty, 'note')]));
   };
   const lastArea = s.areas.at(-1)?.position;
   const loot = (l) => {
@@ -859,8 +939,8 @@ function sheetPanels(s) {
       a.position === lastArea ? `Area ${a.position} · si apre a PS esauriti` : `Area ${a.position}`, a.body))),
     panel('mosse', 'Mosse', el('h4', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
       el('h4', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
-    table('incontri', 'Incontri e Complicazioni'),
-    table('ritrovamenti', 'Ritrovamenti'),
+    table('incontri', 'Incontri e Complicazioni', 'Nessun incontro generato.'),
+    table('ritrovamenti', 'Ritrovamenti', 'Nessun ritrovamento.'),
     panel('bottino', 'Bottino', ...s.loot.map(loot),
       el('h4', { textContent: 'Secondari' }),
       actionButton('Pesca un bottino secondario', (b) => sheetStep('draw_loot', {}, b)),
@@ -892,13 +972,11 @@ function explorePage() {
       el('h2', { textContent: s?.name || name }),
       ...(s ? [
         paragraph(s.category, 'meta'),
-        s.depth && paragraph(sessions(s.depth)),
-        paragraph(`Punti Sfida: ${s.ps_total}`),
-        item('Da lontano', s.sign),
-        item('All’arrivo', s.description),
-        item('Tensione', s.tension),
+        s.depth && paragraph(sessions(s.depth), 'sessions'),
+        carousel(item('All’arrivo', s.description), item('Tensione', s.tension)),
         el('div', { className: 'accordion' }, ...sheetPanels(s)),
       ] : [paragraph('Carico la scheda…', 'meta')])),
+    s && psBar(s),
   ];
 }
 
@@ -906,7 +984,7 @@ function explorePage() {
 function syncSheet() {
   if (!exploring() || !isNarrator()) {
     sheet = null;
-    if (!exploring()) openPanel = null;
+    if (!exploring()) { openPanel = null; slide = 0; }
     return;
   }
   const key = `${campaign.code}/${campaign.explore}`;
@@ -914,7 +992,7 @@ function syncSheet() {
   sheet = null;
   sheetLoading = key;
   rpc('get_landmark_sheet', { p_code: campaign.code })
-    .then((data) => { sheet = { key, data }; show(); })
+    .then((data) => { sheet = { key, data, pending: 0 }; show(); })
     .catch((e) => showError(e.message))
     .finally(() => { sheetLoading = null; });
 }
