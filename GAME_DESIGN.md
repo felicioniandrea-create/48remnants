@@ -1,6 +1,6 @@
 # 48 Remnants - Game design
 
-Versione di riferimento del gioco. Ultimo aggiornamento: 27 dicembre 2026.
+Versione di riferimento del gioco. Ultimo aggiornamento: 29 dicembre 2026.
 Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte non ancora confermati.
 **Attenzione: questo documento contiene i segreti dell'ambientazione.**
 
@@ -90,29 +90,45 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 ## 6. Landmark
 
 ### Deciso
-- Tutti scritti a mano, con molto spazio per il narratore e strumenti di casualità (tabelle o altro).
+- Tutti scritti a mano, con molto spazio per il narratore e strumenti di casualità.
 - Divisi per categoria (rovine, dungeon, caverne, santuari, ecc.).
-- L'app ne pesca uno a caso, tra quelli della categoria compatibile, **quando il punto diventa visibile** e mostra solo il segno da lontano. Il contenuto resta nascosto fino all'arrivo, anche al narratore.
+- Ogni punto della mappa è uno **slot** con le categorie di landmark ammesse, impostate dall'autore. Il landmark non ha un "terreno compatibile".
+- L'app ne pesca uno a caso, tra le categorie ammesse dallo slot, **quando il punto diventa visibile** e mostra solo il segno da lontano. Il contenuto resta nascosto fino all'arrivo, anche al narratore.
 - La profondità (1-3) indica quanto è grande il luogo e quante serate occupa (da 1 a 3). Il peso delle rivelazioni non dipende dalla profondità ma dal rango del bottino.
 
-### Aperto
-- Etichette (regione, prerequisiti) e pesca senza ripetizioni.
-- Pochi landmark fissi, fuori dalla pesca, per le rivelazioni decisive.
-- Regola proposta: il narratore aggiunge colore, mai fatti sul mondo.
-
-### Scheda landmark (in definizione)
+### Scheda landmark
 | Campo | Contenuto |
 |---|---|
-| Identità | nome, categoria, profondità, terreno compatibile, radice |
+| Identità | nome, categoria, profondità |
 | Radice | lega il luogo a culture o rivelazioni e determina il tipo di bottino |
 | Segno da lontano | una riga, da leggere prima del viaggio |
 | Descrizione | testo breve da leggere all'arrivo |
-| Aree (3-5) | nel teatro della mente, senza mappe da preparare |
-| Tensione | sfida e pericolo principale, con 3 step minimi di escalation se ignorata |
-| Tabelle "blind" | complicazioni, pericoli, incontri, oggetti comuni senza lore: il narratore tira con un tocco |
+| Aree (3-5) | nel teatro della mente, senza mappe da preparare; l'ultima è legata ai Punti Sfida |
+| Tensione | solo testo: dà al narratore il sapore di cosa può accadere se le cose si mettono male |
+| Punti Sfida | minimo per mossa / totale (es. 2/8) |
+| Mosse speciali | mosse del narratore proprie del landmark, che si sbloccano spendendo PS |
+| Incontri e Complicazioni | tabelle "blind": il narratore tira con un tocco |
+| Ritrovamenti | tabella "blind" separata: oggetti comuni senza lore |
 | Bottino | dove si trova; fisso o pescato a caso |
 
-Proposte aperte: ogni area indica "porta a"; la tensione avanza quando il gruppo si ferma, fa rumore o fallisce in modo grave; i risultati delle tabelle vengono salvati.
+### Punti Sfida (PS)
+- Ogni landmark ha dei PS, che il **narratore di turno** spende in mosse contro il gruppo.
+- **L'ultima area, con il bottino fisso, si apre solo quando i PS sono esauriti.**
+- Le conseguenze di una prova fallita sono **gratuite**: i PS comprano solo minacce nuove.
+- Mosse comuni, costi indicativi: 1 PS ostacolo con prova; 2 PS tiro su Incontri e Complicazioni; 3 PS complicazione inattesa.
+- **Mosse speciali**: derivano dalla vecchia escalation della tensione. Si sbloccano dopo aver speso una percentuale dei PS, per dare progressione: costano poco anche se hanno molto impatto.
+- Doppio valore (es. 2/8): il primo è il minimo spendibile per mossa, il secondo il totale. Alzare il minimo rende il luogo più duro e più breve; per un luogo duro e lungo si alzano entrambi (es. 4/16).
+- I PS rimasti si salvano tra una serata e l'altra e sono **nascosti ai giocatori**.
+- Nell'app il narratore vede le mosse disponibili, ne tocca una e i PS scalano.
+
+### Aperto
+- **Che cosa succede se il gruppo fugge o ignora il landmark con PS ancora da spendere** (restano lì ad aspettare, o il luogo cresce).
+- Soglie percentuali, numero (indicativamente 3) e costo delle mosse speciali. Il costo non può essere sotto il minimo per mossa.
+- Proposta: se i PS rimasti non bastano per nessuna mossa, contano come esauriti.
+- Etichette (regione, prerequisiti) e pesca senza ripetizioni.
+- Pochi landmark fissi, fuori dalla pesca, per le rivelazioni decisive.
+- Regola proposta: il narratore aggiunge colore, mai fatti sul mondo.
+- Ogni area indica "porta a"; i risultati delle tabelle vengono salvati.
 
 ## 7. Bottino e rivelazioni
 
@@ -208,7 +224,7 @@ Personaggi casuali e sistema fantasy generico.
 3-4 persone, circa 3 ore, due landmark con cambio di narratore. L'autore osserva e non gioca, perché conosce i contenuti.
 
 ### Prossimi passi
-1. Completare la scheda landmark.
+1. Chiudere i punti aperti sui Punti Sfida.
 2. Approfondire l'oggetto nell'hub.
 3. Scrivere i contenuti di test.
 4. Costruire l'app (chat tecnica).
@@ -229,7 +245,7 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
   - **Narratore di turno**: uno dei partecipanti, sempre presente (all'inizio il Creatore), modificabile in qualsiasi momento.
   - **Sessioni**: data, presenti.
   - **Mappa del territorio**: punti nascosti, visibili, raggiunti, esplorati.
-  - **Landmark pescati**: quale, in quale punto, narratore, stato, escalation, risultati delle tabelle.
+  - **Landmark pescati**: quale, in quale punto, narratore, stato, PS rimasti, mosse speciali sbloccate, risultati delle tabelle.
   - **Bottini trovati**: quale, dove, chi lo ha.
   - **Mappa delle scoperte**: voci e collegamenti.
   - **Risorse**: materiale comune e raro.
@@ -274,6 +290,8 @@ Coordinate in percentuale dell'immagine intera (larghezza / altezza, origine in 
 - Il **risveglio** è un landmark speciale e fisso, dove i personaggi compaiono; un solo tratto da 1 turno lo collega all'hub. Con quel breve viaggio farà da tutorial (da progettare).
 
 ### Punti
+Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria ammessa.
+
 | Punto | Tipo | Posizione | Regione |
 |---|---|---|---|
 | Risveglio | risveglio (speciale) | 37.5 / 60.6 | C |
