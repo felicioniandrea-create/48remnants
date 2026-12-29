@@ -105,8 +105,8 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 | Descrizione | testo breve da leggere all'arrivo |
 | Aree (3-5) | nel teatro della mente, senza mappe da preparare; l'ultima è legata ai Punti Sfida |
 | Tensione | solo testo: dà al narratore il sapore di cosa può accadere se le cose si mettono male |
-| Punti Sfida | minimo per mossa / totale (es. 2/8) |
-| Mosse speciali | mosse del narratore proprie del landmark, che si sbloccano spendendo PS |
+| Punti Sfida | totale dei PS del landmark |
+| Mosse speciali | 3 mosse proprie del landmark, che si sbloccano a soglie di PS spesi |
 | Incontri e Complicazioni | tabelle "blind": il narratore tira con un tocco |
 | Ritrovamenti | tabella "blind" separata: oggetti comuni senza lore |
 | Bottino | dove si trova; fisso o pescato a caso |
@@ -115,16 +115,17 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Ogni landmark ha dei PS, che il **narratore di turno** spende in mosse contro il gruppo.
 - **L'ultima area, con il bottino fisso, si apre solo quando i PS sono esauriti.**
 - Le conseguenze di una prova fallita sono **gratuite**: i PS comprano solo minacce nuove.
-- Mosse comuni, costi indicativi: 1 PS ostacolo con prova; 2 PS tiro su Incontri e Complicazioni; 3 PS complicazione inattesa.
-- **Mosse speciali**: derivano dalla vecchia escalation della tensione. Si sbloccano dopo aver speso una percentuale dei PS, per dare progressione: costano poco anche se hanno molto impatto.
-- Doppio valore (es. 2/8): il primo è il minimo spendibile per mossa, il secondo il totale. Alzare il minimo rende il luogo più duro e più breve; per un luogo duro e lungo si alzano entrambi (es. 4/16).
+- **Mosse base**, uguali per tutti i landmark (costi indicativi): 1 PS ostacolo con prova; 2 PS tiro su Incontri e Complicazioni; 3 PS complicazione inattesa.
+- **Mosse speciali**: 3, scritte per ogni landmark. Si sbloccano dopo aver speso circa il 30%, 50% e 70% dei PS. Per ora costano 1 PS anche se hanno molto impatto.
+- Nessun minimo di spesa: il narratore si giostra come preferisce. Più PS significa un luogo più duro e più lungo.
 - I PS rimasti si salvano tra una serata e l'altra e sono **nascosti ai giocatori**.
 - Nell'app il narratore vede le mosse disponibili, ne tocca una e i PS scalano.
 
 ### Aperto
 - **Che cosa succede se il gruppo fugge o ignora il landmark con PS ancora da spendere** (restano lì ad aspettare, o il luogo cresce).
-- Soglie percentuali, numero (indicativamente 3) e costo delle mosse speciali. Il costo non può essere sotto il minimo per mossa.
-- Proposta: se i PS rimasti non bastano per nessuna mossa, contano come esauriti.
+- Soglie e costo delle mosse speciali sono provvisori, da provare nel playtest.
+- Se una mossa speciale si possa usare più di una volta.
+- Come arrotondare le soglie (proposta: per eccesso; con 8 PS dopo 3, 4 e 6).
 - Etichette (regione, prerequisiti) e pesca senza ripetizioni.
 - Pochi landmark fissi, fuori dalla pesca, per le rivelazioni decisive.
 - Regola proposta: il narratore aggiunge colore, mai fatti sul mondo.
