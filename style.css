@@ -106,16 +106,18 @@ html, body { overflow-x: clip; }
 .dot { width: 1.5rem; height: 1.25rem; padding: 0; background: transparent; border: 0; }
 .dot::after { content: ''; display: block; width: .5rem; height: .5rem; margin: auto; border-radius: 50%; background: #46405f; }
 .dot[aria-current="true"]::after { background: var(--accent); }
-.sheet:has(~ .sheet-actions) { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
-.travel-actions.sheet-actions { padding: .75rem .5rem calc(.75rem + env(safe-area-inset-bottom)); }
-.action-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; max-width: 28rem; margin: 0 auto; }
-.ps-counter { display: flex; align-items: center; margin-right: auto; }
-.ps-counter .icon-button { width: 2rem; }
-.ps-counter p { display: grid; justify-items: center; min-width: 2.5rem; margin: 0; line-height: 1.1; }
-.ps-counter strong { font-size: 1.4rem; }
-.ps-counter .save-state { font-size: .7rem; opacity: .65; }
+.sheet:has(~ .sheet-actions) { padding-bottom: calc(8rem + env(safe-area-inset-bottom)); }
+.travel-actions.sheet-actions { padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); }
+.action-rows { display: grid; gap: .625rem; max-width: 28rem; margin: 0 auto; }
+.ps-counter { display: flex; align-items: center; gap: .5rem; }
+.ps-counter p { margin: 0; }
+.ps-counter .ps-label { margin-right: auto; font-weight: 700; }
+.ps-counter .save-state { margin-left: .5rem; font-size: .75rem; font-weight: 400; opacity: .65; }
+.ps-counter .ps-value { min-width: 3.5rem; text-align: center; }
+.ps-counter strong { font-size: 1.5rem; }
 .ps-counter button:disabled { opacity: .35; }
-button.quick { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; padding: .5rem; white-space: nowrap; }
+.quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+button.quick { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-height: 2.75rem; padding: .5rem; white-space: nowrap; }
 button.quick svg { width: 1.1rem; height: 1.1rem; }
 .roll { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .reroll svg { width: 1.1rem; height: 1.1rem; margin: auto; }

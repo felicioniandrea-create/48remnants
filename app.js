@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=53';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=54';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -822,7 +822,7 @@ const sheetStep = (fn, args, button, kind) => {
 
 // Contatore dei PS: cambia subito sullo schermo e si salva da solo a ogni tocco.
 const psShown = () => Math.max(0, Math.min(sheet.data.ps_total, sheet.data.ps_left + sheet.pending));
-function paintPs(state = sheet.pending ? 'Salvo…' : 'PS') {
+function paintPs(state = sheet.pending ? 'Salvo…' : '') {
   const box = view.querySelector('.ps-counter');
   if (!box) return;
   const left = psShown();
@@ -840,7 +840,7 @@ function changePs(delta) {
       target.data = await sheetCall('adjust_ps', { p_delta: delta });
     } catch (e) {
       target.pending -= delta;
-      if (sheet === target) paintPs('Errore');
+      if (sheet === target) paintPs('Non salvato');
       throw e;
     }
     target.pending -= delta;
@@ -892,17 +892,18 @@ function psBar(s) {
     b.append(label);
     return b;
   };
-  const state = el('span', { className: 'save-state', textContent: 'PS' });
+  const state = el('span', { className: 'save-state' });
   state.setAttribute('role', 'status');
   if (sheet.pending) state.textContent = 'Salvo…';
+  const label = el('p', { className: 'ps-label' }, 'Punti Sfida', state);
   return el('div', { className: 'travel-actions sheet-actions' },
-    el('div', { className: 'action-row' },
+    el('div', { className: 'action-rows' },
       el('div', { className: 'ps-counter' },
+        label,
         stepButton(-1, '−', 'Togli un Punto Sfida'),
-        el('p', {}, el('span', {}, el('strong', { textContent: psShown() }), `/${s.ps_total}`), state),
+        el('p', { className: 'ps-value' }, el('strong', { textContent: psShown() }), `/${s.ps_total}`),
         stepButton(1, '+', 'Aggiungi un Punto Sfida')),
-      roll('Incontro', 'incontri'),
-      roll('Ritrovamento', 'ritrovamenti')));
+      el('div', { className: 'quick-actions' }, roll('Incontro', 'incontri'), roll('Ritrovamento', 'ritrovamenti'))));
 }
 
 // Due schede da sfogliare con il dito.
