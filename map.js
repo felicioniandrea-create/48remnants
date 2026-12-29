@@ -218,6 +218,12 @@ function popupContent(id, p, reachable) {
   box.querySelector('button').onclick = () => map.closePopup();
   if (!crossroads) L.DomUtil.create('p', '', box).textContent = signs[id] || NO_SIGN;
   if (near && !state.onMove) L.DomUtil.create('p', 'only-narrator', box).textContent = 'Solo il Narratore può muovere il gruppo';
+  const explorable = here && !crossroads && p.type !== 'hub' && !state.looted.includes(id);
+  if (explorable && state.onExplore) {
+    const go = L.DomUtil.create('button', 'move', box);
+    Object.assign(go, { type: 'button', textContent: 'Esplora' });
+    go.onclick = () => { const { onExplore } = state; map.closePopup(); onExplore(id); };
+  } else if (explorable) L.DomUtil.create('p', 'only-narrator', box).textContent = 'Solo il Narratore può avviare l’esplorazione';
   if (near && state.onMove) {
     const move = L.DomUtil.create('button', 'move', box);
     Object.assign(move, { type: 'button', textContent: 'Muovi il gruppo' });

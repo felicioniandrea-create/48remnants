@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=49';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=50';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -773,7 +773,7 @@ function travelPage() {
 let curtain = null; // 'closing' finché il velo non copre tutto, poi 'open'
 function drawCurtain(text) {
   document.querySelectorAll('dialog').forEach((d) => d.close());
-  const veil = el('div', { id: 'curtain' }, el('span', { className: 'boots', innerHTML: BOOTS_ICON }), el('p', { textContent: text }));
+  const veil = el('div', { id: 'curtain' }, el('span', { className: 'boots', innerHTML: exploring() || wasPhase === 'explore' ? COMPASS_ICON : BOOTS_ICON }), el('p', { textContent: text }));
   veil.setAttribute('role', 'status');
   document.body.append(veil);
   curtain = 'closing';
@@ -781,24 +781,154 @@ function drawCurtain(text) {
   setTimeout(() => { veil.remove(); curtain = null; }, 2800);
 }
 
-let wasTravelling = false;
+// Fase di Esplorazione. La scheda del luogo arriva solo al Narratore.
+const exploring = () => !!campaign?.explore && !session.table;
+const phaseNow = () => (travelling() ? 'travel' : exploring() ? 'explore' : null);
+const COMPASS_ICON = icon('<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z"/>');
+let sheet = null; // { key, data }
+let sheetLoading = null;
+const openPanels = new Set(['leggere']);
+
+async function explore(slot) {
+  const name = placeName(slot, campaign.visited ?? {});
+  if (!(await confirmDialog('Esplorare il luogo?', name, 'Esplora'))) return;
+  await travelStep('start_explore', { p_slot: slot });
+}
+
+const sheetStep = (fn, args, button) => {
+  button.disabled = true;
+  const { key } = sheet;
+  run(async () => {
+    const data = await rpc(fn, { p_code: campaign.code, ...args });
+    if (sheet?.key === key) {
+      if (data.rolls.length > sheet.data.rolls.length) openPanels.add(data.rolls[0].kind); // mostra il risultato del tiro
+      sheet.data = data;
+    }
+    show();
+  }).finally(() => { button.disabled = false; });
+};
+
+function panel(id, title, ...children) {
+  const node = el('details', { className: 'panel', open: openPanels.has(id) }, el('summary', { textContent: title }), el('div', { className: 'panel-body' }, ...children));
+  node.ontoggle = () => (node.open ? openPanels.add(id) : openPanels.delete(id));
+  return node;
+}
+
+const paragraph = (text, className = '') => el('p', { textContent: text, className });
+const item = (title, text, extra) => el('div', { className: 'entry' }, title && el('h4', { textContent: title }), paragraph(text), extra);
+const actionButton = (label, onclick, { disabled = false, className = 'secondary' } = {}) => {
+  const b = button(label, () => onclick(b), className);
+  b.disabled = disabled;
+  return b;
+};
+
+function sheetPanels(s) {
+  const spent = s.ps_total - s.ps_left;
+  const done = s.ps_left === 0;
+  const move = (m) => item(null, m.body, spent < m.unlock_at
+    ? paragraph(`Si sblocca dopo ${m.unlock_at} PS spesi`, 'note')
+    : actionButton(`Usa · ${m.cost} PS`, (b) => sheetStep('use_move', { p_move: m.id, p_ps_left: s.ps_left }, b), { disabled: m.cost > s.ps_left }));
+  const table = (kind, title, extra = []) => {
+    const rolls = s.rolls.filter((r) => r.kind === kind);
+    return panel(kind, title,
+      actionButton('Tira', (b) => sheetStep('roll_landmark_table', { p_kind: kind }, b), { className: '' }),
+      ...rolls.map((r, i) => paragraph(r.body, i ? 'old' : 'latest')), ...extra);
+  };
+  const lastArea = s.areas.at(-1)?.position;
+  const loot = (l) => {
+    const main = l.area === null || l.area === lastArea;
+    return item(`${l.type[0].toUpperCase()}${l.type.slice(1)}${l.area ? ` · area ${l.area}` : ''}`, l.body,
+      l.found ? paragraph('Trovato', 'note')
+        : actionButton('Il gruppo lo prende', async (b) => {
+          if (!(await confirmDialog('Prendere il bottino?', main ? 'L’esplorazione si conclude.' : 'Viene segnato come trovato.', 'Prendi'))) return;
+          b.disabled = true;
+          await travelStep('take_loot', { p_loot: l.id });
+          if (campaign.explore) { sheet = null; show(); } // bottino non principale: si resta nel luogo
+        }, { disabled: main && !done, className: '' }),
+    );
+  };
+  return [
+    panel('leggere', 'Da leggere', item('Segno da lontano', s.sign), item('All’arrivo', s.description)),
+    panel('aree', `Aree (${s.areas.length})`, ...s.areas.map((a) => item(
+      a.position === lastArea ? `Area ${a.position} · ${done ? 'aperta' : 'chiusa finché restano PS'}` : `Area ${a.position}`, a.body))),
+    panel('mosse', 'Mosse', el('h3', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
+      el('h3', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
+    table('incontri', 'Incontri e Complicazioni'),
+    table('ritrovamenti', 'Ritrovamenti'),
+    panel('bottino', 'Bottino', ...s.loot.map(loot),
+      el('h3', { textContent: 'Secondari' }),
+      actionButton('Pesca un bottino secondario', (b) => sheetStep('draw_loot', {}, b)),
+      ...s.extra.map((l) => item(`${l.type[0].toUpperCase()}${l.type.slice(1)}`, l.body))),
+    panel('tensione', 'Tensione', paragraph(s.tension)),
+  ];
+}
+
+function explorePage() {
+  let stop = null;
+  if (isNarrator() || campaign.mine) {
+    stop = el('button', { type: 'button', className: 'icon-button corner', textContent: '×', onclick: async () => {
+      if (await confirmDialog('Interrompere l’esplorazione?', 'I Punti Sfida spesi restano spesi.', 'Interrompi')) await travelStep('cancel_explore');
+    } });
+    stop.setAttribute('aria-label', 'Interrompi l’esplorazione');
+  }
+  const name = placeName(campaign.explore, campaign.visited ?? {});
+  if (!isNarrator()) {
+    return [stop, el('section', { className: 'stack travel' },
+      el('span', { className: 'boots', innerHTML: COMPASS_ICON }),
+      el('h2', { textContent: 'Il gruppo sta esplorando' }),
+      el('p', {}, el('strong', { textContent: name })))];
+  }
+  const s = sheet?.data;
+  return [
+    stop,
+    el('section', { className: 'stack sheet' },
+      el('h2', { textContent: s?.name || name }),
+      s && paragraph([s.category, `profondità ${s.depth}`, s.root && `radice: ${s.root}`].filter(Boolean).join(' · '), 'meta'),
+      ...(s ? sheetPanels(s) : [paragraph('Carico la scheda…', 'meta')])),
+    s && el('div', { className: 'travel-actions' },
+      el('p', { className: 'ps' }, 'Punti Sfida ', el('strong', { textContent: `${s.ps_left} di ${s.ps_total}` }))),
+  ];
+}
+
+// Scarica la scheda quando serve al Narratore; fuori dall'esplorazione non ne resta copia.
+function syncSheet() {
+  if (!exploring() || !isNarrator()) {
+    sheet = null;
+    if (!exploring()) { openPanels.clear(); openPanels.add('leggere'); }
+    return;
+  }
+  const key = `${campaign.code}/${campaign.explore}`;
+  if (sheet?.key === key || sheetLoading === key) return;
+  sheet = null;
+  sheetLoading = key;
+  rpc('get_landmark_sheet', { p_code: campaign.code })
+    .then((data) => { sheet = { key, data }; show(); })
+    .catch((e) => showError(e.message))
+    .finally(() => { sheetLoading = null; });
+}
+
+let wasPhase = null;
 let destination = null;
 function show() {
   if (curtain === 'closing') return;
   // Non al primo caricamento, che ha già la sua schermata, né uscendo dalla campagna.
-  if (!curtain && campaign && travelling() !== wasTravelling && !document.getElementById('splash')) {
+  if (!curtain && campaign && phaseNow() !== wasPhase && !document.getElementById('splash')) {
     drawCurtain(travelling() ? 'Il gruppo si mette in cammino…'
-      : campaign.group === destination ? 'Siete arrivati.' : 'Il viaggio si interrompe.');
+      : exploring() ? 'Il gruppo si addentra…'
+      : wasPhase === 'travel' ? (campaign.group === destination ? 'Siete arrivati.' : 'Il viaggio si interrompe.')
+      : campaign.looted?.includes(campaign.group) ? 'Il luogo è stato esplorato.' : 'L’esplorazione si interrompe.');
     return;
   }
   syncPresence();
   clearInterval(timer);
   let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, campaigns: campaignsPage }[page];
-  const onRoad = travelling();
-  if (onRoad && !wasTravelling) { document.querySelectorAll('dialog').forEach((d) => d.close()); showError(''); scrollTo(0, 0); }
-  if (!onRoad && wasTravelling && campaign) { session.tab = 'map'; page = 'home'; save(); } // arrivo o viaggio interrotto
-  wasTravelling = onRoad;
-  if (onRoad) destination = campaign.travel.to;
+  const phase = phaseNow();
+  const onRoad = phase !== null; // viaggio o esplorazione: schermata bloccata
+  if (phase && phase !== wasPhase) { document.querySelectorAll('dialog').forEach((d) => d.close()); showError(''); scrollTo(0, 0); }
+  if (!phase && wasPhase && campaign) { session.tab = 'map'; page = 'home'; save(); } // fine o interruzione
+  wasPhase = phase;
+  if (phase === 'travel') destination = campaign.travel.to;
+  syncSheet();
   const inCampaign = !onRoad && Boolean(campaign) && page !== 'profile';
   document.body.classList.toggle('travelling', onRoad);
   document.body.classList.toggle('in-campaign', inCampaign);
@@ -809,7 +939,7 @@ function show() {
     screen = campaignPage;
     timer = setInterval(refresh, 4000);
   } else if (onRoad) {
-    screen = travelPage;
+    screen = phase === 'travel' ? travelPage : explorePage;
     timer = setInterval(refresh, 4000);
   }
   view.replaceChildren(...[onRoad ? null : corner(), ...screen()].filter(Boolean));
@@ -826,6 +956,7 @@ function show() {
       visited: campaign.visited ?? {},
       looted: campaign.looted ?? [],
       onMove: isNarrator() ? moveGroup : null,
+      onExplore: isNarrator() ? explore : null,
     });
     if (signsFor !== campaign.code) {
       signsFor = campaign.code;

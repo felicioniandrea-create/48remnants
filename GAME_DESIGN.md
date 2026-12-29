@@ -112,6 +112,13 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 | Ritrovamenti | tabella "blind" separata: oggetti comuni senza lore |
 | Bottino | dove si trova; fisso o pescato a caso |
 
+### Esplorazione nell'app
+- Sul luogo in cui si trova, se il bottino principale non è stato preso, il narratore tocca il punto e avvia **Esplora**. L'Hub non si esplora.
+- Il narratore vede la scheda del landmark (PS, mosse, tabelle, bottino); i giocatori una schermata bloccata che dice dove stanno esplorando; il device condiviso resta sulla mappa.
+- Narratore e Creatore possono interrompere: i PS spesi restano spesi.
+- Prendere il bottino principale, possibile a PS esauriti, chiude l'esplorazione. I secondari si pescano per radice, senza ripetizioni.
+- Contenuti attuali: segnaposto. Non ci sono ancora narratore di turno per landmark né turni di esplorazione.
+
 ### Punti Sfida (PS)
 - Ogni landmark ha dei PS, che il **narratore di turno** spende in mosse contro il gruppo.
 - **L'ultima area, con il bottino fisso, si apre solo quando i PS sono esauriti.**
