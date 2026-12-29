@@ -115,7 +115,8 @@ html, body { overflow-x: clip; }
 .sheet:has(~ .sheet-actions) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
 .travel-actions.sheet-actions { padding: .75rem 1rem calc(1.5rem + env(safe-area-inset-bottom)); }
 /* Viaggio ed esplorazione scorrono solo in verticale. */
-body.travelling { overflow-x: clip; }
+/* Su iOS il solo overflow non basta a fermare il trascinamento laterale: lo si vieta al tocco. */
+body.travelling { overflow-x: clip; overscroll-behavior-x: none; touch-action: pan-y pinch-zoom; }
 .travel-actions { overflow-x: clip; }
 .stack.sheet { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .action-rows { display: grid; gap: .625rem; max-width: 28rem; margin: 0 auto; }
