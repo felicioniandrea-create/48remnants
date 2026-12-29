@@ -134,7 +134,7 @@ html, body { overflow-x: clip; }
 /* Legenda: il padding sta nei figli, così un tocco sul <dialog> è solo un tocco fuori */
 dialog.legend { padding: 0; max-height: calc(100% - 2rem); }
 .legend > * { padding-inline: 1.25rem; }
-.legend:focus { outline: none; }
+dialog:focus { outline: none; }
 .legend-head { padding-block: 1rem .25rem; }
 .legend-head h2 { margin: 0; }
 .legend-head .icon-button { position: absolute; top: .75rem; right: .75rem; }

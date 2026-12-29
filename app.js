@@ -1,4 +1,4 @@
-import { showMap, setSigns } from './map.js?v=39';
+import { showMap, setSigns } from './map.js?v=40';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -252,6 +252,13 @@ async function proceed(next = intent) {
   enter(await rpc('create_campaign', { p_name: next.value, p_tutorial: tutorial }));
 }
 
+// Il focus va sulla finestra e non sul primo comando, che si aprirebbe con il bordo intorno.
+function openQuietly(dialog) {
+  dialog.tabIndex = -1;
+  dialog.showModal();
+  dialog.focus();
+}
+
 // Da dove parte la partita: true dal Risveglio, false dall'Hub, null se si annulla.
 function askStart(title, warning, label) {
   return new Promise((resolve) => {
@@ -267,7 +274,7 @@ function askStart(title, warning, label) {
       dialogActions(dialog, button(label, () => dialog.close(dialog.querySelector('input:checked').value)))));
     dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue ? dialog.returnValue === 'R' : null); };
     document.body.append(dialog);
-    dialog.showModal();
+    openQuietly(dialog);
   });
 }
 
@@ -315,7 +322,7 @@ function confirmDialog(title, text, label) {
       dialogActions(dialog, ok)));
     dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue === 'ok'); };
     document.body.append(dialog);
-    dialog.showModal();
+    openQuietly(dialog);
   });
 }
 
@@ -584,8 +591,11 @@ async function resetCampaign() {
     'Si perde tutto ciò che è stato scoperto o assegnato. Partecipanti e Narratore restano. Non si può annullare.', 'Resetta');
   if (tutorial === null) return;
   await run(async () => {
-    campaign = await rpc('reset_campaign', { p_code: campaign.code, p_tutorial: tutorial });
-    show();
+    await rpc('reset_campaign', { p_code: campaign.code, p_tutorial: tutorial });
+    // Si riparte puliti: pagina ricaricata, direttamente sulla mappa.
+    session.tab = 'map';
+    save();
+    location.reload();
   });
 }
 
