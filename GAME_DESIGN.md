@@ -100,7 +100,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 | Campo | Contenuto |
 |---|---|
 | Identità | nome, categoria, profondità |
-| Radice | lega il luogo a culture o rivelazioni e determina il tipo di bottino |
+| Radice | una sola: una cultura o una rivelazione; determina quali bottini si possono trovare |
 | Segno da lontano | una riga, da leggere prima del viaggio |
 | Descrizione | testo breve da leggere all'arrivo |
 | Aree (3-5) | nel teatro della mente, senza mappe da preparare; l'ultima è legata ai Punti Sfida |
@@ -138,7 +138,8 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Frammenti alla FromSoftware. Esempio: «Spada di ferro. Una spada comune di fattura umana diffusasi nel periodo delle "Guerre antiche".»
 - Divisione provvisoria: **comune** (si usa, dà contesto), **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione).
 
-- I bottini più importanti, o quelli alla fine del landmark, sono **fissi** nella sua scheda. I secondari sono pescati a caso in base a radice e categoria.
+- I bottini più importanti, o quelli alla fine del landmark, sono **fissi** nella sua scheda. I secondari sono pescati a caso in base alla radice.
+- La **Radice** è la categoria del bottino e usa gli stessi valori dei landmark (culture o rivelazioni): è ciò che abbina un bottino al luogo in cui si può trovare. Un landmark ha una sola radice, un bottino può averne più di una.
 - Ogni bottino ha un **rango** nascosto: serve all'autore e all'app. Né il narratore né i giocatori lo vedono.
 
 ### Aperto
