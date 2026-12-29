@@ -77,6 +77,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Si parte dall'hub o da un landmark. All'arrivo compaiono i landmark circostanti in vista.
 - I giocatori impostano la meta sull'app, si risolve il viaggio, si raggiunge il landmark.
 - I punti sono collegati da **percorsi** (strade, sentieri, fiumi, passaggi). Alcuni luoghi non hanno percorsi (più turni e rischi) o richiedono informazioni ottenute in gioco.
+- **Sulla web app** il gruppo si muove di un punto alla volta (landmark o crocevia), e lo muove il narratore. Le regole di spostamento sono in sezione 13.
 - Il tempo si misura in **turni di viaggio**: 3 al giorno da circa 8 ore (mattina, pomeriggio, notte). Terreno difficile e mancanza di sentieri aumentano i turni.
 - Meteo a inizio giornata. In ogni turno si sceglie un'azione (viaggiare, esplorare i dintorni, foraggiare, accamparsi) e si ha **un evento**.
 - Gli eventi (incontri, tracce, cambi ambientali, presagi) sono legati alla **regione** o bioma: una riserva per ogni area.
@@ -191,10 +192,15 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - L'app è necessaria, registra gli avanzamenti e raccoglie le schede dei personaggi.
 - Le azioni importanti le potrà fare solo il narratore.
 - L'app sa chi è il narratore e gli mostra una vista diversa.
+- **Muovere il gruppo**: solo il narratore, con conferma.
+- **Reset dei dati della campagna**: il narratore o il Creatore, con conferma. Si perde tutto ciò che è stato scoperto o assegnato (luoghi, aree aperte, tiri, bottino); restano campagna, partecipanti e narratore.
+- **Eliminare la campagna**: solo il Creatore.
+- Ogni dato di gioco (pescate, stato della mappa, traguardi) è salvato e legato alla campagna.
 - In presenza: basta lo smartphone del narratore; consigliato un dispositivo condiviso per la mappa. I giocatori possono usare schede cartacee.
 
 ### Aperto
-- Chi può fare cosa: da definire con la parte di gioco (supera l'idea di permessi uguali per tutti).
+- Chi può fare le altre azioni: da definire con la parte di gioco (supera l'idea di permessi uguali per tutti).
+- Oggi chiunque abbia un account può nominarsi narratore, e quindi muovere il gruppo e resettare la campagna.
 - Uso offline con sincronizzazione.
 - Cronologia delle modifiche e annullamento.
 
@@ -235,7 +241,7 @@ Personaggi casuali e sistema fantasy generico.
 ## 12. Struttura della campagna e accesso (confermata, aggiornata il 27 dicembre)
 
 Riferimento per la chat tecnica. Descrive cosa esiste nel gioco, non come realizzarlo.
-Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia non sono ancora nell'app.
+La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, personaggi, sessioni, risorse, cronologia e procedura di viaggio (turni, meteo, eventi) non ci sono ancora.
 
 ### Contenuti (scritti dall'autore, uguali per tutte le campagne)
 - 48 Remnants, landmark, bottini, tabelle, ricordi, mappa di base.
@@ -244,6 +250,8 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 - **Campagna**: nome, codice di accesso.
   - **Partecipanti** (3-6): nickname, oppure nome per i Guest. Il Creatore della campagna è l'unico che può eliminarla e rimuovere giocatori.
     - **Personaggio attivo**: uno per partecipante. I precedenti restano in archivio (morti).
+  - **Posizione del gruppo** e **luoghi già toccati**.
+  - **Tutorial**: se si è scelto di giocare il Risveglio.
   - **Narratore di turno**: uno dei partecipanti, sempre presente (all'inizio il Creatore), modificabile in qualsiasi momento.
   - **Sessioni**: data, presenti.
   - **Mappa del territorio**: punti nascosti, visibili, raggiunti, esplorati.
@@ -262,9 +270,9 @@ Mappa, pesca dei landmark, scoperte, personaggi, sessioni, risorse e cronologia 
 
 ### Sezioni della campagna
 - **Partecipanti**: codice, elenco, narratore di turno, chi è online in quel momento.
-- **Mappa**: vista di prova della sezione 13, tutto visibile. Il Narratore muove il gruppo, di un luogo o crocevia alla volta. Si aprono solo i punti raggiungibili e i luoghi già toccati (nome e segno da lontano). Creando o resettando la campagna si sceglie se partire dal Risveglio o dall'Hub.
+- **Mappa**: vista di prova della sezione 13, con tutti i punti disegnati. Movimento e informazioni sui luoghi seguono le regole della sezione 13.
 - **Scoperte**: ancora vuota.
-- **Altro**: eliminazione della campagna.
+- **Altro**: reset dei dati (Narratore e Creatore) ed eliminazione della campagna (Creatore).
 
 ### Viste
 | Vista | Vede |
@@ -290,6 +298,17 @@ Coordinate in percentuale dell'immagine intera (larghezza / altezza, origine in 
 - La visibilità è decisa dall'autore punto per punto e applicata dall'app. Anche alcuni crocevia possono rivelare landmark.
 - Vedere un landmark e conoscere la strada per arrivarci sono cose distinte.
 - Il **risveglio** è un landmark speciale e fisso, dove i personaggi compaiono; un solo tratto da 1 turno lo collega all'hub. Con quel breve viaggio farà da tutorial (da progettare). È l'unico tratto descritto nel manuale: introduce le meccaniche principali, compreso l'arrivo all'hub. Il tutorial è facoltativo: creando o resettando una campagna si sceglie se giocare il Risveglio o partire dall'hub.
+
+### Partenza, movimento e informazioni (deciso)
+- **Partenza**: creando o resettando una campagna l'app chiede se giocare il Risveglio. Se sì, il gruppo parte dal Risveglio; se no, dall'hub.
+- **Raggiungibile**: un landmark o un crocevia è raggiungibile quando tra lui e il gruppo non c'è nient'altro, né landmark né crocevia. Il cambio di tratto sulla riva non conta come tappa.
+- Percorsi e punti raggiungibili sono **rossi**, tutto il resto è nero.
+- Il gruppo si muove solo verso un punto raggiungibile, con "Muovi il gruppo" nel pop-up. Il narratore vede quei punti più grandi e animati; i giocatori leggono che solo il narratore può muovere.
+- **Landmark raggiungibile mai toccato**: si vedono categoria ("Rovina in lontananza…") e segno da lontano, non il nome.
+- **Landmark già toccato** (il gruppo ci è arrivato): resta fissato nella campagna; nome e segno da lontano sono sempre leggibili, anche se non è più raggiungibile.
+- **Landmark non raggiungibile e mai toccato**: nessuna informazione, il tocco non apre nulla.
+- **Crocevia**: titolo generico "Crocevia", senza segno da lontano. Se non è raggiungibile non si apre nulla.
+- Risveglio e hub risultano sempre già toccati.
 
 ### Punti
 Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria ammessa.
@@ -339,6 +358,8 @@ Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria amm
 | C · Piana e laghi | (21.0 / 65.3), (33.0 / 63.5), (36.8 / 58.0), (37.5 / 47.1), (44.9 / 49.4), (54.7 / 48.5), (61.7 / 43.5), (63.1 / 27.2), (75.7 / 27.2), (75.7 / 80.7), (21.0 / 80.7) |
 
 ### Visibilità (proposta, da confermare)
+**Da riconciliare** con le regole sopra: oggi l'app mostra il segno da lontano solo dei luoghi raggiungibili o già toccati e non applica questa tabella (dall'hub la tabella vede L1, L4 e L6, mentre si può raggiungere direttamente solo L3).
+
 | Da | Si vedono |
 |---|---|
 | Risveglio | nessun landmark, solo l'hub |
@@ -353,6 +374,7 @@ Ogni punto è uno slot: nella mappa di prova la colonna Tipo è la categoria amm
 | L8 | L3, L7 |
 
 ### Aperto
+- Se la visibilità a distanza resta, oltre alla raggiungibilità, e quando l'app pesca il landmark (sezione 6).
 - Quali crocevia rivelano landmark, e quali.
 - Nessun percorso segreto in questa versione: il tipo resta disponibile per il futuro.
 - Versione finale della mappa (la regione dovrebbe essere un altopiano chiuso) e licenza dell'immagine.
