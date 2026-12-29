@@ -124,7 +124,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 
 ### Punti Sfida (PS)
 - Ogni landmark ha dei PS, che il **narratore di turno** spende in mosse contro il gruppo.
-- **L'ultima area, con il bottino fisso, si apre solo quando i PS sono esauriti.**
+- **L'ultima area, con il bottino del luogo, si apre solo quando i PS sono esauriti.** Vale sempre, che il bottino sia fisso o pescato.
 - Le conseguenze di una prova fallita sono **gratuite**: i PS comprano solo minacce nuove.
 - **Mosse base**, uguali per tutti i landmark (costi indicativi): 1 PS ostacolo con prova; 2 PS tiro su Incontri e Complicazioni; 3 PS complicazione inattesa.
 - **Mosse speciali**: 3, scritte per ogni landmark. Si sbloccano dopo aver speso circa il 30%, 50% e 70% dei PS. Per ora costano 1 PS anche se hanno molto impatto.
