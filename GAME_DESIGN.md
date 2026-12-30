@@ -1,6 +1,6 @@
 # 48 Remnants - Game design
 
-Versione di riferimento del gioco. Ultimo aggiornamento: 29 dicembre 2026.
+Versione di riferimento del gioco. Ultimo aggiornamento: 30 dicembre 2026.
 Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte non ancora confermati.
 **Attenzione: questo documento contiene i segreti dell'ambientazione.**
 
@@ -18,7 +18,7 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 ## 2. Partecipanti e ruoli
 
 ### Deciso
-- Da 3 a 6 partecipanti.
+- Da 3 a 6 partecipanti. Nei test il minimo di 3 non è imposto.
 - **Creatore della campagna**: è il solo che può eliminare la campagna e rimuovere altri giocatori.
 - **Guest**: giocatore senza dispositivo. Non può diventare narratore.
 - Ogni cambio di narratore va confermato.
@@ -42,14 +42,42 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 ### Deciso
 - 48 personaggi pregenerati, i "Remnants". I giocatori li scelgono, non li creano.
 - Sono tutti mezzosangue.
+- **Ogni partecipante deve avere un personaggio, narratore compreso.** Il device condiviso non ne ha.
+- La scelta avviene nella sessione 0 (sezione 4).
+- Due partecipanti della stessa campagna non possono avere lo stesso personaggio.
 - I remnant non scelti esistono nella regione (vivi, ostili o morti). Chi sostituisce un morto è qualcuno di cui si è già sentito parlare.
 - Alla morte di un personaggio il giocatore ne sceglie un altro.
+- Un personaggio morto o abbandonato non torna disponibile.
+
+### Scelta nell'app (deciso)
+- Si sceglie da **Partecipanti**, toccando la propria riga, che mostra il nome del personaggio o "Senza personaggio".
+- **Chi non ha un personaggio** trova bloccate Mappa e Scoperte: toccandole compare un pop-up che invita a sceglierlo, con un pulsante che porta alla scelta. Home, Profilo, Partecipanti e Altro restano accessibili.
+- **Finché non tutti hanno un personaggio** il gruppo non si muove e non si esplora, nemmeno per il narratore. Non c'è un pulsante di avvio: quando l'ultimo sceglie, il gioco si sblocca.
+- Due viste selezionabili: **griglia** e **carosello** con immagine grande. In più "Scegli per me".
+- Si vede poco: immagine, nome, stirpe e una riga di carattere. Niente che riveli il ruolo nella squadra.
+- La scelta si conferma ed è definitiva. Solo il **Creatore** può rimuovere un personaggio (anche il proprio) e permettere di sceglierne un altro. La campagna non si resetta: si perdono solo i dati legati a quel personaggio.
+- Per i Guest sceglie un altro partecipante a nome loro.
+- Chi entra a campagna avviata, o resta senza personaggio, non interrompe un viaggio o un'esplorazione in corso: il blocco scatta alla mossa successiva.
+
+### Scheda personaggio (proposta)
+| Campo | Chi lo vede |
+|---|---|
+| Codice (fisso) | nessuno |
+| Nome, immagine, stirpe, riga di carattere | tutti, alla scelta |
+| Ruolo nella squadra (segreto) | nessuno, finché il gioco non lo rivela |
 
 ### Aperto
+- Quali dati si perdono rimuovendo un personaggio.
+- Se il personaggio rimosso dal Creatore torni disponibile (proposta: sì, è una correzione e non un abbandono).
+- Se il reset della campagna conservi i personaggi scelti (proposta: sì).
+- Valori di gioco della scheda, legati al sistema di risoluzione.
 - Se la morte sia reversibile.
 - Rivelazioni personali. Proposta: legate a gruppi (stirpe o ruolo nella squadra), per contenere la scrittura.
 
 ## 4. Flusso di una sessione
+
+### Sessione 0 (deciso)
+Molto rapida: ci si trova, si definiscono gli aspetti fondamentali della partita, ognuno sceglie il personaggio e si inizia.
 
 ### Deciso
 1. **Ripasso**: il narratore apre la mappa delle scoperte e la ripercorre con i giocatori.
@@ -280,7 +308,7 @@ La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, persona
 - Il **device condiviso** si collega con il solo codice, senza email né nickname. È un giocatore neutro: non conta nei partecipanti, non può essere narratore e per ora mostra soltanto. Uno per campagna; i membri possono scollegarlo.
 
 ### Sezioni della campagna
-- **Partecipanti**: codice, elenco, narratore di turno, chi è online in quel momento.
+- **Partecipanti**: codice, elenco, personaggio di ciascuno e scelta, narratore di turno, chi è online in quel momento.
 - **Mappa**: vista di prova della sezione 13, che si scopre esplorando. Movimento e informazioni sui luoghi seguono le regole della sezione 13.
 - **Scoperte**: ancora vuota.
 - **Altro**: reset dei dati (Narratore e Creatore) ed eliminazione della campagna (Creatore).
