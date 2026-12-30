@@ -299,3 +299,10 @@ svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna, svg.crocevia { f
 .preview img { width: min(100%, 12rem, 30vh); margin-bottom: .5rem; }
 dialog:has(.preview) :is(h2, p) { text-align: center; }
 dialog { max-height: calc(100% - 2rem); overflow-x: hidden; }
+
+/* Crediti e diritti */
+.legal { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid #46405f; text-align: center; font-size: .95rem; }
+.legal p { margin: 0; }
+.credits h3 { margin: 1.5rem 0 .25rem; font: 600 1rem/1.3 var(--font-title); color: var(--accent); }
+.credits p { margin: 0 0 .75rem; }
+.credits a { color: var(--accent); overflow-wrap: anywhere; }

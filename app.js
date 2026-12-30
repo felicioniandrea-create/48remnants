@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=67';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=68';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -466,6 +466,29 @@ function guestLink() {
   return b;
 }
 
+// Solo in home: a chi appartengono i materiali, e la pagina di dettaglio.
+const CONTACT = '48remnants.rpg@gmail.com';
+const legalFooter = () => el('footer', { className: 'legal' },
+  el('p', { textContent: 'Prototipo non commerciale in fase di test. Alcuni materiali sono segnaposto di terzi, che ne conservano i diritti.' }),
+  button('Crediti e diritti', () => { go('credits'); scrollTo(0, 0); }, 'link'));
+
+function creditsPage() {
+  const part = (title, ...texts) => [el('h3', { textContent: title }), ...texts.map((t) => el('p', { textContent: t }))];
+  return [
+    backButton(),
+    el('section', { className: 'credits' },
+      el('h2', { textContent: 'Crediti e diritti' }),
+      ...part('Il progetto', '48 Remnants è un gioco di ruolo in sviluppo. Questa app è un prototipo per prove fra un gruppo ristretto: non è in vendita, non ha pubblicità e non genera guadagni.'),
+      ...part('Materiali di terzi',
+        'Le immagini dei personaggi sono concept art di FromSoftware, usate come segnaposto temporanei. La mappa è un’immagine di un autore che non siamo riusciti a identificare, qui modificata.',
+        'Non ne rivendichiamo la paternità: i diritti restano ai rispettivi titolari. Questo progetto non è affiliato a FromSoftware né approvato da lei. Questi materiali saranno sostituiti prima di un’eventuale pubblicazione.'),
+      ...part('Sei l’autore o il titolare di qualcosa che vedi qui?', 'Scrivici: aggiungeremo il credito o rimuoveremo il materiale.'),
+      el('p', {}, el('a', { href: `mailto:${CONTACT}`, textContent: CONTACT })),
+      ...part('Contenuti originali', 'Nome, regole e testi originali di 48 Remnants: © 2026, tutti i diritti riservati.'),
+      ...part('Componenti usati', 'Leaflet (licenza BSD 2-Clause), font Cinzel ed EB Garamond (SIL Open Font License).')),
+  ];
+}
+
 function home() {
   const joinSection = form('Entra in una campagna', [field('Codice', 'code', { maxLength: 6 })], 'Entra', (v) => join(v.code));
   joinSection.append(button('Vuoi inserire un device condiviso?', openTableDialog, 'link below'));
@@ -473,6 +496,7 @@ function home() {
     auth && campaignsSection(),
     joinSection,
     form('Crea campagna', [field('Nome della campagna', 'name', { maxLength: 60 })], 'Crea', (v) => create(v.name)),
+    legalFooter(),
   ];
 }
 
@@ -1256,7 +1280,7 @@ function show() {
   }
   syncPresence();
   clearInterval(timer);
-  let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, campaigns: campaignsPage }[page];
+  let screen = { home, login: loginPage, code: codePage, nickname: nicknamePage, profile: profilePage, campaigns: campaignsPage, credits: creditsPage }[page];
   const phase = phaseNow();
   const onRoad = phase !== null; // viaggio o esplorazione: schermata bloccata
   if (phase && phase !== wasPhase) { document.querySelectorAll('dialog').forEach((d) => d.close()); showError(''); scrollTo(0, 0); }
