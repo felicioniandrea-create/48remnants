@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=65';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=66';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -755,9 +755,9 @@ function syncRoster() {
 async function pickCharacter(c) {
   const target = campaign.participants.find((p) => p.id === choosing);
   const card = el('div', { className: 'preview' }, picture(c),
-    el('p', { className: 'lineage', textContent: c.lineage }), el('p', { textContent: c.tagline }));
-  const who = target?.guest ? `Sarà il personaggio di ${target.name}. ` : '';
-  if (!(await confirmDialog(`Scegliere ${c.name}?`, `${who}La scelta è definitiva.`, 'Scegli', card))) return;
+    el('strong', { textContent: c.name }), el('span', { className: 'lineage', textContent: c.lineage }));
+  const title = target?.guest ? `È il personaggio di ${target.name}?` : 'È il tuo personaggio?';
+  if (!(await confirmDialog(title, 'La scelta è definitiva, solo il Creatore della campagna può annullarla.', 'Scegli', card))) return;
   await run(async () => {
     try {
       campaign = await rpc('choose_character', { p_code: campaign.code, p_participant: target.id, p_character: c.code });
@@ -779,12 +779,13 @@ async function pickCharacter(c) {
 
 const taken = (c) => (c.taken_by ? `Scelto da ${c.taken_by}` : c.gone ? 'Non disponibile' : '');
 const description = (c) => [el('strong', { textContent: c.name }), el('span', { className: 'lineage', textContent: c.lineage }),
-  el('span', { textContent: c.tagline }), taken(c) && el('span', { className: 'taken', textContent: taken(c) })];
+  el('span', { className: 'tagline', textContent: c.tagline }), taken(c) && el('span', { className: 'taken', textContent: taken(c) })];
 
 function grid(list) {
   return el('div', { className: 'roster-grid' }, ...list.map((c) => {
     const b = el('button', { type: 'button', className: 'character-card', onclick: () => pickCharacter(c), disabled: !!taken(c) },
-      bust(picture(c)), ...description(c).filter(Boolean));
+      // In griglia niente stirpe.
+      bust(picture(c)), ...description(c).filter((part) => part && !part.classList.contains('lineage')));
     return b;
   }));
 }
@@ -831,7 +832,7 @@ function characterPage() {
     backButton(leaveChoice, 'Torna ai partecipanti'),
     el('section', { className: 'stack choose' },
       el('h2', { textContent: target.guest ? `Scegli per ${target.name}` : 'Scegli il personaggio' }),
-      el('div', { className: 'view-switch' }, option('grid', 'Griglia'), option('carousel', 'Carosello')),
+      el('div', { className: 'view-bar' }, el('div', { className: 'view-switch' }, option('grid', 'Griglia'), option('carousel', 'Carosello'))),
       roster ? (view === 'grid' ? grid(roster.list) : carousel(roster.list)) : el('p', { textContent: 'Caricamento…' })),
   ];
 }

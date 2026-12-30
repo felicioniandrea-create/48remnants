@@ -265,11 +265,13 @@ svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna, svg.crocevia { f
 .choosing main { padding-top: 4.5rem; }
 .choose h2 { margin: 0; text-align: center; }
 .choose { grid-template-columns: minmax(0, 1fr); }
+/* Le due viste restano in alto mentre si scorre. */
+.view-bar { position: sticky; top: 0; z-index: 2; margin: 0 -1.25rem; padding: .5rem 1.25rem; background: var(--bg); }
 .view-switch { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; background: var(--surface); border: 1px solid #46405f; border-radius: 999px; }
 .view-switch button { min-height: 2.5rem; background: transparent; color: var(--text); border: 0; border-radius: 999px; }
 .view-switch button[aria-pressed="true"] { background: rgb(0 0 0 / .4); color: var(--accent); }
-.roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.character-card { display: grid; align-content: start; justify-items: center; gap: .125rem; padding: .5rem; background: var(--surface); color: var(--text); border: 1px solid #46405f; border-radius: .625rem; line-height: 1.3; overflow-wrap: anywhere; }
+.roster-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem .75rem; padding-top: .5rem; }
+.character-card { display: grid; align-content: start; justify-items: center; gap: .125rem; position: relative; padding: 0 0 .625rem; background: var(--surface); color: var(--text); border: 1px solid #46405f; border-radius: .625rem; line-height: 1.3; overflow-wrap: anywhere; }
 .slide img, .preview img { display: block; height: auto; aspect-ratio: 3 / 4; object-fit: contain; }
 /* Mezzo busto (griglia e schermata dopo la scelta): un quadrato largo il 60% dell'immagine,
    centrato, che parte dal bordo alto. Per immagini 3:4. */
@@ -277,6 +279,11 @@ svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna, svg.crocevia { f
 .bust img { display: block; width: 166.667%; height: auto; max-width: none; aspect-ratio: 3 / 4; margin: 0 0 0 -33.333%; }
 .character-card:disabled img, .slide.unavailable img { filter: grayscale(1); opacity: .4; }
 .character-card:disabled { opacity: 1; }
+.character-card > * { max-width: 100%; padding-inline: .5rem; }
+.character-card .bust { padding: 0; margin-bottom: .375rem; background: rgb(0 0 0 / .45); border-bottom: 1px solid #46405f; border-radius: .625rem .625rem 0 0; }
+.character-card .tagline { font-size: 1rem; }
+/* "Scelto da…" è un'etichetta a cavallo del lato alto della card. */
+.character-card .taken { position: absolute; top: 0; left: 50%; translate: -50% -50%; width: max-content; max-width: calc(100% + .5rem); padding: .125rem .625rem; background: var(--accent); color: var(--bg); border-radius: 999px; font-size: .85rem; opacity: 1; }
 .lineage { color: var(--accent); font-size: .95rem; }
 .taken { font-size: .9rem; font-weight: 700; opacity: .8; }
 /* Il carosello è l'unico punto che scorre di lato. */
@@ -287,5 +294,6 @@ svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna, svg.crocevia { f
 .slide button { justify-self: stretch; margin-top: .5rem; }
 .carousel-nav { display: flex; align-items: center; justify-content: space-between; margin-top: .75rem; }
 .preview { display: grid; justify-items: center; text-align: center; }
-.preview img { width: min(100%, 12rem, 30vh); }
+.preview img { width: min(100%, 12rem, 30vh); margin-bottom: .5rem; }
+dialog:has(.preview) :is(h2, p) { text-align: center; }
 dialog { max-height: calc(100% - 2rem); overflow-x: hidden; }
