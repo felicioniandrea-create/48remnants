@@ -48,6 +48,8 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 - I remnant non scelti esistono nella regione (vivi, ostili o morti). Chi sostituisce un morto è qualcuno di cui si è già sentito parlare.
 - Alla morte di un personaggio il giocatore ne sceglie un altro.
 - Un personaggio morto o abbandonato non torna disponibile.
+- Un personaggio rimosso dal Creatore torna invece disponibile: è una correzione, non un abbandono.
+- Il reset della campagna conserva i personaggi scelti.
 
 ### Scelta nell'app (deciso)
 - Si sceglie da **Partecipanti**, toccando la propria riga, che mostra il nome del personaggio o "Senza personaggio".
@@ -68,8 +70,6 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 
 ### Aperto
 - Quali dati si perdono rimuovendo un personaggio.
-- Se il personaggio rimosso dal Creatore torni disponibile (proposta: sì, è una correzione e non un abbandono).
-- Se il reset della campagna conservi i personaggi scelti (proposta: sì).
 - Valori di gioco della scheda, legati al sistema di risoluzione.
 - Se la morte sia reversibile.
 - Rivelazioni personali. Proposta: legate a gruppi (stirpe o ruolo nella squadra), per contenere la scrittura.
