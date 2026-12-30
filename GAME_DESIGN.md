@@ -47,22 +47,29 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 - Due partecipanti della stessa campagna non possono avere lo stesso personaggio.
 - I remnant non scelti esistono nella regione (vivi, ostili o morti). Chi sostituisce un morto è qualcuno di cui si è già sentito parlare.
 - Alla morte di un personaggio il giocatore ne sceglie un altro.
-- Un personaggio morto o abbandonato non torna disponibile.
-- Un personaggio rimosso dal Creatore torna invece disponibile: è una correzione, non un abbandono.
+- Un personaggio morto o abbandonato non torna disponibile. Lo abbandona chi **esce** da solo dalla campagna.
+- Torna invece disponibile se il Creatore rimuove il personaggio o il giocatore: è una correzione, non un abbandono.
 - Il reset della campagna conserva i personaggi scelti.
-- Chi **esce** da solo dalla campagna abbandona il personaggio, che non torna disponibile. Se è il Creatore a **rimuovere il giocatore**, il personaggio torna disponibile.
 
 ### Scelta nell'app (deciso)
 - Si sceglie da **Partecipanti**, toccando la propria riga, che mostra il nome del personaggio o "Senza personaggio".
 - **Chi non ha un personaggio** trova bloccate Mappa e Scoperte: toccandole compare un pop-up che invita a sceglierlo, con un pulsante che porta alla scelta. Home, Profilo, Partecipanti e Altro restano accessibili.
 - **Finché non tutti hanno un personaggio** il gruppo non si muove e non si esplora, nemmeno per il narratore. Non c'è un pulsante di avvio: quando l'ultimo sceglie, il gioco si sblocca.
-- Due viste selezionabili: **griglia** e **carosello** con immagine grande.
-- Si vede poco: immagine, nome, stirpe e una riga di carattere. Niente che riveli il ruolo nella squadra.
-- La scelta si conferma ed è definitiva. Solo il **Creatore** può rimuovere un personaggio (anche il proprio) e permettere di sceglierne un altro. La campagna non si resetta: si perdono solo i dati legati a quel personaggio.
+- Due viste, selezionabili da un selettore che resta in alto scorrendo: **griglia** (mezzo busto, nome e riga di carattere) e **carosello** (figura intera, nome, stirpe e riga di carattere).
+- I personaggi già presi restano visibili ma spenti, con l'etichetta "Scelto da…" o "Non disponibile".
+- Si vede poco: immagine, nome, stirpe (non in griglia) e una riga di carattere. Niente che riveli il ruolo nella squadra.
+- La conferma ("È il tuo personaggio?") mostra immagine, nome e stirpe e avverte che la scelta è definitiva. Segue una breve schermata di passaggio: "[nome], il tuo viaggio ha inizio…".
+- Solo il **Creatore** può annullarla: rimuove un personaggio (anche il proprio) e permette di sceglierne un altro. La campagna non si resetta: si perdono solo i dati legati a quel personaggio.
 - Per i Guest sceglie un altro partecipante a nome loro.
 - Chi entra a campagna avviata, o resta senza personaggio, non interrompe un viaggio o un'esplorazione in corso: il blocco scatta alla mossa successiva.
 
-### Scheda personaggio (proposta)
+### Immagini (deciso)
+Una sola immagine per personaggio: figura intera, verticale 3:4, sfondo trasparente. Il mezzo busto è un ritaglio fatto dall'app. Quelle attuali sono provvisorie (12, ripetute sui 48) e vanno sostituite prima di mostrare il gioco fuori dal gruppo di test.
+
+### Scheda personaggio
+Dalla riga di un partecipante che ha già scelto si apre **Scheda del personaggio**: per ora è una pagina vuota, i contenuti si decideranno più avanti.
+
+Dati alla scelta (proposta):
 | Campo | Chi lo vede |
 |---|---|
 | Codice (fisso) | nessuno |
@@ -71,6 +78,7 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 
 ### Aperto
 - Quali dati si perdono rimuovendo un personaggio.
+- Cosa contiene la scheda, e chi può aprire quella degli altri (oggi tutti i partecipanti).
 - Valori di gioco della scheda, legati al sistema di risoluzione.
 - Se la morte sia reversibile.
 - Rivelazioni personali. Proposta: legate a gruppi (stirpe o ruolo nella squadra), per contenere la scrittura.
@@ -281,7 +289,7 @@ Personaggi casuali e sistema fantasy generico.
 ## 12. Struttura della campagna e accesso (confermata, aggiornata il 27 dicembre)
 
 Riferimento per la chat tecnica. Descrive cosa esiste nel gioco, non come realizzarlo.
-La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, sessioni, risorse, cronologia e procedura di viaggio (turni, meteo, eventi) non ci sono ancora. I personaggi ci sono in versione di prova (48 segnaposto): scelta, rimozione e blocchi di mappa e movimento come in sezione 3.
+La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, sessioni, risorse, cronologia e procedura di viaggio (turni, meteo, eventi) non ci sono ancora. La scelta dei personaggi è completa (scelta, rimozione, blocchi di mappa e movimento, come in sezione 3); nomi, stirpi, righe di carattere, ruoli e immagini sono ancora di prova, la scheda è vuota e la morte di un personaggio non c'è ancora.
 
 ### Contenuti (scritti dall'autore, uguali per tutte le campagne)
 - 48 Remnants, landmark, bottini, tabelle, ricordi, mappa di base.
@@ -289,7 +297,7 @@ La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, session
 ### Campagna (lo stato di un gruppo)
 - **Campagna**: nome, codice di accesso.
   - **Partecipanti** (3-6): nickname, oppure nome per i Guest. Il Creatore della campagna è l'unico che può eliminarla e rimuovere giocatori.
-    - **Personaggio attivo**: uno per partecipante. I precedenti restano in archivio (morti).
+    - **Personaggio attivo**: uno per partecipante. I precedenti restano in archivio (morti o abbandonati).
   - **Posizione del gruppo**, **luoghi già toccati** e **parti di mappa scoperte**.
   - **Tutorial**: se si è scelto di giocare il Risveglio.
   - **Narratore di turno**: uno dei partecipanti, sempre presente (all'inizio il Creatore), modificabile in qualsiasi momento.
