@@ -306,3 +306,5 @@ dialog { max-height: calc(100% - 2rem); overflow-x: hidden; }
 .credits h3 { margin: 1.5rem 0 .25rem; font: 600 1rem/1.3 var(--font-title); color: var(--accent); }
 .credits p { margin: 0 0 .75rem; }
 .credits a { color: var(--accent); overflow-wrap: anywhere; }
+.on-credits header { display: none; }
+.on-credits .credits { padding-top: 2.25rem; }

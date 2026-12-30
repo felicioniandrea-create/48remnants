@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=68';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=69';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -1300,6 +1300,7 @@ function show() {
   const inCampaign = !onRoad && !picking && !onSheet && Boolean(campaign) && page !== 'profile';
   document.body.classList.toggle('choosing', picking || onSheet);
   document.body.classList.toggle('travelling', onRoad);
+  document.body.classList.toggle('on-credits', !onRoad && !campaign && page === 'credits');
   document.body.classList.toggle('in-campaign', inCampaign);
   const title = document.getElementById('campaign-title');
   title.textContent = inCampaign ? campaign.name : '';
