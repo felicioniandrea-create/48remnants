@@ -217,13 +217,15 @@ function popupContent(id, p, reachable) {
   box.querySelector('h3').textContent = title;
   box.querySelector('button').onclick = () => map.closePopup();
   if (!crossroads) L.DomUtil.create('p', '', box).textContent = signs[id] || NO_SIGN;
-  if (near && !state.onMove) L.DomUtil.create('p', 'only-narrator', box).textContent = 'Solo il Narratore può muovere il gruppo';
+  const note = (text) => { L.DomUtil.create('p', 'only-narrator', box).textContent = text; };
+  if (near && !state.waiting && !state.onMove) note('Solo il Narratore può muovere il gruppo');
   const explorable = here && !crossroads && p.type !== 'hub' && !state.looted.includes(id);
   if (explorable && state.onExplore) {
     const go = L.DomUtil.create('button', 'move', box);
     Object.assign(go, { type: 'button', textContent: 'Esplora' });
     go.onclick = () => { const { onExplore } = state; map.closePopup(); onExplore(id); };
-  } else if (explorable) L.DomUtil.create('p', 'only-narrator', box).textContent = 'Solo il Narratore può avviare l’esplorazione';
+  } else if (explorable && !state.waiting) note('Solo il Narratore può avviare l’esplorazione');
+  if (state.waiting && (near || explorable)) note(state.waiting);
   if (near && state.onMove) {
     const move = L.DomUtil.create('button', 'move', box);
     Object.assign(move, { type: 'button', textContent: 'Muovi il gruppo' });
@@ -354,8 +356,8 @@ export function showMap(container, key, space, next) {
   container.style.setProperty('--bottom', `${space.bottom}px`);
   const moved = next.group !== state.group;
   // Si ridisegna solo se qualcosa è cambiato, per non chiudere un pop-up aperto.
-  const drawn = JSON.stringify([next.group, next.trail, next.visited, next.looted, !!next.onMove]);
-  const changed = drawn !== JSON.stringify([state.group, state.trail, state.visited, state.looted, !!state.onMove]) || !layer.getLayers().length;
+  const drawn = JSON.stringify([next.group, next.trail, next.visited, next.looted, !!next.onMove, next.waiting]);
+  const changed = drawn !== JSON.stringify([state.group, state.trail, state.visited, state.looted, !!state.onMove, state.waiting]) || !layer.getLayers().length;
   state = next;
   const fresh = shownFor !== key || opening;
   shownFor = key;

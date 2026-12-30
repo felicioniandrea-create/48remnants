@@ -50,12 +50,13 @@ Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte n
 - Un personaggio morto o abbandonato non torna disponibile.
 - Un personaggio rimosso dal Creatore torna invece disponibile: è una correzione, non un abbandono.
 - Il reset della campagna conserva i personaggi scelti.
+- Chi **esce** da solo dalla campagna abbandona il personaggio, che non torna disponibile. Se è il Creatore a **rimuovere il giocatore**, il personaggio torna disponibile.
 
 ### Scelta nell'app (deciso)
 - Si sceglie da **Partecipanti**, toccando la propria riga, che mostra il nome del personaggio o "Senza personaggio".
 - **Chi non ha un personaggio** trova bloccate Mappa e Scoperte: toccandole compare un pop-up che invita a sceglierlo, con un pulsante che porta alla scelta. Home, Profilo, Partecipanti e Altro restano accessibili.
 - **Finché non tutti hanno un personaggio** il gruppo non si muove e non si esplora, nemmeno per il narratore. Non c'è un pulsante di avvio: quando l'ultimo sceglie, il gioco si sblocca.
-- Due viste selezionabili: **griglia** e **carosello** con immagine grande. In più "Scegli per me".
+- Due viste selezionabili: **griglia** e **carosello** con immagine grande.
 - Si vede poco: immagine, nome, stirpe e una riga di carattere. Niente che riveli il ruolo nella squadra.
 - La scelta si conferma ed è definitiva. Solo il **Creatore** può rimuovere un personaggio (anche il proprio) e permettere di sceglierne un altro. La campagna non si resetta: si perdono solo i dati legati a quel personaggio.
 - Per i Guest sceglie un altro partecipante a nome loro.
@@ -280,7 +281,7 @@ Personaggi casuali e sistema fantasy generico.
 ## 12. Struttura della campagna e accesso (confermata, aggiornata il 27 dicembre)
 
 Riferimento per la chat tecnica. Descrive cosa esiste nel gioco, non come realizzarlo.
-La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, personaggi, sessioni, risorse, cronologia e procedura di viaggio (turni, meteo, eventi) non ci sono ancora.
+La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, sessioni, risorse, cronologia e procedura di viaggio (turni, meteo, eventi) non ci sono ancora. I personaggi ci sono in versione di prova (48 segnaposto): scelta, rimozione e blocchi di mappa e movimento come in sezione 3.
 
 ### Contenuti (scritti dall'autore, uguali per tutte le campagne)
 - 48 Remnants, landmark, bottini, tabelle, ricordi, mappa di base.

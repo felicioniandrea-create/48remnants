@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=60';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=61';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -89,7 +89,10 @@ async function token() {
   return auth?.access ?? null;
 }
 
-const rpc = async (name, args = {}) => request(`/rest/v1/rpc/${name}`, args, await token());
+// Il device condiviso legge la campagna senza accesso: è neutro anche sul telefono di un giocatore.
+const TABLE_READS = ['get_campaign', 'get_map_signs'];
+const rpc = async (name, args = {}) => request(`/rest/v1/rpc/${name}`, args,
+  session.table && TABLE_READS.includes(name) ? null : await token());
 
 async function sendCode(email) {
   const back = encodeURIComponent(location.origin + location.pathname);
@@ -312,12 +315,13 @@ async function resume() {
 const dialogActions = (dialog, confirmButton) => el('div', { className: 'dialog-actions' },
   button('Annulla', () => dialog.close(), 'secondary'), confirmButton);
 
-function confirmDialog(title, text, label) {
+function confirmDialog(title, text, label, extra) {
   return new Promise((resolve) => {
     const dialog = el('dialog');
     const ok = button(label, () => dialog.close('ok'));
     dialog.append(el('div', { className: 'stack' },
       el('h2', { textContent: title }),
+      extra,
       el('p', { textContent: text }),
       dialogActions(dialog, ok)));
     dialog.onclose = () => { dialog.remove(); resolve(dialog.returnValue === 'ok'); };
@@ -359,7 +363,7 @@ const PROFILE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none
 // In alto a destra: "Accedi" prima dell'accesso, icona profilo dopo.
 function corner() {
   // Durante accesso e nickname niente scorciatoie: si completa il percorso o si torna indietro.
-  if (['login', 'code', 'nickname'].includes(page) || (campaign && session.table)) return null;
+  if (['login', 'code', 'nickname', 'character'].includes(page) || (campaign && session.table)) return null;
   if (!auth) {
     return button('Accedi', () => { setIntent(null); session = {}; campaign = null; save(); go('login'); }, 'corner link');
   }
@@ -531,7 +535,18 @@ function participantMenu(p) {
   const exit = p.id === campaign.me
     ? menuItem('Esci dalla campagna', leaveCampaign, 'danger')
     : campaign.mine && !p.creator && menuItem('Rimuovi dalla campagna', () => removeParticipant(p), 'danger');
-  return moreMenu(`p-${p.id}`, [role, exit]);
+  // Il personaggio si sceglie per sé o per un Guest; solo il Creatore può toglierlo.
+  const pick = !p.character && (p.id === campaign.me || (p.guest && campaign.me))
+    && menuItem(p.guest ? `Scegli il personaggio per ${p.name}` : 'Scegli il personaggio', () => chooseFor(p.id));
+  const drop = p.character && campaign.mine && menuItem('Rimuovi personaggio', () => removeCharacter(p), 'danger');
+  return moreMenu(`p-${p.id}`, [pick, role, drop, exit]);
+}
+
+async function removeCharacter(p) {
+  if (await confirmDialog('Rimuovere il personaggio?',
+    `${p.character.name} torna disponibile e ${p.id === campaign.me ? 'potrai sceglierne' : `per ${p.name} si potrà sceglierne`} un altro.`, 'Rimuovi')) {
+    await changeParticipant('remove_character', p.id);
+  }
 }
 
 async function changeParticipant(fn, id) {
@@ -566,6 +581,7 @@ async function leaveCampaign() {
     const notes = last
       ? ['Sei l\'unico giocatore con un dispositivo: uscendo, la campagna sarà eliminata e tutti i suoi dati andranno persi.']
       : [`Lascerai "${data.name}".`,
+        me.character && `${me.character.name} non potrà più essere scelto in questa campagna.`,
         data.narrator_id === data.me && 'Il ruolo di Narratore passerà a un altro giocatore a caso.',
         me.creator && 'Il ruolo di Creatore passerà a un altro giocatore.'];
     const confirmed = await confirmDialog(last ? 'Uscire ed eliminare la campagna?' : 'Uscire dalla campagna?',
@@ -649,13 +665,14 @@ function lobby() {
             el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
             p.creator && el('span', { className: 'hint', textContent: 'Creatore della campagna' }),
             p.guest && el('span', { className: 'hint', textContent: 'Guest' }),
-            p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' })),
+            p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' }),
+            el('span', { className: p.character ? 'character' : 'character none', textContent: p.character?.name ?? 'Senza personaggio' })),
           !isTable && participantMenu(p));
         return isTable ? li : participantRow(li);
       }),
         campaign.table && tableRow()),
       !isTable && count < 6 && guestLink(),
-      count < 3 && el('p', { textContent: 'Per giocare servono almeno 3 partecipanti.' })),
+      campaign.missing > 0 && el('p', { textContent: `${missingLabel(campaign.missing)} per iniziare.` })),
   ];
 }
 
@@ -669,12 +686,28 @@ const TABS = [
 ];
 const currentTab = () => TABS.find((t) => t.id === session.tab) ?? TABS[0];
 
+// Senza personaggio, Mappa e Scoperte restano chiuse (il server non manda la mappa).
+const LOCKABLE = ['map', 'finds'];
+const lockedOut = () => !session.table && !!campaign?.participants.some((p) => p.id === campaign.me && !p.character);
+const LOCK_ICON = icon('<path d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z"/>');
+const missingLabel = (n) => (n === 1 ? 'Manca 1 personaggio' : `Mancano ${n} personaggi`);
+
+async function askCharacter() {
+  if (await confirmDialog('Scegli il tuo personaggio', 'Mappa e Scoperte si aprono dopo la scelta.', 'Scegli')) chooseFor(campaign.me);
+}
+
 function tabBar() {
   return el('nav', { className: 'tabbar', ariaLabel: 'Sezioni della campagna' }, ...TABS.map((t) => {
+    const locked = lockedOut() && LOCKABLE.includes(t.id);
     const b = el('button', { type: 'button', innerHTML: t.icon, onclick: () => {
+      if (locked) return askCharacter();
       session.tab = t.id; openMenu = null; save(); showError(''); show(); scrollTo(0, 0);
     } });
     b.append(el('span', { textContent: t.label }));
+    if (locked) {
+      b.append(el('span', { className: 'lock', innerHTML: LOCK_ICON }));
+      b.setAttribute('aria-label', `${t.label}, bloccata`);
+    }
     if (t === currentTab()) b.setAttribute('aria-current', 'page');
     return b;
   }));
@@ -685,6 +718,108 @@ function campaignPage() {
     !session.table && backButton(goHome, 'Torna all\'inizio'),
     ...(currentTab().content?.() ?? []),
     tabBar(),
+  ];
+}
+
+// ---------- Scelta del personaggio ----------
+
+let choosing = null; // partecipante per cui si sta scegliendo
+let roster = null; // { key, list }: i 48 con chi li ha presi
+let rosterLoading = null;
+let slide = 0; // personaggio inquadrato nel carosello
+const rosterKey = () => `${campaign.code} ${campaign.participants.map((p) => `${p.id}:${p.character?.code ?? ''}`).join()}`;
+const picture = (c, small) => el('img', { src: `assets/personaggi/${small ? 'mini/' : ''}${encodeURIComponent(c.image)}`, alt: '', loading: 'lazy', width: 3, height: 4 });
+
+function chooseFor(id) {
+  choosing = id; slide = 0; roster = null; go('character'); scrollTo(0, 0);
+}
+function leaveChoice() {
+  page = 'home'; choosing = null; session.tab = 'players'; save(); showError(''); show(); scrollTo(0, 0);
+}
+
+function syncRoster() {
+  const key = rosterKey();
+  if (roster?.key === key || rosterLoading === key) return;
+  rosterLoading = key;
+  rpc('list_characters', { p_code: campaign.code })
+    .then((list) => { roster = { key, list }; rosterLoading = null; if (page === 'character') show(); })
+    .catch((e) => { rosterLoading = null; showError(e.message); });
+}
+
+async function pickCharacter(c) {
+  const target = campaign.participants.find((p) => p.id === choosing);
+  const card = el('div', { className: 'preview' }, picture(c),
+    el('p', { className: 'lineage', textContent: c.lineage }), el('p', { textContent: c.tagline }));
+  const who = target?.guest ? `Sarà il personaggio di ${target.name}. ` : '';
+  if (!(await confirmDialog(`Scegliere ${c.name}?`, `${who}La scelta è definitiva.`, 'Scegli', card))) return;
+  await run(async () => {
+    try {
+      campaign = await rpc('choose_character', { p_code: campaign.code, p_participant: target.id, p_character: c.code });
+    } catch (e) {
+      roster = null; // forse l'ha appena preso qualcun altro: si ricarica l'elenco
+      syncRoster();
+      throw e;
+    }
+    leaveChoice();
+  });
+}
+
+const taken = (c) => (c.taken_by ? `Scelto da ${c.taken_by}` : c.gone ? 'Non disponibile' : '');
+const description = (c) => [el('strong', { textContent: c.name }), el('span', { className: 'lineage', textContent: c.lineage }),
+  el('span', { textContent: c.tagline }), taken(c) && el('span', { className: 'taken', textContent: taken(c) })];
+
+function grid(list) {
+  return el('div', { className: 'roster-grid' }, ...list.map((c) => {
+    const b = el('button', { type: 'button', className: 'character-card', onclick: () => pickCharacter(c), disabled: !!taken(c) },
+      picture(c, true), ...description(c).filter(Boolean));
+    return b;
+  }));
+}
+
+function carousel(list) {
+  const track = el('div', { className: 'carousel' }, ...list.map((c) => el('div', { className: taken(c) ? 'slide unavailable' : 'slide' },
+    picture(c), ...description(c).filter(Boolean),
+    !taken(c) && button('Scegli', () => pickCharacter(c)))));
+  const count = el('span', { className: 'count' });
+  const arrow = (text, label, step) => {
+    const b = el('button', { type: 'button', className: 'icon-button', textContent: text,
+      onclick: () => track.scrollTo({ left: (slide + step) * track.clientWidth, behavior: 'smooth' }) });
+    b.setAttribute('aria-label', label);
+    return b;
+  };
+  const back = arrow('\u2039', 'Precedente', -1);
+  const next = arrow('\u203a', 'Successivo', 1);
+  const mark = () => {
+    count.textContent = `${slide + 1} di ${list.length}`;
+    back.disabled = slide <= 0;
+    next.disabled = slide >= list.length - 1;
+  };
+  track.onscroll = () => {
+    if (!track.clientWidth) return;
+    slide = Math.round(track.scrollLeft / track.clientWidth);
+    mark();
+  };
+  mark();
+  // Dopo un aggiornamento si torna sullo stesso personaggio.
+  const at = slide;
+  requestAnimationFrame(() => { track.scrollLeft = at * track.clientWidth; });
+  return el('div', {}, track, el('div', { className: 'carousel-nav' }, back, count, next));
+}
+
+function characterPage() {
+  const target = campaign.participants.find((p) => p.id === choosing);
+  const view = read('remnants-view') === 'carousel' ? 'carousel' : 'grid';
+  const option = (id, label) => {
+    const b = el('button', { type: 'button', textContent: label, onclick: () => { write('remnants-view', id); show(); } });
+    b.setAttribute('aria-pressed', view === id);
+    return b;
+  };
+  return [
+    backButton(leaveChoice, 'Torna ai partecipanti'),
+    el('section', { className: 'stack choose' },
+      el('h2', { textContent: target.guest ? `Scegli per ${target.name}` : 'Scegli il personaggio' }),
+      el('div', { className: 'view-switch' }, option('grid', 'Griglia'), option('carousel', 'Carosello')),
+      roster ? (view === 'grid' ? grid(roster.list) : carousel(roster.list)) : el('p', { textContent: 'Caricamento…' })),
   ];
 }
 
@@ -1104,7 +1239,14 @@ function show() {
   wasPhase = phase;
   if (phase === 'travel') destination = campaign.travel.to;
   syncSheet();
-  const inCampaign = !onRoad && Boolean(campaign) && page !== 'profile';
+  // La scelta si chiude se non serve più (scelto da un altro dispositivo, o partecipante uscito).
+  if (page === 'character' && (!campaign?.me || !campaign.participants.some((p) => p.id === choosing && !p.character))) {
+    page = 'home'; choosing = null;
+  }
+  const picking = !onRoad && page === 'character';
+  if (campaign && lockedOut() && LOCKABLE.includes(session.tab)) { session.tab = 'players'; save(); }
+  const inCampaign = !onRoad && !picking && Boolean(campaign) && page !== 'profile';
+  document.body.classList.toggle('choosing', picking);
   document.body.classList.toggle('travelling', onRoad);
   document.body.classList.toggle('in-campaign', inCampaign);
   const title = document.getElementById('campaign-title');
@@ -1115,6 +1257,10 @@ function show() {
     timer = setInterval(refresh, 4000);
   } else if (onRoad) {
     screen = phase === 'travel' ? travelPage : explorePage;
+    timer = setInterval(refresh, 4000);
+  } else if (picking) {
+    screen = characterPage;
+    syncRoster();
     timer = setInterval(refresh, 4000);
   }
   view.replaceChildren(...[onRoad ? null : corner(), ...screen()].filter(Boolean));
@@ -1130,8 +1276,10 @@ function show() {
       trail: campaign.trail ?? [],
       visited: campaign.visited ?? {},
       looted: campaign.looted ?? [],
-      onMove: isNarrator() ? moveGroup : null,
-      onExplore: isNarrator() ? explore : null,
+      // Finché manca un personaggio il gruppo non parte e non esplora.
+      waiting: campaign.missing > 0 ? `${missingLabel(campaign.missing)}: il gruppo non può ancora muoversi.` : '',
+      onMove: isNarrator() && !campaign.missing ? moveGroup : null,
+      onExplore: isNarrator() && !campaign.missing ? explore : null,
     });
     if (signsFor !== campaign.code) {
       signsFor = campaign.code;
