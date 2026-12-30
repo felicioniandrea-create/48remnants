@@ -85,6 +85,10 @@ body { overflow-x: clip; }
 .dot { flex: none; width: .8rem; height: .8rem; border: 2px solid #c8912e; border-radius: 50%; }
 .dot.online { background: #5fbf6a; border-color: #5fbf6a; }
 .dot.none { visibility: hidden; }
+/* Il pallino sta all'altezza del nome (la prima riga), non al centro della riga. */
+li > .dot { align-self: flex-start; margin-top: .45rem; }
+.name-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
+.name-line .hint { font-size: .85rem; }
 
 /* Viaggio: niente intestazione né navigazione */
 .travelling header { display: none; }
@@ -242,6 +246,7 @@ svg.hub, svg.risveglio, svg.rovina, svg.santuario, svg.caverna, svg.crocevia { f
 #splash .icon, #loading .icon { position: absolute; top: calc(env(safe-area-inset-top) + 2rem); left: 0; right: 0; text-align: center; font-size: 2.75rem; line-height: 1; color: var(--accent); }
 .spinner { position: absolute; top: 50%; left: 50%; width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; border: 3px solid rgb(224 178 92 / .25); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { rotate: 1turn; } }
+#loading p { position: absolute; top: calc(50% + 2.5rem); left: 1.5rem; right: 1.5rem; margin: 0; text-align: center; font-size: 1.25rem; }
 @keyframes splash-gone { to { visibility: hidden; } }
 
 /* Personaggi */

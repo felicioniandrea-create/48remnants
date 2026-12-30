@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=61';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=62';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -249,7 +249,10 @@ async function proceed(next = intent) {
   if (!next) return goHome();
   nickname ??= (await rpc('get_profile')).nickname;
   if (!nickname) return go('nickname');
-  if (next.type !== 'create') return enter(await rpc('join_campaign', { p_code: next.value }));
+  if (next.type !== 'create') {
+    return withLoading(async () => enter(await rpc('join_campaign', { p_code: next.value })),
+      { atLeast: 3000, message: 'Entrando nella campagna...' });
+  }
   const tutorial = await askStart('Vuoi giocare il Risveglio?', '', 'Crea');
   if (tutorial === null) return goHome();
   enter(await rpc('create_campaign', { p_name: next.value, p_tutorial: tutorial }));
@@ -662,8 +665,9 @@ function lobby() {
         const li = el('li', {},
           presenceDot(p.online, p.guest),
           el('div', { className: 'who' },
-            el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
-            p.creator && el('span', { className: 'hint', textContent: 'Creatore della campagna' }),
+            el('div', { className: 'name-line' },
+              el('span', { textContent: p.id === campaign.me && !isTable ? `${p.name} (tu)` : p.name }),
+              p.creator && el('span', { className: 'hint', textContent: 'Creatore della campagna' })),
             p.guest && el('span', { className: 'hint', textContent: 'Guest' }),
             p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' }),
             el('span', { className: p.character ? 'character' : 'character none', textContent: p.character?.name ?? 'Senza personaggio' })),
@@ -959,13 +963,14 @@ const sheetStep = (fn, args, button, kind) => {
 const PLUS_ICON = icon('<path d="M12 5v14M5 12h14"/>');
 const REFRESH_ICON = icon('<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>');
 
-// Schermata di caricamento durante un nuovo tiro; resta almeno un attimo, per non lampeggiare.
-async function withLoading(action) {
-  const veil = el('div', { id: 'loading' }, el('span', { className: 'icon', textContent: '✦' }), el('span', { className: 'spinner' }));
+// Schermata di caricamento (nuovo tiro, ingresso in campagna); resta almeno un attimo, per non lampeggiare.
+async function withLoading(action, { atLeast = 700, message = '' } = {}) {
+  const veil = el('div', { id: 'loading' }, el('span', { className: 'icon', textContent: '✦' }), el('span', { className: 'spinner' }),
+    message && el('p', { textContent: message }));
   veil.setAttribute('role', 'status');
-  veil.setAttribute('aria-label', 'Caricamento');
+  veil.setAttribute('aria-label', message || 'Caricamento');
   document.body.append(veil);
-  const shortest = new Promise((resolve) => setTimeout(resolve, 700));
+  const shortest = new Promise((resolve) => setTimeout(resolve, atLeast));
   try { await Promise.all([action(), shortest]); } finally {
     veil.classList.add('done');
     setTimeout(() => veil.remove(), 400);
@@ -1222,7 +1227,7 @@ let destination = null;
 function show() {
   if (curtain === 'closing') return;
   // Non al primo caricamento, che ha già la sua schermata, né uscendo dalla campagna.
-  if (!curtain && campaign && phaseNow() !== wasPhase && !document.getElementById('splash')) {
+  if (!curtain && campaign && phaseNow() !== wasPhase && !document.querySelector('#splash, #loading')) {
     drawCurtain(travelling() ? 'Il gruppo si mette in cammino…'
       : exploring() ? 'Il gruppo si addentra…'
       : wasPhase === 'travel' ? (campaign.group === destination ? 'Siete arrivati.' : 'Il viaggio si interrompe.')
