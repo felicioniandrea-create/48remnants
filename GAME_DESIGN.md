@@ -102,12 +102,44 @@ Molto rapida: ci si trova, si definiscono gli aspetti fondamentali della partita
 - Da lontano si conosce il tipo di landmark, non il contenuto.
 
 ### Mappa delle scoperte (deciso)
-- Mappa concettuale sul modello del registro di Outer Wilds.
-- Aperta a tutti i giocatori.
+- Mappa concettuale sul modello del registro di Outer Wilds: è una mappa di piste, non un'enciclopedia.
+- Aperta a tutti i giocatori. Si completa man mano che si esplora e, completa, restituisce il quadro della lore.
 - Raccoglie rivelazioni, scoperte e luoghi esplorati.
 
-### Aperto
-- Se i collegamenti li crea l'app, i giocatori o entrambi.
+**Tre livelli**
+| Livello | Cos'è |
+|---|---|
+| Mistero | una grande domanda, con un suo colore |
+| Nodo | un soggetto del mistero (persona, evento, oggetto, luogo) |
+| Frammento | ciò che si trova giocando |
+
+- La descrizione di un oggetto **è** il frammento: non c'è un secondo testo da sbloccare.
+- Un frammento appartiene a **un solo nodo** e può **citarne** altri. Un nodo raccoglie più frammenti, anche da oggetti diversi.
+- Un mistero è completo quando si hanno tutti i frammenti di tutti i suoi nodi.
+- Stati del nodo: **citato** (mostra "?", non il nome), **parziale** (ha almeno un frammento, compare il nome), **completo**.
+- Non si mostra quanti frammenti mancano: solo "c'è ancora qualcosa da scoprire".
+- I collegamenti nascono dalle citazioni scritte dall'autore e li disegna l'app. L'app **non scrive mai conclusioni**: l'interpretazione resta al tavolo.
+- Ogni frammento deve reggere letto in qualsiasi ordine: luoghi e bottini si pescano.
+
+**Sintassi delle citazioni**
+- Il nodo del frammento si indica nella colonna "Nodo" del foglio, non nel testo.
+- Le citazioni si scrivono nel testo: `[[CODICE-NODO|parole che il giocatore legge]]`, per esempio `[[N-CORONA|il serto di ossa]]`.
+- Lo stesso nodo si può citare con parole diverse, anche senza nominarlo. Il codice non cambia.
+- Dove si legge l'oggetto il testo appare pulito. Nelle Scoperte le parole che citano sono evidenziate e portano al nodo.
+
+**Nel foglio dei contenuti**
+- Schede "Misteri" (codice, nome, colore) e "Nodi" (codice, mistero, nome).
+- Colonna "Nodo" su Bottino e sui Ritrovamenti che portano lore.
+- L'importazione segnala codici inesistenti, parentesi rotte e nodi senza nessun frammento.
+
+### Scoperte (aperto)
+- Se una singola campagna debba poter completare la mappa al 100%.
+- Quanti e quali misteri. Proposta: 4 o 5 (i Remnants, il regicidio, i cicli e i re bestia, l'altopiano e le sue stirpi).
+- Fonti oltre a bottino e Ritrovamenti. Proposta: descrizioni dei luoghi e ricordi alla pietra.
+- Quando un frammento da un Ritrovamento conta come trovato: il tiro si può ripetere, serve un gesto tipo "il gruppo lo prende".
+- Vista su telefono. Proposta: una vista per mistero, poi il dettaglio del nodo.
+- Ripasso. Proposta: si apre dalle novità dell'ultima sessione.
+- Per il test. Proposta: un solo mistero, 5-6 nodi, circa 12 frammenti.
 
 ### Viaggio (deciso)
 Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
