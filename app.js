@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=62';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=63';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -249,14 +249,13 @@ async function proceed(next = intent) {
   if (!next) return goHome();
   nickname ??= (await rpc('get_profile')).nickname;
   if (!nickname) return go('nickname');
-  if (next.type !== 'create') {
-    return withLoading(async () => enter(await rpc('join_campaign', { p_code: next.value })),
-      { atLeast: 3000, message: 'Entrando nella campagna...' });
-  }
+  if (next.type !== 'create') return entering(async () => enter(await rpc('join_campaign', { p_code: next.value })));
   const tutorial = await askStart('Vuoi giocare il Risveglio?', '', 'Crea');
   if (tutorial === null) return goHome();
-  enter(await rpc('create_campaign', { p_name: next.value, p_tutorial: tutorial }));
+  await entering(async () => enter(await rpc('create_campaign', { p_name: next.value, p_tutorial: tutorial })));
 }
+
+const entering = (action) => withLoading(action, { atLeast: 3000, message: 'Entrando nella campagna...' });
 
 // Il focus va sulla finestra e non sul primo comando, che si aprirebbe con il bordo intorno.
 function openQuietly(dialog) {
@@ -294,7 +293,8 @@ const create = (name) => proceed({ type: 'create', value: name });
 
 async function openTable(code) {
   const token = await rpc('connect_table', { p_code: code });
-  enter(await rpc('get_campaign', { p_code: code }), token);
+  document.querySelector('dialog[open]')?.close(); // la finestra coprirebbe la schermata
+  await run(() => entering(async () => enter(await rpc('get_campaign', { p_code: code }), token)));
 }
 
 // false anche per le sessioni salvate prima che esistesse il token.
@@ -764,7 +764,14 @@ async function pickCharacter(c) {
       syncRoster();
       throw e;
     }
-    leaveChoice();
+    const portrait = picture(c);
+    portrait.loading = 'eager';
+    await portrait.decode().catch(() => {});
+    // Si torna ai partecipanti solo quando la schermata ha finito di comparire, sotto di essa.
+    await withLoading(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      leaveChoice();
+    }, { atLeast: 3000, message: `${c.name}, il tuo viaggio ha inizio...`, portrait });
   });
 }
 
@@ -964,9 +971,10 @@ const PLUS_ICON = icon('<path d="M12 5v14M5 12h14"/>');
 const REFRESH_ICON = icon('<path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/>');
 
 // Schermata di caricamento (nuovo tiro, ingresso in campagna); resta almeno un attimo, per non lampeggiare.
-async function withLoading(action, { atLeast = 700, message = '' } = {}) {
-  const veil = el('div', { id: 'loading' }, el('span', { className: 'icon', textContent: '✦' }), el('span', { className: 'spinner' }),
-    message && el('p', { textContent: message }));
+async function withLoading(action, { atLeast = 700, message = '', portrait = null } = {}) {
+  const veil = el('div', { id: 'loading', className: portrait ? 'portrait' : '' },
+    portrait || el('span', { className: 'icon', textContent: '✦' }), portrait && message && el('p', { textContent: message }),
+    el('span', { className: 'spinner' }), !portrait && message && el('p', { textContent: message }));
   veil.setAttribute('role', 'status');
   veil.setAttribute('aria-label', message || 'Caricamento');
   document.body.append(veil);
