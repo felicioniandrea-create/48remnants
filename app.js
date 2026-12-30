@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=66';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=67';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -366,7 +366,7 @@ const PROFILE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none
 // In alto a destra: "Accedi" prima dell'accesso, icona profilo dopo.
 function corner() {
   // Durante accesso e nickname niente scorciatoie: si completa il percorso o si torna indietro.
-  if (['login', 'code', 'nickname', 'character'].includes(page) || (campaign && session.table)) return null;
+  if (['login', 'code', 'nickname', 'character', 'sheet'].includes(page) || (campaign && session.table)) return null;
   if (!auth) {
     return button('Accedi', () => { setIntent(null); session = {}; campaign = null; save(); go('login'); }, 'corner link');
   }
@@ -533,6 +533,11 @@ function profilePage() {
 }
 
 // Stesso ⋯ su ogni riga, così l'elenco resta allineato. Nella tendina solo azioni.
+// Scheda del personaggio: per ora una pagina vuota, i contenuti arriveranno.
+let sheetOf = null; // partecipante di cui si guarda la scheda
+function openCharacterSheet(id) { sheetOf = id; go('sheet'); scrollTo(0, 0); }
+const characterSheetPage = () => [backButton(leaveChoice, 'Torna ai partecipanti')];
+
 function participantMenu(p) {
   const role = !p.guest && p.id !== campaign.narrator_id && menuItem('Rendi narratore', () => makeNarrator(p));
   const exit = p.id === campaign.me
@@ -542,7 +547,8 @@ function participantMenu(p) {
   const pick = !p.character && (p.id === campaign.me || (p.guest && campaign.me))
     && menuItem(p.guest ? `Scegli il personaggio per ${p.name}` : 'Scegli il personaggio', () => chooseFor(p.id));
   const drop = p.character && campaign.mine && menuItem('Rimuovi personaggio', () => removeCharacter(p), 'danger');
-  return moreMenu(`p-${p.id}`, [pick, role, drop, exit]);
+  const sheet = p.character && menuItem('Scheda del personaggio', () => openCharacterSheet(p.id));
+  return moreMenu(`p-${p.id}`, [sheet, pick, role, drop, exit]);
 }
 
 async function removeCharacter(p) {
@@ -670,7 +676,9 @@ function lobby() {
               p.creator && el('span', { className: 'hint', textContent: 'Creatore della campagna' })),
             p.guest && el('span', { className: 'hint', textContent: 'Guest' }),
             p.id === campaign.narrator_id && el('span', { className: 'tag', textContent: 'Narratore' }),
-            el('span', { className: p.character ? 'character' : 'character none', textContent: p.character?.name ?? 'Senza personaggio' })),
+            p.character
+              ? el('span', { className: 'character' }, el('span', { className: 'sword', innerHTML: SWORD_ICON }), el('span', { textContent: p.character.name }))
+              : el('span', { className: 'character none', textContent: 'Senza personaggio' })),
           !isTable && participantMenu(p));
         return isTable ? li : participantRow(li);
       }),
@@ -682,6 +690,7 @@ function lobby() {
 
 // Sezioni della campagna, dalla barra in basso. Per ora solo la prima ha contenuti.
 const icon = (paths) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const SWORD_ICON = icon('<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>');
 const TABS = [
   { id: 'players', label: 'Partecipanti', icon: icon('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2.1.8 3.5 2.8 3.5 5.6"/>'), content: lobby },
   { id: 'map', label: 'Mappa', icon: icon('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>') },
@@ -1259,10 +1268,13 @@ function show() {
   if (page === 'character' && (!campaign?.me || !campaign.participants.some((p) => p.id === choosing && !p.character))) {
     page = 'home'; choosing = null;
   }
+  // La scheda si chiude se il personaggio viene tolto o il partecipante esce.
+  if (page === 'sheet' && !campaign?.participants.some((p) => p.id === sheetOf && p.character)) page = 'home';
   const picking = !onRoad && page === 'character';
+  const onSheet = !onRoad && page === 'sheet';
   if (campaign && lockedOut() && LOCKABLE.includes(session.tab)) { session.tab = 'players'; save(); }
-  const inCampaign = !onRoad && !picking && Boolean(campaign) && page !== 'profile';
-  document.body.classList.toggle('choosing', picking);
+  const inCampaign = !onRoad && !picking && !onSheet && Boolean(campaign) && page !== 'profile';
+  document.body.classList.toggle('choosing', picking || onSheet);
   document.body.classList.toggle('travelling', onRoad);
   document.body.classList.toggle('in-campaign', inCampaign);
   const title = document.getElementById('campaign-title');
@@ -1277,6 +1289,9 @@ function show() {
   } else if (picking) {
     screen = characterPage;
     syncRoster();
+    timer = setInterval(refresh, 4000);
+  } else if (onSheet) {
+    screen = characterSheetPage;
     timer = setInterval(refresh, 4000);
   }
   view.replaceChildren(...[onRoad ? null : corner(), ...screen()].filter(Boolean));
