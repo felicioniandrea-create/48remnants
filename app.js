@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=63';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=64';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -732,7 +732,9 @@ let roster = null; // { key, list }: i 48 con chi li ha presi
 let rosterLoading = null;
 let slide = 0; // personaggio inquadrato nel carosello
 const rosterKey = () => `${campaign.code} ${campaign.participants.map((p) => `${p.id}:${p.character?.code ?? ''}`).join()}`;
-const picture = (c, small) => el('img', { src: `assets/personaggi/${small ? 'mini/' : ''}${encodeURIComponent(c.image)}`, alt: '', loading: 'lazy', width: 3, height: 4 });
+// Un solo file per personaggio: il mezzo busto è un ritaglio fatto dal CSS.
+const picture = (c) => el('img', { src: `assets/personaggi/${encodeURIComponent(c.image)}`, alt: '', loading: 'lazy', width: 3, height: 4 });
+const bust = (img) => el('span', { className: 'bust' }, img);
 
 function chooseFor(id) {
   choosing = id; slide = 0; roster = null; go('character'); scrollTo(0, 0);
@@ -771,7 +773,7 @@ async function pickCharacter(c) {
     await withLoading(async () => {
       await new Promise((resolve) => setTimeout(resolve, 400));
       leaveChoice();
-    }, { atLeast: 3000, message: `${c.name}, il tuo viaggio ha inizio...`, portrait });
+    }, { atLeast: 3000, message: `${c.name}, il tuo viaggio ha inizio...`, portrait: bust(portrait) });
   });
 }
 
@@ -782,7 +784,7 @@ const description = (c) => [el('strong', { textContent: c.name }), el('span', { 
 function grid(list) {
   return el('div', { className: 'roster-grid' }, ...list.map((c) => {
     const b = el('button', { type: 'button', className: 'character-card', onclick: () => pickCharacter(c), disabled: !!taken(c) },
-      picture(c, true), ...description(c).filter(Boolean));
+      bust(picture(c)), ...description(c).filter(Boolean));
     return b;
   }));
 }
