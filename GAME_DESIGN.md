@@ -351,7 +351,7 @@ La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, session
 ### Sezioni della campagna
 - **Partecipanti**: codice, elenco, personaggio di ciascuno e scelta, narratore di turno, chi è online in quel momento.
 - **Mappa**: vista di prova della sezione 13, che si scopre esplorando. Movimento e informazioni sui luoghi seguono le regole della sezione 13.
-- **Scoperte**: ancora vuota.
+- **Scoperte**: interfaccia ancora vuota; misteri, nodi, frammenti e stato per campagna sono già a database.
 - **Altro**: reset dei dati (Narratore e Creatore) ed eliminazione della campagna (Creatore).
 
 ### Viste
