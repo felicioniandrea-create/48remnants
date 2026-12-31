@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=69';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=70';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -90,7 +90,7 @@ async function token() {
 }
 
 // Il device condiviso legge la campagna senza accesso: è neutro anche sul telefono di un giocatore.
-const TABLE_READS = ['get_campaign', 'get_map_signs'];
+const TABLE_READS = ['get_campaign', 'get_map_signs', 'get_diary'];
 const rpc = async (name, args = {}) => request(`/rest/v1/rpc/${name}`, args,
   session.table && TABLE_READS.includes(name) ? null : await token());
 
@@ -227,7 +227,7 @@ function go(next) {
 }
 
 async function goHome() {
-  session = {}; campaign = null; myCampaigns = null; save(); setIntent(null); go('home');
+  session = {}; campaign = null; myCampaigns = null; diaryOpen = false; save(); setIntent(null); go('home');
 }
 
 async function goProfile() {
@@ -628,11 +628,49 @@ async function leaveCampaign() {
   });
 }
 
+// ── Diario ──
+let diary = null; // { code, entries }
+let diaryOpen = false;
+const openEntries = new Set();
+const DIARY_KINDS = { luogo: 'Luogo raggiunto', ritrovamento: 'Ritrovamento', bottino: 'Bottino', nodo: 'Nodo scoperto', pista: 'Una nuova pista', personaggio: 'Personaggio' };
+const when = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+async function loadDiary() {
+  const { code } = campaign;
+  const entries = await rpc('get_diary', { p_code: code, p_token: session.table || null });
+  const changed = diary?.code !== code || JSON.stringify(diary.entries) !== JSON.stringify(entries);
+  diary = { code, entries };
+  return changed;
+}
+
+function diaryRow(e) {
+  const head = [el('span', { className: 'hint', textContent: `${when.format(new Date(e.at))} · ${DIARY_KINDS[e.kind]}` }),
+    el('strong', { textContent: e.kind === 'pista' ? 'Un nome che ancora non conoscete' : e.title })];
+  if (!e.body) return el('li', {}, ...head);
+  const details = el('details', { open: openEntries.has(e.id) }, el('summary', {}, ...head), paragraph(e.body));
+  details.ontoggle = () => (details.open ? openEntries.add(e.id) : openEntries.delete(e.id));
+  return el('li', {}, details);
+}
+
+function diaryPage() {
+  const entries = diary?.code === campaign.code ? diary.entries : null;
+  return [el('section', { className: 'stack diary' },
+    button('‹ Altro', () => { diaryOpen = false; show(); }, 'link'),
+    el('h2', { textContent: 'Diario' }),
+    !entries ? paragraph('Carico il Diario…', 'hint')
+      : entries.length ? el('ul', {}, ...entries.map(diaryRow))
+      : paragraph('Il Diario è ancora vuoto.', 'hint'))];
+}
+
 function morePage() {
-  if (session.table || !(campaign.mine || isNarrator())) return [];
+  if (diaryOpen) return diaryPage();
   return [el('section', { className: 'stack' },
-    button('Reset dati campagna', resetCampaign, 'secondary'),
-    campaign.mine && button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
+    button('Diario', () => {
+      diaryOpen = true; show(); scrollTo(0, 0);
+      run(async () => { if (await loadDiary()) show(); });
+    }, 'secondary'),
+    !session.table && (campaign.mine || isNarrator()) && button('Reset dati campagna', resetCampaign, 'secondary'),
+    !session.table && campaign.mine && button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
 }
 
 async function resetCampaign() {
@@ -738,7 +776,7 @@ function tabBar() {
     const locked = lockedOut() && LOCKABLE.includes(t.id);
     const b = el('button', { type: 'button', innerHTML: t.icon, onclick: () => {
       if (locked) return askCharacter();
-      session.tab = t.id; openMenu = null; save(); showError(''); show(); scrollTo(0, 0);
+      session.tab = t.id; diaryOpen = false; openMenu = null; save(); showError(''); show(); scrollTo(0, 0);
     } });
     b.append(el('span', { textContent: t.label }));
     if (locked) {
@@ -996,8 +1034,8 @@ const sheetStep = (fn, args, button, kind) => {
     const data = await sheetCall(fn, args);
     if (sheet?.key !== key) return;
     sheet.data = data;
-    if (kind) openPanel = kind;
-    if (kind && sheetTab === 'racconto') toast = data.rolls[0]?.id ?? null;
+    if (kind) { openPanel = kind; findOpen = kind === 'ritrovamenti'; toast = null; }
+    if (kind === 'incontri' && sheetTab === 'racconto') toast = data.rolls[0]?.id ?? null;
     show();
     if (kind && sheetTab === 'gioco') setTimeout(() => view.querySelector('.accordion-item.open')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
   }).finally(() => { button.disabled = false; });
@@ -1089,22 +1127,67 @@ function psCounter(s) {
 */
 
 function actionsBar(s) {
-  const roll = (label, kind) => {
-    const b = el('button', { type: 'button', className: 'secondary quick', innerHTML: PLUS_ICON, onclick: () => sheetStep('roll_landmark_table', { p_kind: kind }, b, kind) });
+  const quick = (label, onclick) => {
+    const b = el('button', { type: 'button', className: 'secondary quick', innerHTML: PLUS_ICON, onclick: () => onclick(b) });
     b.append(label);
     return b;
   };
+  // Finché un ritrovamento è in sospeso non si tira: il pulsante lo richiama.
+  const find = quick('Ritrovamento', (b) => (s.find.pending ? showFind() : sheetStep('draw_find', {}, b, 'ritrovamenti')));
+  find.disabled = !s.find.pending && !s.find.can_draw;
   return el('div', { className: 'travel-actions sheet-actions' },
-    rollToast(s),
+    rollToast(s) ?? findBox(s),
     el('div', { className: 'action-rows' },
-      el('p', { className: 'actions-label', textContent: 'Azioni del narratore' }),
-      el('div', { className: 'quick-actions' }, roll('Incontro', 'incontri'), roll('Ritrovamento', 'ritrovamenti'))));
+      el('p', { className: 'actions-label', textContent: `Azioni del narratore\nPunti Ritrovamento: ${s.find.left}` }),
+      el('div', { className: 'quick-actions' }, quick('Incontro', (b) => sheetStep('roll_landmark_table', { p_kind: 'incontri' }, b, 'incontri')), find)));
 }
+
+// Il ritrovamento in sospeso: nome e descrizione breve, mai il testo completo prima della presa.
+let findOpen = false;
+
+function showFind() {
+  findOpen = true;
+  toast = null;
+  if (sheetTab === 'gioco') openPanel = 'ritrovamenti';
+  show();
+  if (sheetTab === 'gioco') setTimeout(() => view.querySelector('.accordion-item.open')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+}
+
+function findCard(s) {
+  const f = s.find.pending;
+  const decide = async (b, fn, title, text, label) => {
+    if (!(await confirmDialog(title, text, label))) return;
+    findOpen = false;
+    sheetStep(fn, { p_entry: f.id }, b);
+  };
+  return el('div', { className: 'find-card' },
+    el('div', { className: 'find-head' },
+      el('div', {}, el('h4', { textContent: f.name }), paragraph(`${capital(f.rarity)} · costa ${f.cost} ${f.cost === 1 ? 'punto' : 'punti'}`, 'note')),
+      s.find.can_reroll && rerollButton('Nuovo tiro', () => redraw('reroll_find', { p_entry: f.id }))),
+    paragraph(f.short),
+    el('div', { className: 'find-actions' },
+      actionButton('Lascia', (b) => decide(b, 'leave_find', 'Lasciare il ritrovamento?', 'Si perde 1 Punto Ritrovamento.', 'Lascia')),
+      actionButton('Il gruppo lo prende', (b) => decide(b, 'take_find', 'Prendere il ritrovamento?',
+        `${f.name}: il testo completo comparirà a tutti.`, 'Prendi'), { className: '' })));
+}
+
+// Leggendo il racconto, il ritrovamento si apre sopra il pannello.
+function findBox(s) {
+  if (!findOpen || sheetTab !== 'racconto' || !s.find.pending) return null;
+  const close = el('button', { type: 'button', className: 'icon-button small', textContent: '×', onclick: (e) => { findOpen = false; e.currentTarget.closest('.roll-toast').remove(); } });
+  close.setAttribute('aria-label', 'Chiudi');
+  const box = el('div', { className: 'roll-toast' }, el('h3', { textContent: 'Ritrovamento' }), close, findCard(s));
+  box.setAttribute('role', 'status');
+  return box;
+}
+
+const foundEntries = (finds) => (finds ?? []).map((f) => item(f.name, f.body));
 
 // La scheda ha due parti: ciò che si racconta, in ordine, e ciò che si consulta giocando.
 let sheetTab = 'racconto';
 let toast = null; // tiro fatto mentre si legge: si mostra sopra il pannello, senza cambiare pagina
 
+const capital = (word) => `${word[0].toUpperCase()}${word.slice(1)}`;
 const areaLabel = (s, a) => (a.position === s.areas.at(-1)?.position ? `Area ${a.position} · si apre a PS esauriti` : `Area ${a.position}`);
 const areaList = (s) => s.areas.map((a) => item(areaLabel(s, a), a.body));
 
@@ -1121,7 +1204,7 @@ function sheetTabs(s) {
   const tabs = Object.entries(parts).map(([id, [label, content]]) => {
     const tab = el('button', { type: 'button', textContent: label, onclick: () => {
       sheetTab = id;
-      if (id === 'gioco') { toast = null; view.querySelector('.roll-toast')?.remove(); }
+      if (id === 'gioco') { toast = null; findOpen = false; view.querySelector('.roll-toast')?.remove(); }
       mark();
       // Cambiando parte si riparte dal suo inizio.
       const top = bar.nextElementSibling.getBoundingClientRect().top + scrollY - bar.offsetHeight - 12;
@@ -1146,9 +1229,9 @@ function rollToast(s) {
   const close = el('button', { type: 'button', className: 'icon-button small', textContent: '×', onclick: (e) => { toast = null; e.currentTarget.closest('.roll-toast').remove(); } });
   close.setAttribute('aria-label', 'Chiudi');
   const box = el('div', { className: 'roll-toast' },
-    el('h3', { textContent: r.kind === 'incontri' ? 'Incontro' : 'Ritrovamento' }), close,
+    el('h3', { textContent: 'Incontro' }), close,
     el('p', { textContent: r.body }),
-    rerollButton(r.kind === 'incontri' ? 'Cambia incontro' : 'Cambia ritrovamento', () => redraw('reroll_landmark_table', { p_roll: r.id })));
+    rerollButton('Cambia incontro', () => redraw('reroll_landmark_table', { p_roll: r.id })));
   box.setAttribute('role', 'status');
   return box;
 }
@@ -1182,18 +1265,21 @@ function sheetPanels(s) {
   // Solo un promemoria: i Punti Sfida li conta il Narratore.
   const move = (m) => item(null, m.body,
     paragraph([`${m.cost} PS`, m.unlock_at > 0 && `dopo ${m.unlock_at} PS spesi`].filter(Boolean).join(' · '), 'note'));
-  const table = (kind, title, empty) => {
-    const rolls = s.rolls.filter((r) => r.kind === kind);
-    return panel(kind, title,
+  const encounters = () => {
+    const rolls = s.rolls.filter((r) => r.kind === 'incontri');
+    return panel('incontri', 'Incontri e Complicazioni',
       ...(rolls.length ? rolls.map((r, i) => el('div', { className: 'roll' }, paragraph(r.body, i ? 'old' : 'latest'),
-        rerollButton(kind === 'incontri' ? 'Cambia incontro' : 'Cambia ritrovamento', () => redraw('reroll_landmark_table', { p_roll: r.id })))) : [paragraph(empty, 'note')]));
+        rerollButton('Cambia incontro', () => redraw('reroll_landmark_table', { p_roll: r.id })))) : [paragraph('Nessun incontro generato.', 'note')]));
   };
+  const finds = () => panel('ritrovamenti', 'Ritrovamenti',
+    paragraph(`Punti Ritrovamento rimasti: ${s.find.left}`, 'note'),
+    s.find.pending ? findCard(s) : paragraph(s.find.can_draw ? 'Nessun ritrovamento in sospeso.' : 'Qui non si può pescare altro.', 'note'),
+    s.taken.length > 0 && el('h4', { textContent: 'Presi in questa esplorazione' }), ...foundEntries(s.taken));
   const lastArea = s.areas.at(-1)?.position;
-  const capital = (word) => `${word[0].toUpperCase()}${word.slice(1)}`;
   const isMain = (l) => l.area === null || l.area === lastArea;
   const takeButton = (l) => (l.found ? paragraph('Trovato', 'note')
     : actionButton('Il gruppo lo prende', async (b) => {
-      if (!(await confirmDialog('Prendere il bottino?', 'L’esplorazione si conclude.', 'Prendi'))) return;
+      if (!(await confirmDialog('Prendere il bottino?', 'L’esplorazione si chiude e i Punti Ritrovamento avanzati si perdono.', 'Prendi'))) return;
       b.disabled = true;
       await travelStep('take_loot', { p_loot: l.id });
     }, { className: '' }));
@@ -1212,8 +1298,8 @@ function sheetPanels(s) {
     panel('mosse', 'Mosse', el('h4', { textContent: 'Base' }), ...s.moves.filter((m) => !m.special).map(move),
       el('h4', { textContent: 'Speciali del luogo' }), ...s.moves.filter((m) => m.special).map(move)),
     panel('bottino', 'Bottino', ...(s.loot.some(isMain) ? s.loot.filter(isMain).map(loot) : drawnLoot())),
-    table('incontri', 'Incontri e Complicazioni', 'Nessun incontro generato.'),
-    table('ritrovamenti', 'Ritrovamenti', 'Nessun ritrovamento.'),
+    encounters(),
+    finds(),
   ];
 }
 
@@ -1232,7 +1318,10 @@ function explorePage() {
     return [stop, el('section', { className: 'stack travel' },
       el('span', { className: 'boots', innerHTML: COMPASS_ICON }),
       el('h2', { textContent: 'Il gruppo sta esplorando' }),
-      el('p', {}, el('strong', { textContent: name })))];
+      el('p', {}, el('strong', { textContent: name })),
+      // Il bottino chiude l'esplorazione: finché si esplora, non è stato preso.
+      paragraph('Lo percepite, ma non sapete dov’è', 'sensed'),
+      ...(campaign.finds ?? []).map((f) => el('div', { className: 'card' }, el('h3', { textContent: f.name }), paragraph(f.body))))];
   }
   const s = sheet?.data;
   return [
@@ -1253,7 +1342,7 @@ function explorePage() {
 function syncSheet() {
   if (!exploring() || !isNarrator()) {
     sheet = null;
-    if (!exploring()) { openPanel = null; sheetTab = 'racconto'; toast = null; }
+    if (!exploring()) { openPanel = null; sheetTab = 'racconto'; toast = null; findOpen = false; }
     return;
   }
   const key = `${campaign.code}/${campaign.explore}`;
@@ -1373,9 +1462,10 @@ async function refresh() {
     showError(message);
     return;
   }
-  const changed = JSON.stringify(data) !== JSON.stringify(campaign);
+  let changed = JSON.stringify(data) !== JSON.stringify(campaign);
   campaign = data;
-  if (changed) show();
+  if (diaryOpen && session.tab === 'more' && await loadDiary().catch(() => false)) changed = true;
+  if (changed && session.code === code) show();
 }
 
 // La schermata iniziale copre la pagina finché i contenuti non sono pronti.

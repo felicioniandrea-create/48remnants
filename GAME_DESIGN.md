@@ -186,7 +186,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Sul luogo in cui si trova, se il bottino non è stato preso, il narratore tocca il punto e avvia **Esplora**. L'Hub non si esplora.
 - Il narratore vede la scheda del landmark (divisa in Racconto: All'arrivo, Tensione, aree; e Gioco: aree, mosse, bottino, incontri, ritrovamenti; al posto della profondità quante sessioni potrebbe impegnare; la radice non si vede); i giocatori una schermata bloccata che dice dove stanno esplorando; il device condiviso resta sulla mappa.
 - Narratore e Creatore possono interrompere e riprendere in seguito.
-- Il narratore genera incontri e ritrovamenti dal pannello in basso. Gli incontri si possono ripescare (anche quelli di viaggio) e a ogni avvio dell'esplorazione la loro lista è vuota. Per i ritrovamenti vedi sotto.
+- Il narratore genera incontri e ritrovamenti dal pannello in basso, dove vede anche i Punti Ritrovamento rimasti. Gli incontri si possono ripescare (anche quelli di viaggio) e a ogni avvio dell'esplorazione la loro lista è vuota. Per i ritrovamenti vedi sotto.
 - Se il landmark non ha un bottino fisso, il narratore lo pesca al momento (reliquia o chiave con la sua radice); può ripescarlo finché il gruppo non lo prende. L'estrazione è salvata nella campagna e non si ripete altrove.
 - Prendere il bottino chiude l'esplorazione, e i Punti Ritrovamento avanzati si perdono: la conferma lo dice.
 - Il bottino è uno e sta fuori dai Punti Ritrovamento. I Remnants ne percepiscono la presenza senza sapere dove sia: all'inizio dell'esplorazione la schermata dei giocatori lo dice (se non è già stato preso).
@@ -194,7 +194,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 
 ### Ritrovamenti (deciso)
 - Tre rarità: **comune** (costa 1), **non comune** (2), **raro** (3).
-- Ogni landmark ha i suoi **Punti Ritrovamento** (es. 6; nel test 4). Si scalano quando il gruppo prende un oggetto, si salvano tra una serata e l'altra e li vede solo il narratore.
+- Ogni landmark ha i suoi **Punti Ritrovamento** (es. 6; nel test 4). Si scalano quando il gruppo prende (o, per ora, lascia) un oggetto, si salvano tra una serata e l'altra e li vede solo il narratore.
 - La pesca segue percentuali per rarità (base: 70 comune, 25 non comune, 5 raro) ed esclude ciò che costa più dei punti rimasti. A zero non si pesca.
 - Il narratore ha **un solo nuovo tiro** per ogni ritrovamento. Il risultato resta finché non viene preso o lasciato, anche interrompendo l'esplorazione.
 - Prima della presa il narratore legge solo **nome e descrizione breve** (aspetto o uso, senza lore).
@@ -219,7 +219,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Etichette (regione, prerequisiti) e pesca senza ripetizioni.
 - Pochi landmark fissi, fuori dalla pesca, per le rivelazioni decisive.
 - Regola proposta: il narratore aggiunge colore, mai fatti sul mondo.
-- Lasciare un ritrovamento pescato. Proposta: costa 1 Punto Ritrovamento, altrimenti si aggira il limite del nuovo tiro.
+- Lasciare un ritrovamento pescato: nell'app, in via **provvisoria**, "Lascia" scarta l'oggetto al costo di 1 Punto Ritrovamento (altrimenti si aggira il limite del nuovo tiro). Da confermare nel playtest.
 - Ogni area indica "porta a"; i risultati delle tabelle vengono salvati.
 
 ## 7. Bottino e rivelazioni
@@ -287,7 +287,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - **Reset dei dati della campagna**: il narratore o il Creatore, con conferma. Si perde tutto ciò che è stato scoperto o assegnato (luoghi, aree aperte, tiri, bottino); restano campagna, partecipanti e narratore.
 - **Eliminare la campagna**: solo il Creatore.
 - Ogni dato di gioco (pescate, stato della mappa, traguardi) è salvato e legato alla campagna.
-- **Diario**, in "Altro", visibile a tutti: il racconto del gruppo, con data e ora. Luoghi raggiunti, ritrovamenti e bottini (toccabili per rileggere il testo), nodi scoperti, morti e cambi di personaggio. Mai PS o Punti Ritrovamento. Il reset lo cancella. Si potrà estendere ad altre informazioni. È distinto dalla cronologia tecnica (chi ha cambiato cosa).
+- **Diario**, in "Altro", visibile a tutti: il racconto del gruppo, con data e ora. Luoghi raggiunti, ritrovamenti e bottini (toccabili per rileggere il testo), nodi scoperti, morti e cambi di personaggio. Mai PS o Punti Ritrovamento. Il reset lo cancella. Si potrà estendere ad altre informazioni. È distinto dalla cronologia tecnica (chi ha cambiato cosa). Un nodo solo citato compare come pista senza nome. La morte di un personaggio non c'è ancora: oggi i cambi di personaggio sono scelta, rimozione e uscita dalla campagna.
 - In presenza: basta lo smartphone del narratore; consigliato un dispositivo condiviso per la mappa. I giocatori possono usare schede cartacee.
 
 ### Aperto
@@ -364,14 +364,14 @@ La mappa è nell'app in versione di prova. Pesca dei landmark, scoperte, session
 - **Partecipanti**: codice, elenco, personaggio di ciascuno e scelta, narratore di turno, chi è online in quel momento.
 - **Mappa**: vista di prova della sezione 13, che si scopre esplorando. Movimento e informazioni sui luoghi seguono le regole della sezione 13.
 - **Scoperte**: interfaccia ancora vuota; misteri, nodi, frammenti e stato per campagna sono già a database.
-- **Altro**: reset dei dati (Narratore e Creatore) ed eliminazione della campagna (Creatore).
+- **Altro**: Diario (tutti), reset dei dati (Narratore e Creatore) ed eliminazione della campagna (Creatore).
 
 ### Viste
 | Vista | Vede |
 |---|---|
 | Giocatore | mappa, scoperte, proprio personaggio |
 | Narratore | quanto sopra, più il landmark in corso area per area |
-| Device condiviso | mappa e scoperte |
+| Device condiviso | mappa, scoperte e Diario |
 
 ### Nota per la chat tecnica
 Il repository è pubblico: i contenuti riservati al narratore non dovrebbero stare nei file del sito.

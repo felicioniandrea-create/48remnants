@@ -308,3 +308,25 @@ dialog { max-height: calc(100% - 2rem); overflow-x: hidden; }
 .credits a { color: var(--accent); overflow-wrap: anywhere; }
 .on-credits header { display: none; }
 .on-credits .credits { padding-top: 2.25rem; }
+
+/* Ritrovamenti e Diario */
+.find-card { display: grid; gap: .75rem; }
+.roll-toast .find-card { grid-column: 1 / -1; }
+.find-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.find-card h4, .find-card p { margin: 0; }
+.roll-toast .find-card p { font-weight: 400; }
+.find-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.travel .sensed { font-style: italic; }
+.travel .card p { white-space: pre-line; }
+.diary h2 { margin: 0; }
+.diary > button { justify-self: start; }
+.diary ul { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid #46405f; border-radius: .625rem; }
+.diary li { display: grid; gap: .25rem; padding: .75rem 1rem; overflow-wrap: anywhere; }
+.diary li + li { border-top: 1px solid #46405f; }
+.diary summary { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; cursor: pointer; list-style: none; }
+.diary summary::-webkit-details-marker { display: none; }
+.diary summary > * { grid-column: 1; }
+.diary summary::after { content: ''; grid-area: 1 / 2 / span 2; align-self: center; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.diary details[open] summary::after { transform: rotate(225deg); }
+.diary details p { margin: .5rem 0 0; white-space: pre-line; }
+.actions-label { white-space: pre-line; }
