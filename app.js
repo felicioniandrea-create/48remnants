@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=74';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=75';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -665,7 +665,7 @@ function diarySection() {
     !entries ? paragraph('Carico il Diario…', 'hint')
       : entries.length ? el('ul', {}, ...shown.map(diaryRow))
       : paragraph('Il Diario è ancora vuoto.', 'hint'),
-    !diaryOpen && entries?.length > DIARY_PREVIEW && button('Vedi tutti', () => { diaryOpen = true; show(); scrollTo(0, 0); }, 'link'));
+    !diaryOpen && entries?.length > DIARY_PREVIEW && button('Vedi tutti', () => { diaryOpen = true; show(); scrollTo(0, 0); }, 'link all'));
 }
 
 function morePage() {
@@ -834,7 +834,8 @@ function campaignPage() {
   return [
     !session.table && backButton(goHome, 'Torna all\'inizio'),
     ...(currentTab().content?.() ?? []),
-    tabBar(),
+    // Il Diario completo si legge senza la barra: si torna con "‹ Altro".
+    !(diaryOpen && session.tab === 'more') && tabBar(),
   ];
 }
 
