@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=73';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=74';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -633,7 +633,7 @@ let diary = null; // { code, entries }
 let diaryOpen = false;
 const openEntries = new Set();
 const DIARY_KINDS = { luogo: 'Luogo raggiunto', ritrovamento: 'Ritrovamento', bottino: 'Bottino', nodo: 'Nodo scoperto', pista: 'Una nuova pista', personaggio: 'Personaggio' };
-const when = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 async function loadDiary() {
   const { code } = campaign;
@@ -652,7 +652,7 @@ function diaryRow(e) {
   return el('li', {}, details);
 }
 
-const DIARY_PREVIEW = 10;
+const DIARY_PREVIEW = 5;
 const entryTitle = (e) => (e.kind === 'pista' ? 'Un nome che ancora non conoscete' : e.title);
 
 // Il Diario sta in Altro: le ultime voci, poi il resto in una pagina a parte.
