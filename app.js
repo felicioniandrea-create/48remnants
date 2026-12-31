@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=70';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=71';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -645,32 +645,70 @@ async function loadDiary() {
 
 function diaryRow(e) {
   const head = [el('span', { className: 'hint', textContent: `${when.format(new Date(e.at))} · ${DIARY_KINDS[e.kind]}` }),
-    el('strong', { textContent: e.kind === 'pista' ? 'Un nome che ancora non conoscete' : e.title })];
+    el('strong', { textContent: entryTitle(e) })];
   if (!e.body) return el('li', {}, ...head);
   const details = el('details', { open: openEntries.has(e.id) }, el('summary', {}, ...head), paragraph(e.body));
   details.ontoggle = () => (details.open ? openEntries.add(e.id) : openEntries.delete(e.id));
   return el('li', {}, details);
 }
 
-function diaryPage() {
+const DIARY_PREVIEW = 10;
+const entryTitle = (e) => (e.kind === 'pista' ? 'Un nome che ancora non conoscete' : e.title);
+
+// Il Diario sta in Altro: le ultime voci, poi il resto in una pagina a parte.
+function diarySection() {
   const entries = diary?.code === campaign.code ? diary.entries : null;
-  return [el('section', { className: 'stack diary' },
-    button('‹ Altro', () => { diaryOpen = false; show(); }, 'link'),
+  const shown = diaryOpen ? entries : entries?.slice(0, DIARY_PREVIEW);
+  return el('section', { className: 'stack diary' },
+    diaryOpen && button('‹ Altro', () => { diaryOpen = false; show(); scrollTo(0, 0); }, 'link'),
     el('h2', { textContent: 'Diario' }),
     !entries ? paragraph('Carico il Diario…', 'hint')
-      : entries.length ? el('ul', {}, ...entries.map(diaryRow))
-      : paragraph('Il Diario è ancora vuoto.', 'hint'))];
+      : entries.length ? el('ul', {}, ...shown.map(diaryRow))
+      : paragraph('Il Diario è ancora vuoto.', 'hint'),
+    !diaryOpen && entries?.length > DIARY_PREVIEW && button('Vedi tutti', () => { diaryOpen = true; show(); scrollTo(0, 0); }, 'link'));
 }
 
 function morePage() {
-  if (diaryOpen) return diaryPage();
-  return [el('section', { className: 'stack' },
-    button('Diario', () => {
-      diaryOpen = true; show(); scrollTo(0, 0);
-      run(async () => { if (await loadDiary()) show(); });
-    }, 'secondary'),
-    !session.table && (campaign.mine || isNarrator()) && button('Reset dati campagna', resetCampaign, 'secondary'),
-    !session.table && campaign.mine && button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
+  if (diaryOpen || session.table || !(campaign.mine || isNarrator())) return [diarySection()];
+  return [diarySection(), el('section', { className: 'stack' },
+    button('Reset dati campagna', resetCampaign, 'secondary'),
+    campaign.mine && button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
+}
+
+// ── Avvisi in tempo reale ──
+let seen = {}; // { code, last, ids }
+let seenQueue = Promise.resolve();
+
+function notify(e) {
+  let box = document.getElementById('news');
+  if (!box) {
+    box = el('div', { id: 'news' });
+    box.setAttribute('aria-live', 'polite');
+    document.body.append(box);
+  }
+  const note = el('button', { type: 'button', className: 'news-toast', onclick: () => note.remove() },
+    el('span', { textContent: `${DIARY_KINDS[e.kind]} · nel Diario` }), el('strong', { textContent: entryTitle(e) }));
+  box.append(note);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => note.remove(), 6000);
+}
+
+// La campagna dice solo qual è l'ultima voce: quando cambia si scarica il Diario.
+function syncDiary() {
+  if (!campaign) { seen = {}; document.getElementById('news')?.remove(); return; }
+  if (seen.code === campaign.code && seen.last === campaign.diary_last) return;
+  if (seen.code !== campaign.code) seen = { code: campaign.code, ids: null };
+  seen.last = campaign.diary_last;
+  const state = seen;
+  seenQueue = seenQueue.then(async () => {
+    if (state !== seen) return;
+    const changed = await loadDiary();
+    if (state !== seen) return;
+    // Alla prima lettura non si avvisa: sono cose già successe.
+    if (state.ids) diary.entries.filter((e) => !state.ids.has(e.id)).reverse().forEach(notify);
+    state.ids = new Set(diary.entries.map((e) => e.id));
+    if (changed && session.tab === 'more') show();
+  }).catch(() => { state.last = undefined; });
 }
 
 async function resetCampaign() {
@@ -1358,6 +1396,7 @@ function syncSheet() {
 let wasPhase = null;
 let destination = null;
 function show() {
+  syncDiary();
   if (curtain === 'closing') return;
   // Non al primo caricamento, che ha già la sua schermata, né uscendo dalla campagna.
   if (!curtain && campaign && phaseNow() !== wasPhase && !document.querySelector('#splash, #loading')) {
@@ -1462,10 +1501,9 @@ async function refresh() {
     showError(message);
     return;
   }
-  let changed = JSON.stringify(data) !== JSON.stringify(campaign);
+  const changed = JSON.stringify(data) !== JSON.stringify(campaign);
   campaign = data;
-  if (diaryOpen && session.tab === 'more' && await loadDiary().catch(() => false)) changed = true;
-  if (changed && session.code === code) show();
+  if (changed) show();
 }
 
 // La schermata iniziale copre la pagina finché i contenuti non sono pronti.
