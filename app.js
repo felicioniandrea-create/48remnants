@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=72';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=73';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -688,6 +688,10 @@ function notify(e) {
   }
   const note = el('button', { type: 'button', className: 'news-toast', onclick: () => note.remove() },
     el('span', { textContent: `${DIARY_KINDS[e.kind]} · nel Diario` }), el('strong', { textContent: entryTitle(e) }));
+  // Subito sotto l'header; in viaggio ed esplorazione non c'è, e si resta sotto la ×.
+  const header = document.querySelector('header');
+  box.style.top = header?.getClientRects().length
+    ? `${Math.max(header.getBoundingClientRect().bottom, 0) + 8}px` : '';
   box.append(note);
   while (box.children.length > 3) box.firstChild.remove();
   setTimeout(() => note.remove(), 6000);
