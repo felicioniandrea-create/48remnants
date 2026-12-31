@@ -1,6 +1,6 @@
 # 48 Remnants - Game design
 
-Versione di riferimento del gioco. Ultimo aggiornamento: 30 dicembre 2026.
+Versione di riferimento del gioco. Ultimo aggiornamento: 31 dicembre 2026.
 Legenda: le sezioni "Deciso" sono accordi presi; "Aperto" sono temi o proposte non ancora confermati.
 **Attenzione: questo documento contiene i segreti dell'ambientazione.**
 
@@ -129,14 +129,13 @@ Molto rapida: ci si trova, si definiscono gli aspetti fondamentali della partita
 
 **Nel foglio dei contenuti**
 - Schede "Misteri" (codice, nome, colore) e "Nodi" (codice, mistero, nome).
-- Colonna "Nodo" su Bottino e sui Ritrovamenti che portano lore.
+- Colonna "Nodo" su Bottino e sui Ritrovamenti che portano lore (solo rari e non comuni). Il frammento si sblocca quando il gruppo prende l'oggetto.
 - L'importazione segnala codici inesistenti, parentesi rotte e nodi senza nessun frammento.
 
 ### Scoperte (aperto)
 - Se una singola campagna debba poter completare la mappa al 100%.
 - Quanti e quali misteri. Proposta: 4 o 5 (i Remnants, il regicidio, i cicli e i re bestia, l'altopiano e le sue stirpi).
 - Fonti oltre a bottino e Ritrovamenti. Proposta: descrizioni dei luoghi e ricordi alla pietra.
-- Quando un frammento da un Ritrovamento conta come trovato: il tiro si può ripetere, serve un gesto tipo "il gruppo lo prende".
 - Vista su telefono. Proposta: una vista per mistero, poi il dettaglio del nodo.
 - Ripasso. Proposta: si apre dalle novità dell'ultima sessione.
 - Per il test. Proposta: un solo mistero, 5-6 nodi, circa 12 frammenti.
@@ -179,17 +178,28 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 | Punti Sfida | totale dei PS del landmark |
 | Mosse speciali | 3 mosse proprie del landmark, che si sbloccano a soglie di PS spesi |
 | Incontri e Complicazioni | tabelle "blind": il narratore tira con un tocco |
-| Ritrovamenti | tabella "blind" separata: oggetti comuni e alcuni un po' più rari; alcuni portano informazioni di lore |
+| Ritrovamenti | tabella "blind" separata: oggetti comuni, non comuni e rari (vedi sotto) |
+| Punti Ritrovamento | quanto il gruppo può raccogliere nel luogo |
 | Bottino | uno solo: dove si trova; fisso o pescato al momento |
 
 ### Esplorazione nell'app
 - Sul luogo in cui si trova, se il bottino non è stato preso, il narratore tocca il punto e avvia **Esplora**. L'Hub non si esplora.
 - Il narratore vede la scheda del landmark (divisa in Racconto: All'arrivo, Tensione, aree; e Gioco: aree, mosse, bottino, incontri, ritrovamenti; al posto della profondità quante sessioni potrebbe impegnare; la radice non si vede); i giocatori una schermata bloccata che dice dove stanno esplorando; il device condiviso resta sulla mappa.
 - Narratore e Creatore possono interrompere e riprendere in seguito.
-- Il narratore genera incontri e ritrovamenti dal pannello in basso e può ripescare ciascun risultato (vale anche per gli incontri di viaggio). A ogni avvio dell'esplorazione le due liste sono vuote.
+- Il narratore genera incontri e ritrovamenti dal pannello in basso. Gli incontri si possono ripescare (anche quelli di viaggio) e a ogni avvio dell'esplorazione la loro lista è vuota. Per i ritrovamenti vedi sotto.
 - Se il landmark non ha un bottino fisso, il narratore lo pesca al momento (reliquia o chiave con la sua radice); può ripescarlo finché il gruppo non lo prende. L'estrazione è salvata nella campagna e non si ripete altrove.
-- Prendere il bottino chiude l'esplorazione.
+- Prendere il bottino chiude l'esplorazione, e i Punti Ritrovamento avanzati si perdono: la conferma lo dice.
+- Il bottino è uno e sta fuori dai Punti Ritrovamento. I Remnants ne percepiscono la presenza senza sapere dove sia: all'inizio dell'esplorazione la schermata dei giocatori lo dice (se non è già stato preso).
 - Contenuti attuali: segnaposto. Non ci sono ancora narratore di turno per landmark né turni di esplorazione.
+
+### Ritrovamenti (deciso)
+- Tre rarità: **comune** (costa 1), **non comune** (2), **raro** (3).
+- Ogni landmark ha i suoi **Punti Ritrovamento** (es. 6; nel test 4). Si scalano quando il gruppo prende un oggetto, si salvano tra una serata e l'altra e li vede solo il narratore.
+- La pesca segue percentuali per rarità (base: 70 comune, 25 non comune, 5 raro) ed esclude ciò che costa più dei punti rimasti. A zero non si pesca.
+- Il narratore ha **un solo nuovo tiro** per ogni ritrovamento. Il risultato resta finché non viene preso o lasciato, anche interrompendo l'esplorazione.
+- Prima della presa il narratore legge solo **nome e descrizione breve** (aspetto o uso, senza lore).
+- **"Il gruppo lo prende"**: il testo completo compare a tutti, i punti scalano e l'oggetto finisce nel Diario.
+- Solo i rari e i non comuni **possono** portare lore. Quelli con lore, una volta presi, non escono più nella campagna; gli altri possono ripetersi.
 
 ### Punti Sfida (PS)
 - Ogni landmark ha dei PS, che il **narratore di turno** spende in mosse contro il gruppo.
@@ -209,6 +219,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - Etichette (regione, prerequisiti) e pesca senza ripetizioni.
 - Pochi landmark fissi, fuori dalla pesca, per le rivelazioni decisive.
 - Regola proposta: il narratore aggiunge colore, mai fatti sul mondo.
+- Lasciare un ritrovamento pescato. Proposta: costa 1 Punto Ritrovamento, altrimenti si aggira il limite del nuovo tiro.
 - Ogni area indica "porta a"; i risultati delle tabelle vengono salvati.
 
 ## 7. Bottino e rivelazioni
@@ -216,7 +227,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 ### Deciso
 - Il bottino rivela verità sulla lore (non sulla trama) che spingono ad agire e a scegliere la tappa successiva.
 - Frammenti alla FromSoftware. Esempio: «Spada di ferro. Una spada comune di fattura umana diffusasi nel periodo delle "Guerre antiche".»
-- Divisione provvisoria: **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione). Gli oggetti comuni non sono bottino: escono dai Ritrovamenti, insieme ad altri un po' più rari; alcuni di questi portano informazioni di lore.
+- Divisione provvisoria del bottino: **reliquia** (porta un frammento di verità), **chiave** (apre un luogo, un ricordo o una rivelazione). Gli altri oggetti non sono bottino: escono dai Ritrovamenti; solo i rari e i non comuni possono portare lore.
 - Il nome "bottino" è provvisorio.
 
 - Ogni landmark ha un solo bottino: **fisso** nella sua scheda, oppure pescato al momento in base alla radice. Non ci sono bottini secondari.
@@ -276,6 +287,7 @@ Base di partenza: il sistema di viaggio di Cairn seconda edizione, adattato.
 - **Reset dei dati della campagna**: il narratore o il Creatore, con conferma. Si perde tutto ciò che è stato scoperto o assegnato (luoghi, aree aperte, tiri, bottino); restano campagna, partecipanti e narratore.
 - **Eliminare la campagna**: solo il Creatore.
 - Ogni dato di gioco (pescate, stato della mappa, traguardi) è salvato e legato alla campagna.
+- **Diario**, in "Altro", visibile a tutti: il racconto del gruppo, con data e ora. Luoghi raggiunti, ritrovamenti e bottini (toccabili per rileggere il testo), nodi scoperti, morti e cambi di personaggio. Mai PS o Punti Ritrovamento. Il reset lo cancella. Si potrà estendere ad altre informazioni. È distinto dalla cronologia tecnica (chi ha cambiato cosa).
 - In presenza: basta lo smartphone del narratore; consigliato un dispositivo condiviso per la mappa. I giocatori possono usare schede cartacee.
 
 ### Aperto
