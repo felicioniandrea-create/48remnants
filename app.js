@@ -1,4 +1,4 @@
-import { showMap, setSigns, travelInfo, placeName } from './map.js?v=71';
+import { showMap, setSigns, travelInfo, placeName } from './map.js?v=72';
 
 const URL_BASE = 'https://ppdxhhvweprekbiveihj.supabase.co';
 const KEY = 'sb_publishable_iaIwpWenob6mswvu_JWDsw_PuSEZkK2'; // chiave pubblica, pensata per il browser
@@ -670,7 +670,7 @@ function diarySection() {
 
 function morePage() {
   if (diaryOpen || session.table || !(campaign.mine || isNarrator())) return [diarySection()];
-  return [diarySection(), el('section', { className: 'stack' },
+  return [diarySection(), el('hr', { className: 'divider' }), el('section', { className: 'stack' },
     button('Reset dati campagna', resetCampaign, 'secondary'),
     campaign.mine && button('Elimina campagna', () => remove(campaign.code, campaign.name), 'secondary danger'))];
 }
